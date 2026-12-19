@@ -1,0 +1,95 @@
+name: Render video
+
+# Otomatis: push ke proyek/** atau masuk/** merender proyek yang berubah.
+# Manual : tab Actions > Render video > Run workflow, isi nama proyek (folder di proyek/ atau berkas di masuk/).
+on:
+  push:
+    paths: ["proyek/**", "masuk/**"]
+  workflow_dispatch:
+    inputs:
+      nama:
+        description: "Nama proyek (proyek/<nama> atau masuk/<nama>.zip)"
+        required: true
+      rilis:
+        description: "Buat GitHub Release berisi video"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # untuk membuat Release
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Pasang FFmpeg dan pustaka sistem Chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
+          pip install numpy
+
+      - name: Tentukan proyek yang dirender
+        id: pilih
+        run: |
+          set -e
+          if [ -n "${{ github.event.inputs.nama }}" ]; then
+            NAMA="${{ github.event.inputs.nama }}"
+            if [ -d "proyek/$NAMA" ]; then SUMBER="proyek/$NAMA"
+            elif ls masuk/$NAMA.zip* >/dev/null 2>&1; then SUMBER="masuk/$NAMA.zip"
+            else echo "Proyek '$NAMA' tidak ditemukan"; exit 1; fi
+            echo "$SUMBER" > daftar.txt
+          else
+            git diff --name-only HEAD~1 HEAD -- proyek masuk > berubah.txt || true
+            : > daftar.txt
+            while read -r f; do
+              case "$f" in
+                proyek/*/*) echo "$(echo "$f" | cut -d/ -f1-2)" ;;
+                masuk/*.zip) echo "$f" ;;
+                masuk/*.zip.001) echo "${f%.001}" ;;
+              esac
+            done < berubah.txt | sort -u >> daftar.txt
+          fi
+          echo "Akan dirender:"; cat daftar.txt
+          [ -s daftar.txt ] || echo "kosong=true" >> "$GITHUB_OUTPUT"
+
+      - name: Render
+        if: steps.pilih.outputs.kosong != 'true'
+        run: |
+          set -e
+          while read -r S; do
+            [ -e "$S" ] || [ -e "$S.001" ] || continue
+            python scripts/render_repo.py "$S"
+          done < daftar.txt
+
+      - name: Unggah hasil (artifact)
+        if: steps.pilih.outputs.kosong != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-video
+          path: hasil/
+          retention-days: 30
+
+      - name: Buat Release
+        if: steps.pilih.outputs.kosong != 'true' && github.event.inputs.rilis != 'false'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for D in hasil/*/; do
+            N=$(basename "$D")
+            TAG="video-$N-$(date +%Y%m%d-%H%M)"
+            gh release create "$TAG" "$D"video-final.mp4 "$D"thumbnail-*.jpg \
+              --title "$N" --notes-file "$D"deskripsi.txt || gh release create "$TAG" "$D"video-final.mp4 "$D"thumbnail-*.jpg --title "$N" --notes "Render $N"
+          done
