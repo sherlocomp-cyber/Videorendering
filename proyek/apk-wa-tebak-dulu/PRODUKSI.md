@@ -23,11 +23,12 @@ Penonton: pengguna WhatsApp/Android awam, keluarga | Platform: FB Pro (Reels 9:1
 | solusi dan darurat | lega | langkah, jejak | investigasi, langkah |
 | penutup | lega | segel, asisten berlentera | klimaks, perapian |
 ## 4. Storyboard
-22 adegan, 181.6 dtk, rinci di src/proyek.json (kolom vo = naskah suara, out/naskah-suara.txt). Catatan: kedua berkas itu tidak ada di repo Videorendering saat dicek; storyboard di atas dicocokkan dengan contact sheet render (cek.jpg), 22 adegan.
+22 adegan, sekitar 125,9 dtk termasuk opening 3 dtk (posisi akhir), rinci di src/proyek.json (kolom vo = naskah suara, naskah-suara.txt). Catatan jujur: proyek.json ini DISUSUN ULANG dari contact sheet render lama (cek.jpg) dan naskah rekonstruksi, karena berkas aslinya hilang saat pindah akun. Durasi asli 181,6 dtk tidak terpulihkan; durasi sekarang dihitung naskah.py dari jumlah kata. Rekaman suara tidak ada: pengguna merekam sendiri mengikuti stempel waktu di naskah.
 ## 5. Inventaris aset
 Sudah ada: musik, sfx, suasana, opening-3s, SVG overlay. Digambar: komponen custom chatwa dan dialog (src/custom.tsx). Dari pengguna: rekaman suara (narasi). Prompt gambar: tidak ada.
 ## 6. Kritik setelah render (3 kelemahan, apa yang diperbaiki)
-Dasar: pengamatan contact sheet render (cek.jpg, gambar kecil). Perbaikan nomor 1 dan 2 BELUM dirender ulang; periksa hasilnya setelah render berikutnya.
-1. Label ILUSTRASI di adegan chat menempel di pojok bubble pertama dan terasa sempit. DIPERBAIKI di kode: jadi baris sendiri rata kanan di atas daftar pesan (src/custom.tsx, Label dengan opsi alur). Label di adegan dialog tidak diubah.
-2. Stempel JEBAKAN / LEBIH AMAN di adegan "Deduksi" menutupi teks pesan. DIPERBAIKI di kode: stempel dipindah ke baris nama pengirim (kanan atas bubble) dan diperkecil dari 54 ke 46.
-3. Adegan "Langkah darurat 4-5" hanya berisi 2 butir sehingga bagian bawah layar kosong. BELUM diperbaiki: adegan ini tampaknya dibuat komponen bawaan dan proyek.json, keduanya tidak ada di repo. Opsi: pecah jadi langkah 1-2 / 3-4 / 5, atau tambah ilustrasi.
+Dasar sementara: uji frame (uji_frame.py, 22 dari 22 adegan lolos) dan cek.jpg. Render penuh BELUM dijalankan (menunggu GitHub Actions di repo), jadi gerak, transisi, freeze, dan audio BELUM diperiksa.
+1. Label ILUSTRASI menempel di pojok bubble pertama. DIPERBAIKI di kode (custom.tsx, Label baris sendiri); terlihat rapi di uji frame.
+2. Stempel JEBAKAN / LEBIH AMAN menutupi teks pesan. DIPERBAIKI (dipindah ke baris pengirim, 54 ke 46); terlihat rapi di uji frame.
+3. Adegan "Langkah darurat 4-5" setengah kosong. DIPERBAIKI: dibuat jenis daftar dengan tokoh asisten; terlihat terisi di uji frame.
+Masih BELUM: skor rubrik, periksa.py, awal.jpg/periksa.jpg, dan 3 kelemahan setelah render penuh.
