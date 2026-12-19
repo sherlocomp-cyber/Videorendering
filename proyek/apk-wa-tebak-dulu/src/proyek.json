@@ -1,0 +1,414 @@
+{
+ "judul": "Tebak Dulu: jebakan APK di WhatsApp",
+ "platform": [
+  "facebook"
+ ],
+ "format": "9:16",
+ "fps": 30,
+ "watermark": "SHERLOCOMP",
+ "narasi": null,
+ "musik": "otomatis",
+ "volumeMusik": 0.12,
+ "efek": true,
+ "intro": {
+  "file": "opening-3s.mp4",
+  "latar": "0xf0ede6",
+  "posisi": "akhir",
+  "durasi": 3.0
+ },
+ "sampul": 0.6,
+ "caption": {
+  "aktif": false,
+  "posisi": "bawah",
+  "kataPerHalaman": 4
+ },
+ "adegan": [
+  {
+   "jenis": "custom",
+   "nama": "chatwa",
+   "teks": "Dua jebakan, satu bukan. Tebak!",
+   "pesan": [
+    {
+     "dari": "Nomor tidak dikenal",
+     "berkas": "Undangan_Pernikahan.apk",
+     "ukuran": "3.2 MB",
+     "isi": "Mohon hadir ya, ini undangannya."
+    },
+    {
+     "dari": "Kurir Paket",
+     "berkas": "Foto_Paket_Anda.apk",
+     "ukuran": "2.8 MB",
+     "isi": "Cek foto paket Anda sekarang."
+    },
+    {
+     "dari": "Bu Rina (kontak tersimpan)",
+     "isi": "Ini foto undangan Dina. Tadi sudah kutelepon juga ya."
+    }
+   ],
+   "durasi": 4,
+   "sfx": "jam",
+   "vo": "Dua jebakan, satu bukan. Tebak!",
+   "mulai": 0.0,
+   "selesai": 4.0,
+   "kaligrafi": "Kasus pertama"
+  },
+  {
+   "jenis": "custom",
+   "nama": "chatwa",
+   "teks": "Mana yang jebakan?",
+   "pesan": [
+    {
+     "dari": "Nomor tidak dikenal",
+     "berkas": "Undangan_Pernikahan.apk",
+     "ukuran": "3.2 MB",
+     "isi": "Mohon hadir ya, ini undangannya."
+    },
+    {
+     "dari": "Kurir Paket",
+     "berkas": "Foto_Paket_Anda.apk",
+     "ukuran": "2.8 MB",
+     "isi": "Cek foto paket Anda sekarang."
+    },
+    {
+     "dari": "Bu Rina (kontak tersimpan)",
+     "isi": "Ini foto undangan Dina. Tadi sudah kutelepon juga ya."
+    }
+   ],
+   "hitung": 5,
+   "durasi": 8,
+   "sfx": "jam",
+   "vo": "Mana yang jebakan? Pikirkan dulu jawabanmu.",
+   "mulai": 4.0,
+   "selesai": 12.0,
+   "kaligrafi": "Sebuah dugaan",
+   "beku": 0
+  },
+  {
+   "jenis": "berkas",
+   "nomor": "01",
+   "teks": "Barang bukti: file APK",
+   "sub": "Aplikasi di luar Play Store",
+   "cap": "DIPERIKSA",
+   "benda": "kaca",
+   "sfx": "stempel",
+   "sfxTunda": 2.2,
+   "vo": "Kita periksa barang buktinya: file APK.",
+   "mulai": 12.0,
+   "selesai": 16.0,
+   "kaligrafi": "Barang bukti"
+  },
+  {
+   "jenis": "teks",
+   "teks": "APK = aplikasi di luar Play Store",
+   "sorot": "APK",
+   "sub": "Bukan dari kiriman chat",
+   "ilustrasi": "hp",
+   "vo": "APK adalah file pemasang aplikasi Android. Aplikasi resmi umumnya datang dari Play Store, bukan dari kiriman chat.",
+   "mulai": 16.0,
+   "selesai": 24.2,
+   "kaligrafi": "Apa itu APK"
+  },
+  {
+   "jenis": "teks",
+   "teks": "Risikonya: kode OTP dicuri",
+   "sorot": "OTP",
+   "sub": "Lalu dipakai membobol akun",
+   "karakter": "detektif",
+   "pose": "kaget",
+   "posisi": "kanan",
+   "ilustrasi": "seru",
+   "sfx": "petunjuk",
+   "vo": "Risikonya, aplikasi palsu bisa mencuri data pribadi, termasuk kode OTP, lalu dipakai untuk membobol akun.",
+   "mulai": 24.2,
+   "selesai": 31.5,
+   "kaligrafi": "Bahayanya"
+  },
+  {
+   "jenis": "custom",
+   "nama": "chatwa",
+   "teks": "Ciri 1: akhiran .apk",
+   "pesan": [
+    {
+     "dari": "Nomor tidak dikenal",
+     "berkas": "Undangan_Pernikahan.apk",
+     "ukuran": "3.2 MB",
+     "isi": "Mohon hadir ya, ini undangannya."
+    }
+   ],
+   "sorot": 0,
+   "sorotBagian": "ekstensi",
+   "durasi": 6,
+   "sfx": "ketuk",
+   "vo": "Ciri pertama: nama file berakhiran titik APK.",
+   "mulai": 31.5,
+   "selesai": 37.5,
+   "kaligrafi": "Ciri pertama"
+  },
+  {
+   "jenis": "custom",
+   "nama": "chatwa",
+   "teks": "Ciri 2: asing dan mendesak",
+   "pesan": [
+    {
+     "dari": "Nomor tidak dikenal",
+     "berkas": "Undangan_Pernikahan.apk",
+     "ukuran": "3.2 MB",
+     "isi": "Segera buka, ya! Jangan sampai terlewat."
+    }
+   ],
+   "sorot": 0,
+   "sorotBagian": "desak",
+   "durasi": 6,
+   "sfx": "ketuk",
+   "vo": "Ciri kedua: pengirim asing dan mendesak. Segera buka, jangan sampai terlewat.",
+   "mulai": 37.5,
+   "selesai": 43.5,
+   "kaligrafi": "Ciri kedua"
+  },
+  {
+   "jenis": "custom",
+   "nama": "dialog",
+   "teks": "Ciri 3: minta izin SMS",
+   "judulDialog": "Undangan Digital",
+   "isi": "Izinkan aplikasi ini membaca dan mengirim SMS?",
+   "tombol": [
+    "Tolak",
+    "Izinkan"
+   ],
+   "sorotIsi": true,
+   "sorotTombol": 1,
+   "catatan": "Undangan tidak perlu akses SMS",
+   "durasi": 7,
+   "sfx": "ketik",
+   "vo": "Ciri ketiga: aplikasi minta izin SMS. Undangan tidak perlu akses SMS.",
+   "mulai": 43.5,
+   "selesai": 50.5,
+   "kaligrafi": "Ciri ketiga"
+  },
+  {
+   "jenis": "custom",
+   "nama": "dialog",
+   "teks": "Ciri 4: peringatan keamanan",
+   "judulDialog": "Pemasangan diblokir",
+   "isi": "Aplikasi dari sumber tidak dikenal bisa berbahaya.",
+   "tombol": [
+    "Batal",
+    "Pengaturan"
+   ],
+   "sorotIsi": true,
+   "sorotTombol": 0,
+   "catatan": "Teks bisa beda di tiap HP",
+   "durasi": 7,
+   "sfx": "ketik",
+   "vo": "Ciri keempat: peringatan keamanan, pemasangan dari sumber tidak dikenal diblokir.",
+   "mulai": 50.5,
+   "selesai": 57.5,
+   "kaligrafi": "Ciri keempat"
+  },
+  {
+   "jenis": "jejak",
+   "teks": "Cara kerjanya",
+   "butir": [
+    "File dikirim",
+    "Korban memasang",
+    "Izin SMS diberikan"
+   ],
+   "sfx": "langkah",
+   "vo": "Cara kerjanya: file dikirim, korban memasang, izin SMS diberikan.",
+   "mulai": 57.5,
+   "selesai": 62.1,
+   "kaligrafi": "Jejak kejahatan"
+  },
+  {
+   "jenis": "papan",
+   "teks": "Akibatnya",
+   "butir": [
+    "SMS masuk",
+    "OTP diteruskan ke pelaku",
+    "Akun dan rekening diambil alih"
+   ],
+   "sfx": "kertas",
+   "vo": "Akibatnya, SMS masuk, OTP diteruskan ke pelaku, dan akun serta rekening diambil alih.",
+   "mulai": 62.1,
+   "selesai": 68.5,
+   "kaligrafi": "Benang merah"
+  },
+  {
+   "jenis": "custom",
+   "nama": "chatwa",
+   "teks": "Jawabannya: 1 dan 2",
+   "pesan": [
+    {
+     "dari": "Nomor tidak dikenal",
+     "berkas": "Undangan_Pernikahan.apk",
+     "ukuran": "3.2 MB",
+     "isi": "Mohon hadir ya, ini undangannya.",
+     "cap": "JEBAKAN"
+    },
+    {
+     "dari": "Kurir Paket",
+     "berkas": "Foto_Paket_Anda.apk",
+     "ukuran": "2.8 MB",
+     "isi": "Cek foto paket Anda sekarang.",
+     "cap": "JEBAKAN"
+    },
+    {
+     "dari": "Bu Rina (kontak tersimpan)",
+     "isi": "Ini foto undangan Dina. Tadi sudah kutelepon juga ya.",
+     "cap": "LEBIH AMAN",
+     "nada": "aman"
+    }
+   ],
+   "capDi": 2,
+   "durasi": 8,
+   "sfx": "stempel",
+   "sfxTunda": 2.2,
+   "vo": "Jawabannya: pesan satu dan dua jebakan. Pesan tiga lebih aman.",
+   "mulai": 68.5,
+   "selesai": 76.5,
+   "kaligrafi": "Deduksi"
+  },
+  {
+   "jenis": "berkas",
+   "nomor": "03",
+   "teks": "Pesan 3: lebih aman",
+   "sub": "Tetap konfirmasi, ini bukan jaminan",
+   "cap": "TETAP WASPADA",
+   "benda": "kaca",
+   "sfx": "stempel",
+   "sfxTunda": 2.2,
+   "vo": "Tapi lebih aman bukan jaminan. Tetap konfirmasi.",
+   "mulai": 76.5,
+   "selesai": 80.5,
+   "kaligrafi": "Catatan penting"
+  },
+  {
+   "jenis": "papan",
+   "teks": "Kostumnya berganti",
+   "butir": [
+    "Undangan pernikahan",
+    "Foto resi paket",
+    "Surat tilang"
+   ],
+   "sfx": "kertas",
+   "vo": "Kostumnya berganti: undangan pernikahan, foto resi paket, surat tilang. Intinya tetap file APK.",
+   "mulai": 80.5,
+   "selesai": 86.9,
+   "kaligrafi": "Modus lain"
+  },
+  {
+   "jenis": "banding",
+   "teks": "Pasang aplikasi dari mana?",
+   "salah": "File .apk dari chat",
+   "benar": "Toko aplikasi resmi",
+   "vo": "Pasang aplikasi dari mana? Bukan dari file APK di chat, tapi dari toko aplikasi resmi.",
+   "mulai": 86.9,
+   "selesai": 94.2,
+   "kaligrafi": "Salah dan benar"
+  },
+  {
+   "jenis": "langkah",
+   "nomor": 1,
+   "dari": 3,
+   "teks": "Jangan pasang file APK",
+   "sub": "Dari pengirim yang belum terverifikasi",
+   "karakter": "detektif",
+   "pose": "tunjuk",
+   "posisi": "kiri",
+   "vo": "Satu: jangan pasang file APK dari pengirim yang belum terverifikasi.",
+   "mulai": 94.2,
+   "selesai": 99.2,
+   "kaligrafi": "Tiga kebiasaan"
+  },
+  {
+   "jenis": "langkah",
+   "nomor": 2,
+   "dari": 3,
+   "teks": "Konfirmasi lewat telepon",
+   "sub": "Hubungi orang yang namanya tercantum",
+   "karakter": "asisten",
+   "pose": "jelaskan",
+   "posisi": "kanan",
+   "vo": "Dua: konfirmasi lewat telepon, hubungi orang yang namanya tercantum.",
+   "mulai": 99.2,
+   "selesai": 103.8,
+   "kaligrafi": "Tiga kebiasaan"
+  },
+  {
+   "jenis": "langkah",
+   "nomor": 3,
+   "dari": 3,
+   "teks": "Matikan izin instal APK",
+   "sub": "Menu: Instal aplikasi tidak dikenal",
+   "karakter": "detektif",
+   "pose": "tunjuk",
+   "posisi": "kiri",
+   "vo": "Tiga: matikan izin instal aplikasi tidak dikenal.",
+   "mulai": 103.8,
+   "selesai": 107.8,
+   "kaligrafi": "Tiga kebiasaan"
+  },
+  {
+   "jenis": "teks",
+   "teks": "Sudah terlanjur pasang?",
+   "sorot": "terlanjur",
+   "karakter": "detektif",
+   "pose": "kaget",
+   "posisi": "kanan",
+   "vo": "Bagaimana kalau sudah terlanjur memasang?",
+   "mulai": 107.8,
+   "selesai": 110.6,
+   "kaligrafi": "Darurat"
+  },
+  {
+   "jenis": "jejak",
+   "teks": "Langkah darurat 1-3",
+   "butir": [
+    "Matikan data seluler dan Wi-Fi",
+    "Hapus aplikasi yang baru dipasang",
+    "Hubungi bank kamu"
+   ],
+   "sfx": "langkah",
+   "vo": "Matikan data seluler dan Wi-Fi. Hapus aplikasi yang baru dipasang. Hubungi bank kamu.",
+   "mulai": 110.6,
+   "selesai": 117.0,
+   "kaligrafi": "Langkah darurat"
+  },
+  {
+   "jenis": "daftar",
+   "teks": "Langkah darurat 4-5",
+   "butir": [
+    "Ganti password akun penting",
+    "Pertimbangkan reset pabrik"
+   ],
+   "karakter": "asisten",
+   "pose": "jelaskan",
+   "posisi": "kanan",
+   "vo": "Ganti password akun penting. Dan pertimbangkan reset pabrik.",
+   "mulai": 117.0,
+   "selesai": 121.3,
+   "kaligrafi": "Langkah darurat"
+  },
+  {
+   "jenis": "penutup",
+   "teks": "Kirim ke grup keluarga",
+   "sub": "Simpan videonya untuk jaga-jaga",
+   "karakter": "asisten",
+   "pose": "lentera",
+   "benda": "segel",
+   "vo": "Kirim video ini ke grup keluarga. Simpan untuk jaga-jaga.",
+   "mulai": 121.3,
+   "selesai": 125.9,
+   "kaligrafi": "Tamat"
+  }
+ ],
+ "thumbnail": {
+  "judul": "Awas file APK di chat!",
+  "sorot": "APK",
+  "label": "KASUS #01",
+  "karakter": "detektif",
+  "pose": "pikir",
+  "benda": "kaca"
+ },
+ "sinema": true
+}
