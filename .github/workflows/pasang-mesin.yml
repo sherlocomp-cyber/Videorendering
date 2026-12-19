@@ -1,0 +1,27 @@
+name: Pasang mesin
+
+# Sekali pakai: unggah videorendering.zip ke akar repo (lewat web GitHub), lalu jalankan workflow ini.
+# Workflow membuka zip, memasang template/, scripts/, brand/, VERSION, lalu menghapus zip-nya.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pasang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Buka zip dan commit
+        run: |
+          set -e
+          test -f videorendering.zip || { echo "videorendering.zip belum diunggah ke akar repo"; exit 1; }
+          unzip -oq videorendering.zip -x '.github/*' 'README.md' '.gitignore'
+          rm videorendering.zip
+          git config user.name "studio-video"
+          git config user.email "studio-video@users.noreply.github.com"
+          git add -A
+          git commit -m "Pasang mesin studio-video $(cat VERSION)"
+          git push
