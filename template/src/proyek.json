@@ -1,0 +1,24 @@
+{
+  "judul": "Contoh tutorial",
+  "platform": ["tiktok"],
+  "format": "9:16",
+  "fps": 30,
+  "sinema": true,
+  "tema": "kasus",
+  "watermark": "SHERLOCOMP",
+  "narasi": null,
+  "musik": "otomatis",
+  "volumeMusik": 0.12,
+  "efek": true,
+  "intro": {"file": "opening-3s.mp4", "latar": "0xf0ede6"},
+  "sampul": 0.6,
+  "caption": {"aktif": false, "posisi": "bawah", "kataPerHalaman": 4},
+  "adegan": [
+    {"jenis": "judul", "mulai": 0, "selesai": 3, "teks": "WiFi lemot? Cek ini", "sorot": "lemot", "karakter": "detektif", "pose": "kaget", "ilustrasi": "wifi", "vo": "WiFi di rumah tiba-tiba lemot? Cek tiga hal ini."},
+    {"jenis": "langkah", "mulai": 3, "selesai": 7, "nomor": 1, "dari": 3, "teks": "Pindahkan router ke tempat terbuka", "ilustrasi": "target", "karakter": "detektif", "pose": "tunjuk", "vo": "Satu, letakkan router di tempat terbuka."},
+    {"jenis": "banding", "mulai": 7, "selesai": 11, "teks": "Letak router", "salah": "Di dalam lemari", "benar": "Di tengah rumah, agak tinggi", "vo": "Jangan di dalam lemari. Taruh di tengah rumah."},
+    {"jenis": "daftar", "mulai": 11, "selesai": 15, "teks": "Rangkuman", "butir": ["Tempat terbuka", "Ganti kata sandi", "Restart berkala"], "karakter": "asisten", "pose": "senang", "vo": "Ingat tiga hal ini."},
+    {"jenis": "penutup", "mulai": 15, "selesai": 18, "teks": "Simpan videonya", "sub": "Siapa tahu butuh nanti", "karakter": "detektif", "pose": "senang", "vo": "Simpan videonya, ya."}
+  ],
+  "thumbnail": {"judul": "WiFi lemot? Cek ini!", "sorot": "lemot", "label": "3 LANGKAH", "karakter": "detektif", "pose": "kaget", "ilustrasi": "wifi"}
+}

@@ -1,0 +1,2 @@
+// Serat kertas/butiran film: satu gambar SVG kecil yang diulang (murah saat render).
+export const BUTIR = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="a"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="300" height="300" filter="url(#a)" opacity="0.55"/></svg>')}")`;
