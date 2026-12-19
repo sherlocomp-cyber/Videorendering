@@ -40,9 +40,13 @@ const Penjelas: React.FC<{a: any; t: any; bedah?: boolean}> = ({a, t, bedah}) =>
 // ---- Mockup ilustrasi: chat WhatsApp dan dialog izin (selalu berlabel ILUSTRASI) ----
 const klem = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
-const Label: React.FC<{t: any; u: number}> = ({t, u}) => (
-  <div style={{position: 'absolute', top: 6 * u, right: 14 * u, fontFamily: t.isi, fontSize: 22 * u, letterSpacing: 3 * u, color: t.teks, opacity: 0.55}}>ILUSTRASI</div>
-);
+// alur=true: label jadi baris sendiri rata kanan (tidak menimpa bubble); default: menempel di pojok kartu
+const Label: React.FC<{t: any; u: number; alur?: boolean}> = ({t, u, alur}) => {
+  const posisi: React.CSSProperties = alur ? {textAlign: 'right'} : {position: 'absolute', top: 6 * u, right: 14 * u};
+  return (
+    <div style={{...posisi, fontFamily: t.isi, fontSize: 22 * u, letterSpacing: 3 * u, color: t.teks, opacity: 0.55}}>ILUSTRASI</div>
+  );
+};
 
 // pesan: [{dari, isi?, berkas?, ukuran?, nada?: 'jebakan'|'aman', cap?: string}]
 // sorot: indeks pesan yang disorot (cincin merah), sorotBagian: 'ekstensi' | 'pengirim' | 'desak'
@@ -60,7 +64,7 @@ const ChatWA: React.FC<{a: any; t: any}> = ({a, t}) => {
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: `${150 * u0}px ${60 * u0}px ${300 * u0}px`, gap}}>
       <div style={{fontFamily: t.judul, fontSize: 64 * u0, color: t.teks, textAlign: 'center', lineHeight: 1.15}}>{a.teks}</div>
       <div style={{position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', gap: 22 * u}}>
-        <Label t={t} u={u} />
+        <Label t={t} u={u} alur />
         {pesan.map((m, i) => {
           const o = interpolate(f, [6 + i * 10, 20 + i * 10], [0, 1], klem);
           const aktif = a.sorot === i;
@@ -91,9 +95,9 @@ const ChatWA: React.FC<{a: any; t: any}> = ({a, t}) => {
                 ) : null}
               </div>
               {m.cap ? (
-                <div style={{position: 'absolute', right: 10 * u, top: '42%', opacity: cap, scale: String(2.4 - 1.4 * cap), rotate: '-9deg',
-                  border: `${8 * u}px solid ${m.nada === 'aman' ? '#2f6b2f' : t.aksen}`, color: m.nada === 'aman' ? '#2f6b2f' : t.aksen,
-                  fontFamily: t.judul, fontSize: 54 * u, padding: `${4 * u}px ${18 * u}px`, background: 'rgba(240,237,230,0.9)', textAlign: 'center', lineHeight: 1.05}}>{m.cap}</div>
+                <div style={{position: 'absolute', right: 10 * u, top: -18 * u, opacity: cap, scale: String(2.4 - 1.4 * cap), rotate: '-9deg',
+                  border: `${7 * u}px solid ${m.nada === 'aman' ? '#2f6b2f' : t.aksen}`, color: m.nada === 'aman' ? '#2f6b2f' : t.aksen,
+                  fontFamily: t.judul, fontSize: 46 * u, padding: `${4 * u}px ${16 * u}px`, background: 'rgba(240,237,230,0.9)', textAlign: 'center', lineHeight: 1.05}}>{m.cap}</div>
               ) : null}
             </div>
           );
