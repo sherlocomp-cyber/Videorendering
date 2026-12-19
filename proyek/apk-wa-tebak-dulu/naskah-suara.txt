@@ -1,0 +1,22 @@
+[00:00-00:04] Dua jebakan, satu bukan. Tebak!
+[00:04-00:12] Mana yang jebakan? Pikirkan dulu jawabanmu.
+[00:12-00:16] Kita periksa barang buktinya: file APK.
+[00:16-00:24] APK adalah file pemasang aplikasi Android. Aplikasi resmi umumnya datang dari Play Store, bukan dari kiriman chat.
+[00:24-00:31] Risikonya, aplikasi palsu bisa mencuri data pribadi, termasuk kode OTP, lalu dipakai untuk membobol akun.
+[00:31-00:37] Ciri pertama: nama file berakhiran titik APK.
+[00:37-00:43] Ciri kedua: pengirim asing dan mendesak. Segera buka, jangan sampai terlewat.
+[00:43-00:50] Ciri ketiga: aplikasi minta izin SMS. Undangan tidak perlu akses SMS.
+[00:50-00:57] Ciri keempat: peringatan keamanan, pemasangan dari sumber tidak dikenal diblokir.
+[00:57-01:02] Cara kerjanya: file dikirim, korban memasang, izin SMS diberikan.
+[01:02-01:08] Akibatnya, SMS masuk, OTP diteruskan ke pelaku, dan akun serta rekening diambil alih.
+[01:08-01:16] Jawabannya: pesan satu dan dua jebakan. Pesan tiga lebih aman.
+[01:16-01:20] Tapi lebih aman bukan jaminan. Tetap konfirmasi.
+[01:20-01:26] Kostumnya berganti: undangan pernikahan, foto resi paket, surat tilang. Intinya tetap file APK.
+[01:26-01:34] Pasang aplikasi dari mana? Bukan dari file APK di chat, tapi dari toko aplikasi resmi.
+[01:34-01:39] Satu: jangan pasang file APK dari pengirim yang belum terverifikasi.
+[01:39-01:43] Dua: konfirmasi lewat telepon, hubungi orang yang namanya tercantum.
+[01:43-01:47] Tiga: matikan izin instal aplikasi tidak dikenal.
+[01:47-01:50] Bagaimana kalau sudah terlanjur memasang?
+[01:50-01:57] Matikan data seluler dan Wi-Fi. Hapus aplikasi yang baru dipasang. Hubungi bank kamu.
+[01:57-02:01] Ganti password akun penting. Dan pertimbangkan reset pabrik.
+[02:01-02:05] Kirim video ini ke grup keluarga. Simpan untuk jaga-jaga.
