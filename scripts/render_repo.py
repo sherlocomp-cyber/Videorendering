@@ -74,6 +74,6 @@ p = subprocess.run([sys.executable, "scripts/periksa.py", "."], cwd=kerja, captu
 laporan = p.stdout + p.stderr
 print(laporan)
 open(os.path.join(hasil, "laporan-periksa.txt"), "w", encoding="utf-8").write(laporan)
-for pola in ("out/video-final.mp4", "out/thumbnail-*.jpg", "out/deskripsi.txt", "out/naskah-suara.txt", "out/awal.jpg", "out/periksa.jpg", "CATATAN.md", "PRODUKSI.md"):
+for pola in ("out/video-final.mp4", "out/thumbnail-*.jpg", "out/deskripsi.txt", "out/naskah-suara.txt", "out/awal.jpg", "out/periksa.jpg", "deskripsi.txt", "naskah-suara.txt", "CATATAN.md", "PRODUKSI.md", "JUDUL.txt"):
     for f in glob.glob(os.path.join(kerja, pola)): shutil.copy(f, hasil)
 print("HASIL:", hasil, sorted(os.listdir(hasil)))
