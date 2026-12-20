@@ -3,7 +3,7 @@
 // -> berubah menjadi gambar pena -> ditimpa halaman berikutnya.
 import React from 'react';
 import {AbsoluteFill, Easing, Freeze, Img, getInputProps, interpolate, random, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import type {Tema} from './tema';
+import {SERIF, type Tema} from './tema';
 import {BUTIR} from './tekstur';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -12,7 +12,7 @@ export const REMBES = 16; // frame rembesan halaman baru; halaman lama ditahan s
 
 export const TEMA_SINEMA: Tema = {
   latar: '#f0ede6', latar2: '#e3dfd5', teks: '#1d1a16', aksen: '#8e1b12',  // latar = warna opening-3s (0xf0ede6)
-  judul: '"IM Fell English", Cairo, serif', isi: 'Montserrat, Cairo, sans-serif', motif: '',
+  judul: '"Noto Serif", Cairo, Georgia, serif', isi: 'Montserrat, Cairo, sans-serif', motif: '',
 };
 
 export const sinemaAktif = (p: any) => p.sinema !== false;
@@ -107,9 +107,9 @@ const Kaligrafi: React.FC<{teks: string; mulai: number}> = ({teks, mulai}) => {
   const x = interpolate(f, [mulai, mulai + 22], [0, 1], {...clamp, easing: Easing.inOut(Easing.quad)});
   const g = interpolate(f, [mulai + 10, mulai + 30], [1, 0], {...clamp, easing: Easing.out(Easing.cubic)});
   return (
-    <div style={{position: 'absolute', top: h * (h > w ? 0.078 : 0.095), left: 0, right: 0, textAlign: 'center'}}>
+    <div style={{position: 'absolute', top: h * (h > w ? 0.047 : 0.075), left: 0, right: 0, textAlign: 'center'}}>
       <div style={{display: 'inline-block', clipPath: `inset(-30% ${(1 - x) * 100}% -30% -5%)`}}>
-        <span style={{fontFamily: 'Montserrat, Cairo, sans-serif', fontStyle: 'normal', fontWeight: 800, letterSpacing: 1 * u, fontSize: Math.min(52, 900 / Math.max(10, teks.length)) * u, color: MERAH, padding: `0 ${24 * u}px`, lineHeight: 1.1}}>{teks}</span>
+        <span style={{fontFamily: SERIF, fontStyle: 'normal', fontWeight: 800, fontSize: Math.min(64, 1100 / Math.max(10, teks.length)) * u, color: MERAH, padding: `0 ${24 * u}px`, lineHeight: 1.1}}>{teks}</span>
         <svg width="100%" height={26 * u} viewBox="0 0 400 26" preserveAspectRatio="none" style={{display: 'block', marginTop: -4 * u}}>
           <path d="M10 14 C90 0 150 26 210 13 S330 2 390 12" fill="none" stroke={TINTA} strokeWidth={2.2} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={g} opacity={0.75} />
         </svg>
