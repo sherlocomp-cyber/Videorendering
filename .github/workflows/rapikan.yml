@@ -1,0 +1,52 @@
+name: Rapikan repo
+
+# Bisa dijalankan dari HP: tab Actions > Rapikan repo > Run workflow.
+# Bawaan hanya LAPORAN (hasilnya tampil di ringkasan run). Centang "terapkan" untuk benar-benar merapikan.
+on:
+  workflow_dispatch:
+    inputs:
+      terapkan:
+        description: "Centang untuk benar-benar merapikan dan commit (kosong = hanya laporan)"
+        type: boolean
+        default: false
+      hapus_masuk:
+        description: "Hapus juga zip yang menggantung di masuk/ (> 3 hari)"
+        type: boolean
+        default: false
+      hapus_proyek:
+        description: "Hapus juga folder proyek/ yang tidak berubah > 60 hari"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-videorendering   # tidak berjalan bersamaan dengan render
+  cancel-in-progress: false
+
+jobs:
+  rapikan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Rapikan repo
+        env:
+          TERAPKAN: ${{ github.event.inputs.terapkan }}
+          HAPUS_MASUK: ${{ github.event.inputs.hapus_masuk }}
+          HAPUS_PROYEK: ${{ github.event.inputs.hapus_proyek }}
+        run: |
+          set -o pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ARGS=()
+          if [ "$TERAPKAN" = "true" ]; then ARGS+=(--terapkan --push); fi
+          if [ "$HAPUS_MASUK" = "true" ]; then ARGS+=(--hapus-masuk); fi
+          if [ "$HAPUS_PROYEK" = "true" ]; then ARGS+=(--hapus-proyek); fi
+          { echo '```'; python scripts/rapikan_repo.py "${ARGS[@]}"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
