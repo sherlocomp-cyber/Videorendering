@@ -4,3 +4,12 @@ node_modules/
 .bundle/
 __pycache__/
 *.pyc
+
+out/
+.cek/
+.venv/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+brand/audio/.dirapikan
