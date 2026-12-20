@@ -45,7 +45,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-core libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
-          pip install numpy
+          pip install numpy pillow
+
+      - name: Samakan volume aset audio brand (tidak di-commit; gagal tidak menghentikan render)
+        continue-on-error: true
+        run: python scripts/rapikan_aset.py
 
       - name: Render, rilis, rapikan
         env:
