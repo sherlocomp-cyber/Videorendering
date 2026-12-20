@@ -1,11 +1,15 @@
 import {registerRoot, Composition, Still} from 'remotion';
+// Huruf bersih & terbaca di layar HP: tanpa kaligrafi/script/tulisan tangan/mesin tik bertekstur.
 import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/700.css';
 import '@fontsource/montserrat/800.css';
+import '@fontsource/noto-serif/700.css';
+import '@fontsource/noto-serif/800.css';
 import '@fontsource/bebas-neue/400.css';
-import '@fontsource/special-elite/400.css';
+import '@fontsource/roboto-mono/700.css';
+import '@fontsource/cairo/500.css';
 import '@fontsource/cairo/700.css';
-import '@fontsource/im-fell-english/400.css';
-import '@fontsource/pinyon-script/400.css';
+import '@fontsource/cairo/800.css';
 import p from './proyek.json';
 import {PenaStill, Video} from './Video';
 import {jadwal} from './jadwal';
