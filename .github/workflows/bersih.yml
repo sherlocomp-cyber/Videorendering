@@ -1,0 +1,20 @@
+name: Bersihkan rilis lama
+
+# Manual: terapkan retensi.json ke semua Release video yang sudah ada (tanpa render).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bersih:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/proses_masuk.py --bersih
