@@ -75,6 +75,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -- brand 2>/dev/null || true   # buang perubahan lokal rapikan_aset.py agar pull --rebase tidak terblokir
           for D in masuk gagal; do if [ -e "$D" ]; then git add -A "$D"; fi; done
           if git diff --cached --quiet; then echo "tidak ada perubahan"; exit 0; fi
           git commit -m "rapikan masuk/ setelah render [skip ci]"
