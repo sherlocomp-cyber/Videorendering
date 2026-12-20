@@ -28,6 +28,7 @@ Artifact Actions hanya disimpan 3 hari. Catatan: zip yang pernah diunggah tetap 
 | `gagal/` | zip yang gagal dirender (dibuat otomatis); unggah ulang setelah diperbaiki |
 | `retensi.json` | aturan hapus/cadangan |
 | `template/`, `scripts/`, `brand/`, `VERSION` | mesin render (salinan skill; jaga versinya sama) |
+| `scripts/rapikan_aset.py` | menyamakan volume audio brand (musik -20, suasana -24 LUFS, efek puncak -3 dBFS) dan mengecilkan logo; dijalankan otomatis oleh `render.yml` sebelum render, hasilnya tidak di-commit |
 | `proyek/<nama>/` | alternatif lama: folder proyek (juga memicu render) |
 | `.github/workflows/` | `render.yml` (render + rilis + rapikan), `bersih.yml` (bersihkan manual) |
 
@@ -37,3 +38,4 @@ Butuh Python 3, Node 22, FFmpeg:
     python scripts/render_repo.py masuk/<judul>.zip      # hasil di hasil/<judul>/
 
 Setelah skill diperbarui, salin ulang `template/`, `scripts/`, `brand/`, `VERSION` ke repo ini agar mesin sama.
+Opsional di PC sendiri: `python scripts/rapikan_aset.py` (mengubah `brand/audio` di tempat; Git bisa mengembalikannya).
