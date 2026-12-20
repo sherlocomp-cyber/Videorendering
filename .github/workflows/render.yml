@@ -1,31 +1,36 @@
 name: Render video
 
-# Otomatis: push ke proyek/** atau masuk/** merender proyek yang berubah.
-# Manual : tab Actions > Render video > Run workflow, isi nama proyek (folder di proyek/ atau berkas di masuk/).
+# Alur utama: unggah <judul>.zip ke folder masuk/ (tombol Add file > Upload files) -> render otomatis.
+# Selesai: Release berisi video + thumbnail + deskripsi (+ zip proyek sebagai cadangan masukan),
+# zip di masuk/ dihapus, versi lama judul yang sama dijadikan [CADANGAN] lalu yang lebih lama dihapus (lihat retensi.json).
+# Manual: tab Actions > Render video > Run workflow (kolom nama boleh kosong = semua isi masuk/).
 on:
   push:
-    paths: ["proyek/**", "masuk/**"]
+    paths: ["masuk/*.zip", "masuk/*.zip.*", "proyek/**"]
   workflow_dispatch:
     inputs:
       nama:
-        description: "Nama proyek (proyek/<nama> atau masuk/<nama>.zip)"
-        required: true
+        description: "Opsional: satu judul (masuk/<nama>.zip atau proyek/<nama>). Kosong = semua isi masuk/"
+        required: false
       rilis:
         description: "Buat GitHub Release berisi video"
         type: boolean
         default: true
 
 permissions:
-  contents: write   # untuk membuat Release
+  contents: write   # Release + merapikan masuk/
 
 concurrency:
-  group: render-${{ github.ref }}
+  group: render-videorendering
   cancel-in-progress: false
 
 jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
@@ -42,54 +47,41 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-noto-core libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
           pip install numpy
 
-      - name: Tentukan proyek yang dirender
-        id: pilih
+      - name: Render, rilis, rapikan
+        env:
+          NAMA: ${{ github.event.inputs.nama }}
+          RILIS: ${{ github.event.inputs.rilis }}
+          EVENT: ${{ github.event_name }}
         run: |
-          set -e
-          if [ -n "${{ github.event.inputs.nama }}" ]; then
-            NAMA="${{ github.event.inputs.nama }}"
-            if [ -d "proyek/$NAMA" ]; then SUMBER="proyek/$NAMA"
-            elif ls masuk/$NAMA.zip* >/dev/null 2>&1; then SUMBER="masuk/$NAMA.zip"
-            else echo "Proyek '$NAMA' tidak ditemukan"; exit 1; fi
-            echo "$SUMBER" > daftar.txt
-          else
-            git diff --name-only HEAD~1 HEAD -- proyek masuk > berubah.txt || true
-            : > daftar.txt
-            while read -r f; do
-              case "$f" in
-                proyek/*/*) echo "$(echo "$f" | cut -d/ -f1-2)" ;;
-                masuk/*.zip) echo "$f" ;;
-                masuk/*.zip.001) echo "${f%.001}" ;;
-              esac
-            done < berubah.txt | sort -u >> daftar.txt
+          ARGS=()
+          if [ "$RILIS" = "false" ]; then ARGS+=(--tanpa-rilis); fi
+          if [ -n "$NAMA" ]; then
+            if [ -d "proyek/$NAMA" ]; then ARGS+=(--tanpa-masuk --sumber "proyek/$NAMA")
+            elif [ -e "masuk/$NAMA.zip" ] || [ -e "masuk/$NAMA.zip.001" ]; then ARGS+=(--tanpa-masuk --sumber "masuk/$NAMA.zip")
+            else echo "Proyek '$NAMA' tidak ditemukan di proyek/ maupun masuk/"; exit 1; fi
+          elif [ "$EVENT" = "push" ]; then
+            for D in $(git diff --name-only HEAD~1 HEAD -- proyek 2>/dev/null | grep '^proyek/[^/]*/' | cut -d/ -f1-2 | sort -u); do
+              if [ -d "$D" ]; then ARGS+=(--sumber "$D"); fi
+            done
           fi
-          echo "Akan dirender:"; cat daftar.txt
-          [ -s daftar.txt ] || echo "kosong=true" >> "$GITHUB_OUTPUT"
+          python scripts/proses_masuk.py "${ARGS[@]}"
 
-      - name: Render
-        if: steps.pilih.outputs.kosong != 'true'
+      - name: Simpan perapihan masuk/ (zip selesai dihapus, yang gagal dipindah ke gagal/)
+        if: always()
         run: |
-          set -e
-          while read -r S; do
-            [ -e "$S" ] || [ -e "$S.001" ] || continue
-            python scripts/render_repo.py "$S"
-          done < daftar.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for D in masuk gagal; do if [ -e "$D" ]; then git add -A "$D"; fi; done
+          if git diff --cached --quiet; then echo "tidak ada perubahan"; exit 0; fi
+          git commit -m "rapikan masuk/ setelah render [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0; sleep 5; done
+          exit 1
 
-      - name: Unggah hasil (artifact)
-        if: steps.pilih.outputs.kosong != 'true'
+      - name: Unggah hasil (artifact, cadangan singkat bila Release gagal)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: hasil-video
           path: hasil/
-          retention-days: 30
-
-      - name: Buat Release
-        if: steps.pilih.outputs.kosong != 'true' && github.event.inputs.rilis != 'false'
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          for D in hasil/*/; do
-            N=$(basename "$D")
-            TAG="video-$N-$(date +%Y%m%d-%H%M)"
-            gh release create "$TAG" "$D"video-final.mp4 "$D"thumbnail-*.jpg \
-              --title "$N" --notes-file "$D"deskripsi.txt || gh release create "$TAG" "$D"video-final.mp4 "$D"thumbnail-*.jpg --title "$N" --notes "Render $N"
-          done
+          retention-days: 3
+          if-no-files-found: ignore
