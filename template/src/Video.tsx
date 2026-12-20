@@ -11,11 +11,16 @@ import {Latar} from './latar';
 import {DETEKTIF} from './detektif';
 import {Benda} from './aset';
 import {OverlayAset} from './OverlayAset';
+import {Panggung, pilihSemua} from './panggung';
 import {FilmTua, FilterPena, Halaman, REMBES, TEMA_SINEMA, lamaBeku, sinemaAktif} from './tinta';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const sinema = sinemaAktif(p);
 const t: Tema = {...(sinema ? TEMA_SINEMA : (TEMA[p.tema] ?? TEMA.kasus)), ...((p as any).warna ?? {})};
+
+// Ilustrasi panggung per adegan (dipilih sekali; kunci = objek adegan)
+const PILIH = new Map<any, string | null>();
+(() => { const h = pilihSemua((p as any).adegan, p); (p as any).adegan.forEach((a: any, i: number) => PILIH.set(a, h[i])); })();
 
 const Masuk: React.FC<{tunda?: number; children: React.ReactNode; style?: React.CSSProperties}> = ({tunda = 0, children, style}) => {
   const f = useCurrentFrame();
@@ -61,7 +66,8 @@ const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
       {penuh ? <Karakter tokoh={a.karakter} pose={a.pose} tinggi={nominal} cermin={!kanan} /> : <Potret tokoh={a.karakter} pose={a.pose} tinggi={nominal} cermin={!kanan} />}
     </div>
   ) : null;
-  const gbr = a.benda ? <div style={{marginBottom: 36 * u}}><Benda nama={a.benda} ukuran={(a.karakter ? 300 : 420) * u} tunda={4} /></div> : a.ilustrasi ? <div style={{marginBottom: 36 * u}}><Ilustrasi nama={a.ilustrasi} ukuran={(a.karakter ? 300 : 420) * u} warna={t.aksen} tunda={4} /></div> : null;
+  const vis = PILIH.get(a) ?? null;
+  const gbr = vis ? <div style={{marginBottom: 36 * u}}><Panggung nama={vis} sisi={(a.karakter ? 300 : tegak ? 520 : 360) * u} dur={dur} a={a} /></div> : a.benda ? <div style={{marginBottom: 36 * u}}><Benda nama={a.benda} ukuran={(a.karakter ? 300 : 420) * u} tunda={4} /></div> : a.ilustrasi ? <div style={{marginBottom: 36 * u}}><Ilustrasi nama={a.ilustrasi} ukuran={(a.karakter ? 300 : 420) * u} warna={t.aksen} tunda={4} /></div> : null;
 
   if (a.jenis === 'langkah') {
     return (
@@ -120,6 +126,7 @@ const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
       <AbsoluteFill>
       {tokoh}
       <AbsoluteFill style={area}>
+        {vis && a.butir.length <= 4 ? <div style={{marginBottom: 24 * u}}><Panggung nama={vis} sisi={300 * u} dur={dur} a={a} /></div> : null}
         <Masuk style={{...judul, fontSize: 80 * u}}>{a.teks}</Masuk>
         {garis}
         <div style={{width: '100%', marginTop: 40 * u}}>
