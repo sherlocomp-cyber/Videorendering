@@ -42,11 +42,15 @@ jobs:
           HAPUS_MASUK: ${{ github.event.inputs.hapus_masuk }}
           HAPUS_PROYEK: ${{ github.event.inputs.hapus_proyek }}
         run: |
-          set -o pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           ARGS=()
           if [ "$TERAPKAN" = "true" ]; then ARGS+=(--terapkan --push); fi
           if [ "$HAPUS_MASUK" = "true" ]; then ARGS+=(--hapus-masuk); fi
           if [ "$HAPUS_PROYEK" = "true" ]; then ARGS+=(--hapus-proyek); fi
-          { echo '```'; python scripts/rapikan_repo.py "${ARGS[@]}"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          set +e
+          python scripts/rapikan_repo.py "${ARGS[@]}" > /tmp/laporan.txt 2>&1
+          STATUS=$?
+          cat /tmp/laporan.txt
+          { echo '```'; cat /tmp/laporan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $STATUS
