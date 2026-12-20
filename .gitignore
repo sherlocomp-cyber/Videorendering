@@ -4,5 +4,3 @@ node_modules/
 .bundle/
 __pycache__/
 *.pyc
-daftar.txt
-berubah.txt
