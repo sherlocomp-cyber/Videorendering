@@ -1,41 +1,38 @@
 # Videorendering
 
-Tempat merender video buatan skill **studio-video** (SHERLOCOMP, Remotion). Claude hanya membuat
-**satu berkas `<judul>.zip`**; Anda mengunggahnya ke `masuk/`, GitHub Actions yang merender.
+Tempat merender video buatan skill **studio-video** (SHERLOCOMP, Remotion). Semuanya bisa dari HP: cukup unggah berkas.
 
-## Cara pakai (tiga langkah)
-1. Di Claude, selesaikan video lewat `/studio-video`. Claude menyerahkan `<judul-video>.zip`.
-2. Di repo ini: folder **masuk/** > **Add file** > **Upload files** > pilih zip > **Commit changes**.
-   (Batas unggah web 25 MB per berkas; Claude sudah menjaga zip di bawah itu.)
-3. Buka tab **Actions** (render ±7 detik per detik video) lalu **Releases**: unduh `video-final.mp4`,
-   thumbnail, dan `deskripsi.txt` (teks unggahan).
-
-## Perapihan otomatis (atur di `retensi.json`)
-| Pengaturan | Bawaan | Arti |
+## Dua kotak unggah
+| Folder | Unggah apa | Akibatnya |
 |---|---|---|
-| `versi_per_judul` | 2 | Unggah ulang judul yang sama: versi baru jadi utama, versi sebelumnya diberi `[CADANGAN]`, yang lebih lama **dihapus**. `0` = simpan semua. |
-| `maks_total_rilis` | 10 | Total Release video yang disimpan; yang terlama dihapus. `0` = tanpa batas. |
-| `hapus_zip_masuk` | true | Zip di `masuk/` dihapus setelah berhasil (cadangannya ada di Release sebagai `<judul>-proyek.zip`). Bila gagal, dipindah ke `gagal/`. |
+| `skill/` | berkas `.skill` (studio-video), nama bebas | repo memakai yang terbaru, `.skill` lama dan sisa susunan lama dihapus otomatis |
+| `jobs/` | `<nama>.zip` dari Claude | video dirender otomatis, hasil di tab **Releases** |
 
-Tombol manual: **Actions > Bersihkan rilis lama > Run workflow** menerapkan aturan di atas ke Release yang sudah ada.
-Artifact Actions hanya disimpan 3 hari. Catatan: zip yang pernah diunggah tetap ada di riwayat git
-(ukuran repo bisa tumbuh); Release tidak menambah ukuran repo.
+Cara unggah: buka foldernya > **Add file** > **Upload files** > pilih berkas > **Commit changes**.
+
+## Alur sehari-hari
+1. Skill diperbarui? Unggah `.skill` barunya ke `skill/`. Selesai.
+2. Claude menyerahkan `<nama>.zip`? Unggah ke `jobs/`.
+3. Tab **Actions**: run "Render video" berjalan sendiri. Tunggu hijau (menit sampai puluhan menit).
+4. Tab **Releases**: unduh `<nama>.mp4`, thumbnail, `deskripsi.txt`, `laporan.txt`.
+
+Zip di `jobs/` terhapus sendiri setelah berhasil. Untuk revisi, unggah zip dengan **nama yang sama**: adegan yang tidak berubah dipakai ulang.
+Zip terpecah (`.zip.001`, `.002`): unggah semua bagian sekaligus.
+
+## Pengaturan satu kali
+Settings > Actions > General > Workflow permissions: **Read and write permissions**, Save.
+
+## Bila gagal
+Actions > run merah > job `render` > langkah yang merah; kirim potongan lognya ke Claude. Setelah memperbaiki, Actions > Render video > Run workflow
+(kolom `nama` boleh kosong). Gambar diagnosis ada di Artifacts (7 hari).
 
 ## Isi repo
 | Path | Fungsi |
 |---|---|
-| `masuk/` | kotak masuk zip dari Claude |
-| `gagal/` | zip yang gagal dirender (dibuat otomatis); unggah ulang setelah diperbaiki |
-| `retensi.json` | aturan hapus/cadangan |
-| `template/`, `scripts/`, `brand/`, `VERSION` | mesin render (salinan skill; jaga versinya sama) |
-| `scripts/rapikan_aset.py` | menyamakan volume audio brand (musik -20, suasana -24 LUFS, efek puncak -3 dBFS) dan mengecilkan logo; dijalankan otomatis oleh `render.yml` sebelum render, hasilnya tidak di-commit |
-| `proyek/<nama>/` | alternatif lama: folder proyek (juga memicu render) |
-| `.github/workflows/` | `render.yml` (render + rilis + rapikan), `bersih.yml` (bersihkan manual) |
+| `.github/workflows/render.yml` | rapikan skill, cari paket, render, buat rilis |
+| `.github/workflows/bersih.yml` | manual: sisakan N rilis terbaru (bawaan 10) |
+| `runner/skill.py` | memilih `.skill` terbaru, menghapus yang lama, membuka brand (logo, opening, musik, sfx) dari skill |
+| `runner/jalankan.py` | membuka paket, npm ci, render, pemeriksaan mutu, mengumpulkan hasil |
+| `skill/`, `jobs/` | kotak unggah |
 
-## Render di PC sendiri
-Butuh Python 3, Node 22, FFmpeg:
-
-    python scripts/render_repo.py masuk/<judul>.zip      # hasil di hasil/<judul>/
-
-Setelah skill diperbarui, salin ulang `template/`, `scripts/`, `brand/`, `VERSION` ke repo ini agar mesin sama.
-Opsional di PC sendiri: `python scripts/rapikan_aset.py` (mengubah `brand/audio` di tempat; Git bisa mengembalikannya).
+Brand ikut skill yang diunggah dan mesin render ikut paket zip; tidak ada salinan lain yang perlu dijaga.
