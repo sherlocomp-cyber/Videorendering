@@ -1,92 +1,153 @@
 name: Render video
 
-# Alur utama: unggah <judul>.zip ke folder masuk/ (tombol Add file > Upload files) -> render otomatis.
-# Selesai: Release berisi video + thumbnail + deskripsi (+ zip proyek sebagai cadangan masukan),
-# zip di masuk/ dihapus, versi lama judul yang sama dijadikan [CADANGAN] lalu yang lebih lama dihapus (lihat retensi.json).
-# Manual: tab Actions > Render video > Run workflow (kolom nama boleh kosong = semua isi masuk/).
+# Dua kotak unggah, semuanya lewat Add file > Upload files (bisa dari HP):
+#   skill/  unggah berkas .skill (studio-video). Yang lama otomatis diganti, brand dan mesin ikut skill terbaru.
+#   jobs/   unggah <nama>.zip dari Claude. Video dirender otomatis, hasil di tab Releases.
 on:
   push:
-    paths: ["masuk/*.zip", "masuk/*.zip.*", "proyek/**"]
+    paths: ["jobs/**", "skill/**"]
   workflow_dispatch:
     inputs:
       nama:
-        description: "Opsional: satu judul (masuk/<nama>.zip atau proyek/<nama>). Kosong = semua isi masuk/"
+        description: "Nama paket di folder jobs/ (tanpa .zip). Kosongkan untuk semua paket."
         required: false
-      rilis:
-        description: "Buat GitHub Release berisi video"
-        type: boolean
-        default: true
+        default: ""
 
 permissions:
-  contents: write   # Release + merapikan masuk/
+  contents: write
 
 concurrency:
-  group: render-videorendering
+  group: render
   cancel-in-progress: false
 
 jobs:
-  render:
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
+  rapikan:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 2 }
+        with:
+          fetch-depth: 0
+      - name: Pakai skill terbaru, hapus yang lama
+        run: python3 runner/skill.py rapikan
+
+  temukan:
+    needs: rapikan
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    outputs:
+      matriks: ${{ steps.cari.outputs.matriks }}
+      ada: ${{ steps.cari.outputs.ada }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cari
+        env:
+          PILIH: ${{ github.event.inputs.nama }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          fs = os.listdir("jobs") if os.path.isdir("jobs") else []
+          semua = sorted({re.sub(r"\.zip(\.\d+)?$", "", f) for f in fs if re.search(r"\.zip(\.001)?$", f)})
+          sah = [n for n in semua if re.fullmatch(r"[A-Za-z0-9._-]+", n)]
+          for n in set(semua) - set(sah): print(f"::warning::nama paket tidak valid, dilewati: {n}")
+          pilih = os.environ.get("PILIH", "").strip()
+          if pilih: sah = [n for n in sah if n == pilih]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as o:
+              o.write("matriks=" + json.dumps({"job": sah}) + "\n")
+              o.write("ada=" + ("true" if sah else "false") + "\n")
+          print("paket yang akan dirender:", sah or "tidak ada")
+          PY
+
+  render:
+    needs: temukan
+    if: needs.temukan.outputs.ada == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.temukan.outputs.matriks) }}
+    env:
+      NAMA: ${{ matrix.job }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with:
+          node-version: 22
 
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+      - name: Buka skill terbaru (brand, musik, opening)
+        run: python3 runner/skill.py ekstrak
 
-      - name: Pasang FFmpeg dan pustaka sistem Chrome
+      - name: Buka paket
+        run: python3 runner/jalankan.py buka "$NAMA"
+
+      # potongan video yang sudah jadi dipakai ulang bila adegannya tidak berubah (revisi jadi cepat)
+      - name: Pulihkan potongan render
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/segmen/${{ matrix.job }}
+          key: segmen-${{ matrix.job }}-${{ github.run_id }}
+          restore-keys: segmen-${{ matrix.job }}-
+
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('work/**/package-lock.json') }}
+          restore-keys: npm-
+
+      - name: FFmpeg dan pustaka sistem untuk Chrome
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
-          pip install numpy pillow
+          sudo apt-get update -qq || true
+          which ffmpeg >/dev/null 2>&1 || sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq libnss3 libgbm1 libasound2t64 libxkbcommon0 libxdamage1 libxrandr2 libxcomposite1 libxfixes3 libcups2t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libpango-1.0-0 libcairo2 libdbus-1-3 || echo "lanjut tanpa pemasangan tambahan"
+          ffmpeg -version | head -1
 
-      - name: Samakan volume aset audio brand (tidak di-commit; gagal tidak menghentikan render)
-        continue-on-error: true
-        run: python scripts/rapikan_aset.py
+      - name: Render
+        run: python3 runner/jalankan.py kerjakan "$NAMA"
 
-      - name: Render, rilis, rapikan
-        env:
-          NAMA: ${{ github.event.inputs.nama }}
-          RILIS: ${{ github.event.inputs.rilis }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          ARGS=()
-          if [ "$RILIS" = "false" ]; then ARGS+=(--tanpa-rilis); fi
-          if [ -n "$NAMA" ]; then
-            if [ -d "proyek/$NAMA" ]; then ARGS+=(--tanpa-masuk --sumber "proyek/$NAMA")
-            elif [ -e "masuk/$NAMA.zip" ] || [ -e "masuk/$NAMA.zip.001" ]; then ARGS+=(--tanpa-masuk --sumber "masuk/$NAMA.zip")
-            else echo "Proyek '$NAMA' tidak ditemukan di proyek/ maupun masuk/"; exit 1; fi
-          elif [ "$EVENT" = "push" ]; then
-            for D in $(git diff --name-only HEAD~1 HEAD -- proyek 2>/dev/null | grep '^proyek/[^/]*/' | cut -d/ -f1-2 | sort -u); do
-              if [ -d "$D" ]; then ARGS+=(--sumber "$D"); fi
-            done
-          fi
-          python scripts/proses_masuk.py "${ARGS[@]}"
-
-      - name: Simpan perapihan masuk/ (zip selesai dihapus, yang gagal dipindah ke gagal/)
+      - name: Simpan potongan render
         if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -- brand 2>/dev/null || true   # buang perubahan lokal rapikan_aset.py agar pull --rebase tidak terblokir
-          for D in masuk gagal; do if [ -e "$D" ]; then git add -A "$D"; fi; done
-          if git diff --cached --quiet; then echo "tidak ada perubahan"; exit 0; fi
-          git commit -m "rapikan masuk/ setelah render [skip ci]"
-          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0; sleep 5; done
-          exit 1
+        uses: actions/cache/save@v4
+        with:
+          path: cache/segmen/${{ matrix.job }}
+          key: segmen-${{ matrix.job }}-${{ github.run_id }}
 
-      - name: Unggah hasil (artifact, cadangan singkat bila Release gagal)
+      - name: Kumpulkan hasil
+        if: always()
+        run: python3 runner/jalankan.py kumpulkan "$NAMA"
+
+      - name: Simpan diagnosis (7 hari)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hasil-video
-          path: hasil/
-          retention-days: 3
+          name: hasil-${{ matrix.job }}
+          path: |
+            hasil/${{ matrix.job }}
+            !hasil/${{ matrix.job }}/rilis/*.mp4
+          retention-days: 7
           if-no-files-found: ignore
+
+      - name: Buat rilis
+        if: success()
+        run: |
+          gh release create "render-${NAMA}-${GITHUB_RUN_NUMBER}" hasil/"$NAMA"/rilis/* \
+            --title "${NAMA} (#${GITHUB_RUN_NUMBER})" --notes-file "hasil/${NAMA}/RINGKAS.md"
+
+      - name: Hapus paket yang sudah selesai
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          CABANG="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin "$CABANG" && git reset -q --hard "origin/$CABANG"
+            git rm -q --ignore-unmatch -- jobs/"$NAMA".zip jobs/"$NAMA".zip.[0-9][0-9][0-9]
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "selesai: ${NAMA} [skip ci]"
+            if git push -q origin "HEAD:$CABANG"; then exit 0; fi
+            sleep $((RANDOM % 6 + 3))
+          done
+          echo "::warning::paket belum terhapus dari jobs/, hapus manual"
