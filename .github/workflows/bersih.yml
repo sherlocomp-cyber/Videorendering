@@ -1,20 +1,27 @@
 name: Bersihkan rilis lama
 
-# Manual: terapkan retensi.json ke semua Release video yang sudah ada (tanpa render).
+# Manual: Actions > Bersihkan rilis lama > Run workflow. Menyisakan N rilis video terbaru, yang lebih lama dihapus.
 on:
   workflow_dispatch:
+    inputs:
+      simpan:
+        description: "Jumlah rilis terbaru yang disimpan"
+        required: false
+        default: "10"
 
 permissions:
   contents: write
 
 jobs:
   bersih:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      SIMPAN: ${{ github.event.inputs.simpan }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: python scripts/proses_masuk.py --bersih
+      - run: |
+          N="${SIMPAN:-10}"
+          gh release list --limit 500 --json tagName --jq '.[].tagName' | tail -n +$((N+1)) | while read -r T; do
+            echo "hapus $T"; gh release delete "$T" --cleanup-tag --yes
+          done
