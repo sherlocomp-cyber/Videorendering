@@ -98,6 +98,18 @@ def kerjakan(nama, batas, sekali):
         open(f"{W}/laporan.txt", "w", encoding="utf-8").write(teks)
         if "MASALAH" in teks: print("::warning::periksa.py menemukan MASALAH, lihat laporan di rilis")
 
+def blok_deskripsi(berkas, judul):
+    """Isi berkas teks menjadi blok kode (ada tombol salin di halaman rilis).
+    Baris '=== Nama' (opsional) memecahnya menjadi beberapa blok, mis. TikTok dan Facebook."""
+    if not os.path.exists(berkas): return []
+    teks = open(berkas, encoding="utf-8").read()
+    bagian = re.split(r"(?m)^===[ \t]*(.+?)[ \t=]*$\n?", teks)
+    out = []
+    for i in range(0, len(bagian), 2):
+        nama = judul if i == 0 else bagian[i - 1]
+        if bagian[i].strip(): out += [f"### {nama}", "````text", bagian[i].strip(), "````", ""]
+    return out
+
 def kumpulkan(nama):
     W = f"{WORK}/{nama}"; H = f"{HASIL}/{nama}"; R = f"{H}/rilis"
     shutil.rmtree(H, ignore_errors=True); os.makedirs(R)
@@ -111,9 +123,11 @@ def kumpulkan(nama):
     if os.path.exists(zipf) and os.path.getsize(zipf) < 90_000_000: shutil.copy(zipf, f"{R}/{nama}-paket.zip")
     laporan = open(f"{W}/laporan.txt", encoding="utf-8").read().strip() if os.path.exists(f"{W}/laporan.txt") else "(pratinjau: tidak ada video)"
     ada = sorted(os.listdir(R))
-    badan = [f"**{job.get('judul') or nama}** | mode `{mode}` | paket dibuat {job.get('dibuat')}", "", "### Laporan pemeriksaan", "```", laporan, "```", "",
-             "Berkas: " + ", ".join(f"`{x}`" for x in ada),
-             "", "Revisi: kirim `laporan.txt`, `cek.jpg`, atau `periksa.jpg` ke Claude; unggah paket revisi dengan nama yang sama agar potongan lama dipakai ulang."]
+    badan = [f"**{job.get('judul') or nama}** | mode `{mode}` | paket dibuat {job.get('dibuat')}", ""]
+    badan += blok_deskripsi(f"{W}/deskripsi.txt", "Deskripsi (siap salin)")  # paling atas: tanpa unduh
+    badan += ["### Laporan pemeriksaan", "```", laporan, "```", "",
+              "Berkas: " + ", ".join(f"`{x}`" for x in ada),
+              "", "Revisi: kirim `laporan.txt`, `cek.jpg`, atau `periksa.jpg` ke Claude; unggah paket revisi dengan nama yang sama agar potongan lama dipakai ulang."]
     open(f"{H}/RINGKAS.md", "w", encoding="utf-8").write("\n".join(badan))
     print("terkumpul:", ", ".join(ada))
 
