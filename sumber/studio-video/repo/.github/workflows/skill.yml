@@ -1,9 +1,9 @@
 name: Bangun skill
 
-# Ubah sumber/studio-video/ (atau unggah .skill ke skill/), hasilnya di rilis "skill-terbaru".
+# Ubah sumber/studio-video/ (atau unggah .skill ke skill/, berkas besar ke tambahan/), hasilnya di rilis "skill-terbaru".
 on:
   push:
-    paths: ["sumber/**", "skill/**"]
+    paths: ["sumber/**", "skill/**", "tambahan/**"]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,9 @@ jobs:
               git push -q origin "HEAD:$GITHUB_REF_NAME"
             fi
           fi
+
+      - name: Pasang unggahan manual dari tambahan/
+        run: python3 runner/tambahan.py
 
       - name: FFmpeg untuk uji
         run: which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
