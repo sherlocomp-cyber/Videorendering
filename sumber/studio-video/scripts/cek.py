@@ -3,7 +3,7 @@
 Validasi storyboard, lalu (kecuali --statis) buat cek.jpg (1 frame per adegan) dan cek-thumb.jpg.
 --statis        hanya validasi dan saran, tanpa browser/npm (dipakai Claude sebelum membuat paket).
 --pakai-bundel  pakai .bundle yang baru dibuat render.py (dipakai di repo videorendering)."""
-import os, shutil, sys, math
+import os, shutil, sys, math, re
 from umum import baca, jalan, browser, durasi, cari_aset
 args = [x for x in sys.argv[1:] if not x.startswith("--")]
 STATIS, PAKAI = "--statis" in sys.argv, "--pakai-bundel" in sys.argv
@@ -47,6 +47,19 @@ for i, a in enumerate(ad):
     if j == "timbangan" and not (a.get("kiri") and a.get("kanan")): salah.append(f"adegan {i}: timbangan butuh kiri dan kanan")
     if j == "grafik" and not (2 <= len(a.get("data", [])) <= 4 and all(isinstance(x.get("nilai"), (int, float)) and x["nilai"] > 0 and x.get("label") for x in a["data"])): salah.append(f"adegan {i}: grafik butuh data[] 2-4 berisi label dan nilai > 0")
     if j in ("lini", "tangga") and not 2 <= n <= 4: salah.append(f"adegan {i}: {j} butuh butir[] 2-4")
+for i, a in enumerate(ad):
+    if a.get("kamera") and a["kamera"] not in ("dorong", "tarik", "geser", "turun", "orbit", "fokus", "diam"): salah.append(f"adegan {i}: kamera tidak dikenal: {a['kamera']}")
+    if a.get("jenis") == "jam":
+        w = []
+        for k in ("saksi", "bukti"):
+            x = a.get(k) if isinstance(a.get(k), dict) else {}
+            m = re.fullmatch(r"(\d{1,2})[:.](\d{2})", str(x.get("jam", "")))
+            if not (m and int(m[1]) < 24 and int(m[2]) < 60 and x.get("label")): salah.append(f"adegan {i}: jam butuh {k}{{jam: \"21:00\", label}}")
+            else: w.append(int(m[1]) * 60 + int(m[2]))
+        if len(w) == 2 and w[0] == w[1]: salah.append(f"adegan {i}: jam saksi dan bukti sama, tidak ada kontradiksi")
+    if a.get("jenis") == "peta":
+        T = a.get("titik") or []
+        if not (2 <= len(T) <= 4 and all(isinstance(x, dict) and x.get("label") and all(0 <= x.get(k, 0.5) <= 1 for k in "xy") for x in T)): salah.append(f"adegan {i}: peta butuh titik[] 2-4 berisi label (x, y opsional 0-1)")
 from promo import periksa as periksa_promo, teks_adegan
 salah_promo, saran_promo = periksa_promo(d)
 salah += salah_promo
@@ -62,7 +75,7 @@ for i, a in enumerate(ad):
 for i, a in enumerate(ad):
     isi = [a.get(k, "") for k in ("teks", "sub", "salah", "benar", "rahasia", "kesimpulan")] + list(a.get("butir", []))
     isi += [a.get("pesan", "")] + [l.get("judul", "") for l in a.get("layar", [])] + [m for l in a.get("layar", []) for m in l.get("menu", [])]
-    isi += teks_adegan(a)
+    isi += teks_adegan(a) + [x.get("label", "") for x in (a.get("saksi"), a.get("bukti"), *a.get("titik", [])) if isinstance(x, dict)]
     perlu = len(" ".join(map(str, isi)).split()) / 3 + 1
     if a["selesai"] - a["mulai"] < perlu - 0.1: print(f"SARAN: adegan {i} butuh sekitar {perlu:.1f}s untuk terbaca, sekarang {a['selesai']-a['mulai']:.1f}s")
     if i and a.get("jenis") and a.get("jenis") == ad[i-1].get("jenis") and a["jenis"] != "langkah": print(f"SARAN: adegan {i} jenisnya sama dengan sebelumnya ({a['jenis']}), variasikan")
@@ -73,6 +86,9 @@ for i, a in enumerate(ad):
     for k in ("salah", "benar"): panjang(i, k, a.get(k, ""), 28)
     batas = 14 if a.get("jenis") == "jaringan" else 16 if a.get("jenis") == "tangga" else 36
     for x in a.get("butir", []): panjang(i, "butir", x, batas)
+    for x in a.get("titik", []): panjang(i, "titik", x.get("label", ""), 18)
+    for k in ("saksi", "bukti"):
+        if isinstance(a.get(k), dict): panjang(i, k, a[k].get("label", ""), 18)
     for l in a.get("layar", []):
         panjang(i, "judul layar", l.get("judul", ""), 22)
         for m in l.get("menu", []): panjang(i, "menu", m, 22)
@@ -94,7 +110,7 @@ if ad[0]["selesai"] > 3.5: print("SARAN: retensi: hook > 3,5 detik, segera masuk
 if total >= 20 and not any(a.get("petunjuk") for a in ad): print("SARAN: retensi: beri 'petunjuk': 1..N pada adegan inti agar penonton menunggu sisanya")
 nomor = [a["petunjuk"] for a in ad if a.get("petunjuk")]
 if nomor != list(range(1, len(nomor) + 1)): print(f"SARAN: retensi: nomor petunjuk harus urut 1..N, sekarang {nomor}")
-GERAK = {"pembuka","timbangan","grafik","lini","tangga","papan","berkas","sorot","jejak","tersangka","tebak","deduksi","ponsel","jaringan","sandi","pindai","sinyal","custom","gambar","angka","produk","gejala","kriteria","cocok","jujur","ajakan"}
+GERAK = {"pembuka","timbangan","grafik","lini","tangga","papan","berkas","sorot","jejak","tersangka","tebak","deduksi","ponsel","jaringan","sandi","pindai","sinyal","custom","gambar","angka","jam","peta","produk","gejala","kriteria","cocok","jujur","ajakan"}
 porsi = sum(a["selesai"] - a["mulai"] for a in ad if a.get("jenis") in GERAK) / total
 if porsi < 0.6: print(f"SARAN: retensi: visual penjelas bergerak baru {porsi:.0%} dari durasi, target minimal 60%")
 # kacamata penonton

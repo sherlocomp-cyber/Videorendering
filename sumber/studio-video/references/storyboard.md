@@ -35,6 +35,8 @@ Rincian bila perlu: `sinema.md`, `penjelasan.md`, `retensi.md`, `estetika.md`, `
 | menebak, eliminasi | `tebak` (butir[2-3], jawaban, min. 5 dtk), `tersangka` (butir[2-4], pelaku) |
 | kesimpulan | `deduksi` (butir[1-3], kesimpulan), `sorot` (rahasia 1-4 kata), `berkas` (nomor?, cap?) |
 | pesan, kutipan | `telegram` (maks. 14 kata) |
+| kesaksian bertentangan dengan bukti waktu | `jam` (teks, saksi{jam,label}, bukti{jam,label}), 6-7 dtk; jam hanya dari sumber atau contoh rekaan yang disebut |
+| perpindahan tempat, rute | `peta` (teks, titik[2-4]{label,x?,y?}), 5-7 dtk; denah ilustrasi, bukan geografi asli |
 | benda khusus | animasi baru di `custom.tsx` (`remotion.md`) |
 
 Peragaan: `teks` maks. 4 kata; nama menu sesuai perangkat asli (verifikasi, atau sebut "contoh tampilan"). Adegan detektif maks. 1x per jenis pada video pendek.
@@ -44,6 +46,8 @@ Variasikan wide/establishing, medium, close-up, detail/insert, POV, over-shoulde
 Tiap shot harus punya fokus dan fungsi; gerak kamera harus termotivasi. Gunakan hard cut sebagai dasar.
 Jaga arah pandang/gerak, posisi properti, arah cahaya, dan kesinambungan UI. Untuk video panjang/kompleks,
 tambahkan shot list; video pendek cukup mencatat shot kunci.
+
+Gaya papan menggerakkan kamera otomatis sesuai jenis adegan; timpa dengan `"kamera"`: dorong, tarik, geser, turun, orbit, fokus, diam.
 
 ## Irama
 - Adegan 3,5-6 dtk (ganti visual 2-5 dtk video pendek, 4-10 dtk panjang). Waktu baca: 3 kata/dtk + 1. Setelah info kunci, tahan 1 dtk.

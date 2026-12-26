@@ -38,7 +38,7 @@ export const tata = (W: number, H: number, tokoh: boolean, kiri: boolean, baki =
 };
 
 // Di 1:1 (layar paling pendek) peragaan dan diagram butuh seluruh ruang agar hurufnya besar: tokoh disembunyikan.
-const PADAT = ['daftar', 'tebak', 'timbangan', 'tangga', 'lini', 'sinyal', 'jejak', 'deduksi', 'ponsel', 'jaringan', 'pindai', 'produk', 'gejala', 'kriteria', 'cocok', 'jujur', 'ajakan'];
+const PADAT = ['daftar', 'tebak', 'timbangan', 'tangga', 'lini', 'sinyal', 'jejak', 'deduksi', 'ponsel', 'jaringan', 'pindai', 'jam', 'peta', 'produk', 'gejala', 'kriteria', 'cocok', 'jujur', 'ajakan'];
 export const pakaiTokoh = (a: any, W: number, H: number) => !!a.karakter && !(W === H && PADAT.includes(a.jenis) && !a.paksaTokoh);
 
 // Ukuran ruang isi (satuan desain) yang dibaca komponen adegan lewat usePas()

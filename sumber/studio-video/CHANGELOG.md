@@ -1,3 +1,9 @@
+## v42.0 — Kamera bercerita dan bukti 3D
+- Kamera gaya papan mengikuti jenis adegan (dorong, tarik, geser, turun, orbit, fokus); bisa ditimpa `"kamera"` per adegan.
+- Adegan `jam`: jam analog 3D, waktu kesaksian lawan bukti, baji selisih dan cap selisih.
+- Adegan `peta`: denah miring berperspektif, rute bergerak, pin bertanda.
+- Contoh `contoh/bukti3d.json`; validasi di `cek.py` dan uji K1-K3.
+
 ## v41.1 — Lebih hidup
 - Baki bukti di 9:16 (adegan tanpa tokoh, 2-4 petunjuk): bukti terkumpul dan yang masih "MISTERI".
 - Kaca pembesar menyapu judul pembuka (`"lensa": false` mematikan); tokoh masuk seperti stiker ditempel.

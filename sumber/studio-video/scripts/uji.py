@@ -61,6 +61,13 @@ lapor("P3", rc != 0 and "izinEdar" in o, "suplemen tanpa izin edar ditolak")
 e = json.loads(json.dumps(d)); e["adegan"][0]["sub"] = "Paling ampuh, dijamin."
 rc, o = cek_promo(e); lapor("P4", rc == 0 and o.count("klaim/desakan") == 3, "klaim berlebihan diberi SARAN")
 r = run("scripts/naskah.py", ".", cwd=P); lapor("P5", r.returncode == 0, "naskah.py jalan untuk proyek promosi")
+proyek(); d = json.loads(baca(f"{S}/contoh/bukti3d.json"))
+def cek_b(ubah):
+    x = json.loads(json.dumps(d)); ubah(x)
+    open(f"{P}/src/proyek.json", "w", encoding="utf-8").write(json.dumps(x)); return run("scripts/cek.py", ".", "--statis", cwd=P).returncode
+lapor("K1", cek_b(lambda x: x["adegan"][1]["bukti"].update(jam="25:00")) != 0, "jam di luar 24 jam ditolak")
+lapor("K2", cek_b(lambda x: x["adegan"][2].update(titik=[{"label": "A"}])) != 0, "peta satu titik ditolak")
+lapor("K3", cek_b(lambda x: x["adegan"][1].update(kamera="putar")) != 0, "kamera tak dikenal ditolak")
 for u in ("uji_cache.py", "uji_antrean.py"):
     r = run(f"{S}/scripts/{u}", S); lapor(u, r.returncode == 0 and "GAGAL" not in r.stdout, f"LULUS={r.stdout.count('LULUS')}")
 shutil.rmtree(T); sys.exit(1 if gagal else 0)

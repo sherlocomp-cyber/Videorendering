@@ -7,6 +7,7 @@ import p from './proyek.json';
 import type {Tema} from './tema';
 import {BUTIR} from './tekstur';
 import {Ruang, useRuang} from './tata';
+import {kamera as gerakKamera} from './kamera';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const TINTA = '#1c1712', MERAH = '#a81f17', KREM = '#f7f0df';
@@ -202,16 +203,16 @@ export const PapanLatar: React.FC<{benih: string; i: number; mulai: number}> = (
 };
 
 // Perpindahan halaman: bergantian tepi sobek menyapu dan lembar berkas dibalik (3D)
-export const HalamanPapan: React.FC<{i: number; mulai: number; dur: number; children: React.ReactNode}> = ({i, mulai, dur, children}) => {
+export const HalamanPapan: React.FC<{i: number; a?: any; mulai: number; dur: number; children: React.ReactNode}> = ({i, a = {}, mulai, dur, children}) => {
   const f = useCurrentFrame();
   const {width: w, height: h} = useVideoConfig();
   const masuk = i === 0 ? 1 : interpolate(f, [0, 15], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
   const benih = `hp${i}`;
-  const t = f / Math.max(1, dur);
-  // kamera: dorong pelan dan miring sangat tipis, cukup untuk terasa berdimensi tanpa membuat pusing
+  // kamera: ayunan singkat saat lembar datang, lalu gerak termotivasi sesuai jenis adegan (kamera.ts)
   const datang = interpolate(f, [0, 26], [1, 0], {...clamp, easing: Easing.out(Easing.cubic)});
   const arah = i % 2 ? -1 : 1;
-  const kamera = `perspective(2200px) rotateX(${3.2 * datang}deg) rotateY(${arah * (2.6 * datang + 0.5 * Math.sin((mulai + f) / 70))}deg) scale(${1 + 0.022 * t})`;
+  const gerak = gerakKamera(a, i, f, dur, Math.min(w, h) / 1080);
+  const kamera = `perspective(2200px) rotateX(${3.2 * datang}deg) rotateY(${arah * 2.6 * datang}deg) ${gerak === 'none' ? '' : gerak}`;
   const isi = (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <PapanLatar benih={benih} i={i} mulai={mulai} />

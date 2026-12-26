@@ -11,6 +11,7 @@ import {DETEKTIF} from './detektif';
 import {Benda} from './aset';
 import {PERAGA} from './peraga';
 import {PROMO} from './promosi';
+import {BUKTI3D} from './bukti3d';
 import {Denyut, HIDUP, LapisanSinema} from './hidup';
 import {FilmTua, Halaman, REMBES, TEMA_SINEMA, sinemaAktif} from './tinta';
 import {Isi, Pas, Ruang, pakaiTokoh, tata, useRuang} from './tata';
@@ -129,7 +130,7 @@ const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
       </AbsoluteFill>
     );
   }
-  const D = DETEKTIF[a.jenis] ?? PERAGA[a.jenis] ?? HIDUP[a.jenis] ?? PROMO[a.jenis];
+  const D = DETEKTIF[a.jenis] ?? PERAGA[a.jenis] ?? HIDUP[a.jenis] ?? PROMO[a.jenis] ?? BUKTI3D[a.jenis];
   // pembuka menata dirinya sendiri (getar dan sorot memenuhi layar)
   if (D && a.jenis === 'pembuka') return <AbsoluteFill style={{opacity: keluar}}>{tokoh}<D a={a} t={t} dur={dur} /></AbsoluteFill>;
   if (D) return tumpuk(<D a={a} t={t} dur={dur} />);
@@ -269,7 +270,7 @@ export const Video = () => {
         const from = Math.round(a.mulai * fps);
         const dur = Math.max(1, Math.round(a.selesai * fps) - from);
         const terakhir = i === p.adegan.length - 1;
-        if (papan) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><HalamanPapan i={i} mulai={from} dur={dur}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} />{adaBaki(a, width, height) ? <Baki kini={a.petunjuk} /> : null}</HalamanPapan></Sequence>;
+        if (papan) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><HalamanPapan i={i} a={a} mulai={from} dur={dur}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} />{adaBaki(a, width, height) ? <Baki kini={a.petunjuk} /> : null}</HalamanPapan></Sequence>;
         if (sinema) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><Halaman a={{...a, promo}} i={i} mulai={from} dur={dur}><Denyut a={a}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} /></Denyut></Halaman></Sequence>;
         return <Sequence key={i} from={from} durationInFrames={dur}><Transisi i={i} iris={a.jenis === 'kasus' || a.jenis === 'sorot' || a.jenis === 'berkas'}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} /></Transisi></Sequence>;
       })}
