@@ -5,24 +5,28 @@ Skill hanya menyiapkan **satu zip**. Video, thumbnail, dan pemeriksaan mutu dibu
 
 ## Isi repo
     .github/workflows/render.yml   pemicu: berkas baru di jobs/ atau skill/ (atau Run workflow manual)
-    runner/skill.py                pakai .skill terbaru di skill/, hapus yang lama, buka brand dari skill
+    .github/workflows/skill.yml    menguji dan membungkus sumber/studio-video menjadi rilis skill-terbaru
+    runner/skill.py                rapikan skill/, buka brand dari sumber (atau .skill terbaru)
+    runner/bangun.py               impor .skill ke sumber, uji, bungkus
     runner/antrean.py              cari paket, tandai yang gagal, hapus yang selesai
     runner/jalankan.py             buka paket, npm ci, render, pratinjau, periksa, kumpulkan
+    sumber/studio-video/           sumber resmi skill
     skill/                         kotak unggah berkas .skill (studio-video)
     jobs/                          kotak unggah <nama>.zip
-Brand (logo, opening, musik, sfx) TIDAK disalin ke repo: diambil dari .skill terbaru di skill/ tiap render.
+Brand (logo, opening, musik, sfx) diambil dari sumber/studio-video/brand (atau dari .skill di skill/ bila sumber belum ada).
 Hasil tiap pekerjaan muncul di tab **Releases**: `<nama>.mp4`, `thumbnail-9x16/16x9/1x1.jpg`, `deskripsi.txt`, `naskah-suara.txt`
 (bila ada), `laporan.txt`, `cek.jpg`, `cek-thumb.jpg`, `periksa.jpg`, `awal.jpg`, `<nama>-paket.zip` (arsip + bahan revisi).
 
-## Memperbarui skill (tanpa pemasangan ulang)
-Pengguna cukup mengunggah berkas `.skill` terbaru ke folder `skill/` (Add file > Upload files > Commit), dari HP pun bisa.
-Repo otomatis memakai yang terbaru dan menghapus `.skill` lama serta sisa susunan repo lama. Jangan menyuruh pengguna
-menyalin `brand/` atau `runner/` lagi.
-Pengecualian: `.github/workflows/` dan `runner/` di repo **tidak** ikut diperbarui lewat `.skill`. Bila CHANGELOG menyebut perubahan di sana,
-pengguna mengganti berkasnya sendiri (hasil `buat_repo.py`).
-Pemasangan awal repo baru saja: `python <skill>/scripts/buat_repo.py /mnt/user-data/outputs/repo-videorendering.zip`, ekstrak ke akar repo
-(folder `.github` ikut), lalu unggah `.skill` ke `skill/`. Pengaturan satu kali: Settings > Actions > General > Workflow permissions: Read and write.
-Batas unggah web GitHub 25 MB per berkas: bila `.skill` mendekati itu, kecilkan isinya.
+## Mengembangkan dan memperbarui skill
+Bila konektor GitHub tersedia dan pengguna minta skill diperbaiki: sumber resmi ada di `sumber/studio-video/` repo itu
+(panduan `sumber/PENGEMBANGAN.md`). Baca berkas dari repo, ubah, tulis `BARU.md` (baris pertama `## vX.Y — judul`),
+lalu naikkan `VERSI` (terakhir). Workflow "Bangun skill" menyusun CHANGELOG, menyamakan versi package, menjalankan
+`uji.py`, lalu menerbitkan rilis `skill-terbaru` hanya bila lulus.
+Pemasangan di akun: unduh `studio-video.skill` dari rilis `skill-terbaru`, unggah di claude.ai/plugins (Add > Upload plugin).
+Mengunggah `.skill` ke `skill/` mengimpornya ke sumber (versi lebih lama ditolak).
+Pemasangan awal repo baru: `python <skill>/scripts/buat_repo.py /mnt/user-data/outputs/repo-videorendering.zip`, ekstrak ke
+akar repo (folder `.github` ikut), unggah `.skill` ke `skill/`, lalu Settings > Actions > General > Workflow permissions:
+Read and write. Batas unggah web GitHub 25 MB per berkas.
 
 ## Tiap video
     python scripts/paket.py /home/claude/<nama> /mnt/user-data/outputs/<nama>.zip [--mode pratinjau]
@@ -38,5 +42,5 @@ durasi) ada rilis baru; paket di `jobs/` dihapus otomatis.
   Pengaman ukuran `batasMB` bawaan 100 (dulu 30 karena batas unggah chat).
 
 ## Yang bisa dan tidak bisa dilakukan Claude
-Tidak ada akses ke repo dari sini: Claude tidak bisa melihat status Actions atau hasilnya. Pengguna melaporkan atau melampirkan
-`laporan.txt`/`cek.jpg`/`periksa.jpg`; lanjut di `references/handoff.md`. Jangan menjanjikan lama render yang pasti: ukur dari run pertama.
+Konektor GitHub (bila ada) hanya untuk membaca dan menulis berkas teks. Status Actions dan isi rilis bergantung laporan
+pengguna: minta `laporan.txt`/`cek.jpg`/`periksa.jpg`; lanjut di `references/handoff.md`. Jangan menjanjikan lama render.
