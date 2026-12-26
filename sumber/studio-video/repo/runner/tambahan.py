@@ -2,11 +2,25 @@
 """tambahan.py  -- pindahkan berkas unggahan manual di tambahan/ ke sumber/studio-video.
 Tujuan: baris "nama -> jalur" di tambahan/TUJUAN.txt; tanpa baris itu, menimpa berkas bernama sama (bila hanya satu).
 Berkas terpecah nama.001, nama.002, ... digabung. Penghapusan baru di-commit bangun.py bila uji lulus."""
-import os, re, shutil, subprocess, sys
+import json, os, re, shutil, subprocess, sys
 
 S, T = "sumber/studio-video", "tambahan"
 
+def tambal():
+    """sumber/tambalan.json = [{"berkas", "cari", "ganti"}]: ubah sebagian berkas besar tanpa menulis ulang seluruhnya."""
+    f = "sumber/tambalan.json"
+    if not os.path.exists(f): return
+    for x in json.load(open(f, encoding="utf-8")):
+        p = os.path.normpath(os.path.join(S, x["berkas"]))
+        if not p.startswith(S + os.sep): sys.exit(f"::error::tambalan di luar skill: {x['berkas']}")
+        t = open(p, encoding="utf-8").read()
+        if t.count(x["cari"]) != 1: sys.exit(f"::error::tambalan {x['berkas']}: teks yang dicari muncul {t.count(x['cari'])} kali")
+        open(p, "w", encoding="utf-8").write(t.replace(x["cari"], x["ganti"]))
+        print("ditambal:", x["berkas"])
+    subprocess.run(["git", "rm", "-q", "-f", "--", f], check=True)
+
 def main():
+    tambal()
     os.makedirs(f"{S}/repo/runner", exist_ok=True)
     shutil.copy(__file__, f"{S}/repo/runner/tambahan.py")
     if not os.path.isdir(T): return
