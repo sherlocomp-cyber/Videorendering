@@ -2,7 +2,7 @@
 """tambahan.py  -- pindahkan berkas unggahan manual di tambahan/ ke sumber/studio-video.
 Tujuan: baris "nama -> jalur" di tambahan/TUJUAN.txt; tanpa baris itu, menimpa berkas bernama sama (bila hanya satu).
 Berkas terpecah nama.001, nama.002, ... digabung. Penghapusan baru di-commit bangun.py bila uji lulus."""
-import json, os, re, shutil, subprocess, sys
+import glob, json, os, re, shutil, subprocess, sys, zipfile
 
 S, T = "sumber/studio-video", "tambahan"
 
@@ -19,7 +19,34 @@ def tambal():
         print("ditambal:", x["berkas"])
     subprocess.run(["git", "rm", "-q", "-f", "--", f], check=True)
 
+def versi(t):
+    return tuple(int(x) for x in t.strip().lstrip("v").split("."))
+
+def pasang_paket():
+    """tambahan/paket-repo*.zip berisi jalur dari akar repo (runner/..., sumber/...): tiap berkas ke tempatnya.
+    Di-commit oleh bangun.py hanya bila uji lulus. .github/ tidak bisa ditulis token Actions, jadi dilewati."""
+    for zf in sorted(glob.glob(f"{T}/paket-repo*.zip")):
+        with zipfile.ZipFile(zf) as z:
+            isi = [m for m in z.infolist() if not m.is_dir()]
+            for m in isi:
+                n = m.filename
+                if n.startswith(".github/"): continue
+                if os.path.normpath(n) != n or not n.startswith(("runner/", "sumber/")):
+                    sys.exit(f"::error::{zf}: jalur tidak diizinkan: {n}")
+                if n == f"{S}/VERSI" and os.path.exists(n) and versi(z.read(m).decode()) < versi(open(n).read()):
+                    sys.exit(f"::error::{zf} lebih lama dari sumber di repo; tidak dipasang")
+            for m in isi:
+                n = m.filename
+                if n.startswith(".github/"):
+                    print(f"::warning::{n} harus diunggah manual ke folder .github/workflows"); continue
+                os.makedirs(os.path.dirname(n), exist_ok=True)
+                with open(n, "wb") as o: o.write(z.read(m))
+                subprocess.run(["git", "add", "-f", "--", n], check=True)
+                print("dipasang:", n)
+        subprocess.run(["git", "rm", "-q", "-f", "--", zf], check=True)
+
 def main():
+    pasang_paket()
     tambal()
     os.makedirs(f"{S}/repo/runner", exist_ok=True)
     shutil.copy(__file__, f"{S}/repo/runner/tambahan.py")
