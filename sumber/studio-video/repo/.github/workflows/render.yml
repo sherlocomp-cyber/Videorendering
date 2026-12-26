@@ -39,23 +39,12 @@ jobs:
       ada: ${{ steps.cari.outputs.ada }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - id: cari
         env:
           PILIH: ${{ github.event.inputs.nama }}
-        run: |
-          python3 - <<'PY'
-          import json, os, re
-          fs = os.listdir("jobs") if os.path.isdir("jobs") else []
-          semua = sorted({re.sub(r"\.zip(\.\d+)?$", "", f) for f in fs if re.search(r"\.zip(\.001)?$", f)})
-          sah = [n for n in semua if re.fullmatch(r"[A-Za-z0-9._-]+", n)]
-          for n in set(semua) - set(sah): print(f"::warning::nama paket tidak valid, dilewati: {n}")
-          pilih = os.environ.get("PILIH", "").strip()
-          if pilih: sah = [n for n in sah if n == pilih]
-          with open(os.environ["GITHUB_OUTPUT"], "a") as o:
-              o.write("matriks=" + json.dumps({"job": sah}) + "\n")
-              o.write("ada=" + ("true" if sah else "false") + "\n")
-          print("paket yang akan dirender:", sah or "tidak ada")
-          PY
+        run: python3 runner/antrean.py temukan
 
   render:
     needs: temukan
@@ -72,6 +61,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
+
+      - name: Catat sidik paket
+        run: echo "SIDIK=$(python3 runner/antrean.py sidik "$NAMA")" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:
@@ -138,16 +130,8 @@ jobs:
 
       - name: Hapus paket yang sudah selesai
         if: success()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          CABANG="${GITHUB_REF_NAME}"
-          for i in 1 2 3 4 5; do
-            git fetch -q origin "$CABANG" && git reset -q --hard "origin/$CABANG"
-            git rm -q --ignore-unmatch -- jobs/"$NAMA".zip jobs/"$NAMA".zip.[0-9][0-9][0-9]
-            if git diff --cached --quiet; then exit 0; fi
-            git commit -q -m "selesai: ${NAMA} [skip ci]"
-            if git push -q origin "HEAD:$CABANG"; then exit 0; fi
-            sleep $((RANDOM % 6 + 3))
-          done
-          echo "::warning::paket belum terhapus dari jobs/, hapus manual"
+        run: python3 runner/antrean.py selesai "$NAMA" "$SIDIK"
+
+      - name: Tandai paket gagal
+        if: ${{ failure() || cancelled() }}
+        run: python3 runner/antrean.py gagal "$NAMA" "$SIDIK"

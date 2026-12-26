@@ -136,7 +136,9 @@ if d.get("narasi") or latar or d.get("efek") or any(x.get("sfx") for x in d["ade
     m = json.loads(r[r.rindex("{"):r.rindex("}") + 1])
     if float(m["input_i"]) > -60:
         af = (f"{sasaran}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
-              f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000")
+              f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+              # pembatas puncak pada 192 kHz: hentakan sfx tidak lagi pecah, juga sesudah kompresi AAC
+              ",aresample=192000,alimiter=limit=0.75:attack=2:release=60:level=false,aresample=48000")
         jalan(["ffmpeg", "-v", "error", "-y", "-i", hasil, "-c:v", "copy", "-af", af, "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", f"{out}/keras.mp4"])
         os.replace(f"{out}/keras.mp4", hasil)
 print(f"SELESAI: {hasil} | {durasi(hasil):.1f}s | {os.path.getsize(hasil)/1e6:.1f} MB")

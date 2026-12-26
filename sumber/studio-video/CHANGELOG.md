@@ -1,3 +1,7 @@
+## v40.4 — Suara tidak pecah
+- Pembatas puncak setelah penyamaan volume di `scripts/render.py`; volume tetap -14 LUFS.
+- Proyek lama: `siapkan.py <folder> --perbarui-mesin`, lalu paket ulang.
+
 ## v40.3 — Ornamen bergerak dan saran mutu per mode
 - Ornamen tiap mode bergerak halus; sampul (frame pertama) tetap utuh.
 - `scripts/mode.py` mengisi pose dan label sampul bawaan (pilihan yang sudah ditulis tidak ditimpa) dan memberi SARAN khas mode.
