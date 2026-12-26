@@ -1,5 +1,0 @@
-[
- {"berkas": "SKILL.md",
-  "cari": "| Ada audio dan/atau transkrip | Produksi (langkah 1-7) |",
-  "ganti": "| Video baru apa pun | Pilih satu dari lima mode di `references/mode.md` (investigasi, tutorial, edukasi, hikmah, promosi), pasang dengan `scripts/mode.py` |\n| Ada audio dan/atau transkrip | Produksi (langkah 1-7) |"}
-]

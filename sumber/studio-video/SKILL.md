@@ -17,6 +17,7 @@ di chat. Balas dalam bahasa pengguna, singkat. Putuskan sendiri yang terbaik unt
 | Ada paket `.zip` / `CATATAN.md`, atau laporan/gambar hasil render (`laporan.txt`, `cek.jpg`, `periksa.jpg`) | Lanjut atau revisi: `references/handoff.md` |
 | Pengguna belum punya repo, atau minta pasang/perbarui | `references/repo.md` (`scripts/buat_repo.py`) |
 | Promosi/jualan barang (affiliate, TikTok Shop, Shopee Video, FB Pro), dengan atau tanpa audio | **Baca `references/promosi.md` lebih dulu** (mode Kasus Kebutuhan), lalu langkah 1-7 |
+| Video baru apa pun | Pilih satu dari lima mode di `references/mode.md` (investigasi, tutorial, edukasi, hikmah, promosi), pasang dengan `scripts/mode.py` |
 | Ada audio dan/atau transkrip | Produksi (langkah 1-7) |
 | Tidak ada keduanya | `references/riset-topik.md` dulu (cari tutorial HP/laptop paling dicari per medsos), baru `references/tanpa-audio.md`: brainstorming, lalu video lengkap tanpa suara |
 

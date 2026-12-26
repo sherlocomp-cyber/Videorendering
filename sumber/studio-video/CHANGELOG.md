@@ -1,3 +1,7 @@
+## v40.2 — Lima mode bergaya
+- Mode investigasi, tutorial, edukasi, hikmah, promosi: ornamen tepi, warna aksen, dan musik berbeda (`scripts/mode.py`, `references/mode.md`, `template/src/gayaMode.tsx`).
+- `sumber/tambalan.json` untuk mengubah sebagian berkas besar.
+
 ## v40.1 — Pengembangan lewat repo
 - Rilis `skill-terbaru` hanya terbit bila `uji.py` lulus.
 - CHANGELOG, versi package, dan paket pemasangan repo diselaraskan otomatis saat dibangun.
