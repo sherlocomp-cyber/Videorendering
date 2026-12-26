@@ -1,3 +1,8 @@
+## v40.1 — Pengembangan lewat repo
+- Rilis `skill-terbaru` hanya terbit bila `uji.py` lulus.
+- CHANGELOG, versi package, dan paket pemasangan repo diselaraskan otomatis saat dibangun.
+- `references/repo.md` menjelaskan cara mengembangkan dan memasang skill.
+
 ## v40.0 — Mode promosi "Kasus Kebutuhan"
 - Panduan baru `references/promosi.md`: investigasi kebutuhan, edukasi cara memilih, uji barang jujur, aturan TikTok Shop / Shopee Video / Facebook Pro.
 - Adegan baru: `gejala`, `kriteria`, `produk`, `cocok`, `jujur`, `ajakan` (`template/src/promosi.tsx`).

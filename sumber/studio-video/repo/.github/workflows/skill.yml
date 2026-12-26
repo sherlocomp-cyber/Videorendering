@@ -1,0 +1,54 @@
+name: Bangun skill
+
+# Ubah sumber/studio-video/ (atau unggah .skill ke skill/), hasilnya di rilis "skill-terbaru".
+on:
+  push:
+    paths: ["sumber/**", "skill/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: skill
+  cancel-in-progress: false
+
+jobs:
+  bangun:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Impor .skill yang baru diunggah
+        env:
+          SEBELUM: ${{ github.event.before }}
+        run: |
+          BARU=$(git diff --name-only --diff-filter=AM "$SEBELUM" "$GITHUB_SHA" -- 'skill/*.skill' 2>/dev/null || true)
+          if [ -n "$BARU" ] || [ ! -f sumber/studio-video/SKILL.md ]; then
+            python3 runner/bangun.py impor
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A -f sumber/studio-video
+            if ! git diff --cached --quiet; then
+              git commit -q -m "impor skill ke sumber/ [skip ci]"
+              git pull -q --rebase origin "$GITHUB_REF_NAME"
+              git push -q origin "HEAD:$GITHUB_REF_NAME"
+            fi
+          fi
+
+      - name: FFmpeg untuk uji
+        run: which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: Uji dan bungkus
+        run: python3 runner/bangun.py paket
+
+      - name: Terbitkan di rilis skill-terbaru
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view skill-terbaru >/dev/null 2>&1 || gh release create skill-terbaru --latest=false --title "Skill studio-video terbaru" --notes "Unduh lalu pasang di Claude."
+          gh release upload skill-terbaru dist/studio-video.skill dist/studio-video.zip --clobber
+          gh release edit skill-terbaru --notes "Versi $(cat sumber/studio-video/VERSI), dibangun $(date -u +'%F %H:%M') UTC."

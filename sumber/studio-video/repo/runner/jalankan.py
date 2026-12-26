@@ -12,8 +12,6 @@ ROOT = os.environ.get("REPO_ROOT") or os.getcwd()  # REPO_ROOT: akar repo (bawaa
 JOBS, WORK, HASIL, CACHE, BRAND = (f"{ROOT}/{x}" for x in ("jobs", "work", "hasil", "cache/segmen", "brand"))
 BRAND = os.environ.get("BRAND_SKILL") or BRAND  # BRAND_SKILL: folder brand/ dari skill yang diunggah ke skill/
 
-UKURAN_BAGIAN = 24_000_000  # sama dengan BATAS di scripts/paket.py
-
 def galat(pesan):
     print(f"::error::{pesan}"); sys.exit(1)
 
@@ -34,29 +32,14 @@ def baca_job(W):
     except Exception: return {}
 
 def buka(nama):
+    bagian = sorted(glob.glob(f"{JOBS}/{nama}.zip.[0-9][0-9][0-9]"))
+    if bagian: sumber = bagian
+    elif os.path.exists(f"{JOBS}/{nama}.zip"): sumber = [f"{JOBS}/{nama}.zip"]
+    else: galat(f"tidak ada jobs/{nama}.zip")
     os.makedirs(WORK, exist_ok=True)
     zipf = f"{WORK}/{nama}.zip"
-    # .zip dan .zip.00N bisa sama-sama tersisa di jobs/ (revisi berbeda ukuran): pakai yang paling baru dibuat
-    calon = []
-    bagian = []
-    for f in sorted(glob.glob(f"{JOBS}/{nama}.zip.[0-9][0-9][0-9]")):
-        bagian.append(f)
-        if os.path.getsize(f) < UKURAN_BAGIAN: break  # bagian terakhir; nomor sesudahnya sisa paket lama
-    for urut, sumber in enumerate((bagian, glob.glob(f"{JOBS}/{nama}.zip"))):
-        if not sumber: continue
-        t = f"{zipf}.{urut}"
-        with open(t, "wb") as o:
-            for s in sumber:
-                with open(s, "rb") as i: shutil.copyfileobj(i, o)
-        try:
-            with zipfile.ZipFile(t) as z: dibuat = json.loads(z.read("JOB.json")).get("dibuat", "")
-        except KeyError: dibuat = ""
-        except Exception as e:
-            print(f"::warning::{os.path.basename(sumber[0])} rusak atau tidak lengkap, dilewati: {e}"); continue
-        calon.append((dibuat, urut, t))
-    if not calon: galat(f"tidak ada jobs/{nama}.zip yang utuh")
-    os.replace(max(calon)[2], zipf)
-    for t in glob.glob(f"{zipf}.[0-9]"): os.remove(t)
+    with open(zipf, "wb") as o:
+        for s in sumber: o.write(open(s, "rb").read())
     W = f"{WORK}/{nama}"; shutil.rmtree(W, ignore_errors=True); os.makedirs(W)
     with zipfile.ZipFile(zipf) as z:
         for m in z.infolist():  # tolak jalur berbahaya (zip-slip)
