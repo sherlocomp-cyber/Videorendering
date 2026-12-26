@@ -16,18 +16,22 @@ if (typeof document !== 'undefined') document.documentElement.style.fontVariantN
 import {Video} from './Video';
 import {Thumbnail} from './Thumbnail';
 import {UKURAN} from './tema';
+import {GayaMode} from './gayaMode';
+
+const VideoBergaya = () => <><Video /><GayaMode /></>;
+const SampulBergaya = () => <><Thumbnail /><GayaMode /></>;
 
 const Root = () => {
   const [width, height] = UKURAN[p.format] ?? UKURAN['9:16'];
   const akhir = Math.max(...p.adegan.map((a: any) => a.selesai));
   return (
     <>
-      <Composition id="Video" component={Video} fps={p.fps} width={width} height={height}
+      <Composition id="Video" component={VideoBergaya} fps={p.fps} width={width} height={height}
         durationInFrames={Math.ceil(akhir * p.fps)} />
-      <Still id="Cover" component={Thumbnail} width={width} height={height} />
-      <Still id="Thumb-9x16" component={Thumbnail} width={1080} height={1920} />
-      <Still id="Thumb-16x9" component={Thumbnail} width={1280} height={720} />
-      <Still id="Thumb-1x1" component={Thumbnail} width={1080} height={1080} />
+      <Still id="Cover" component={SampulBergaya} width={width} height={height} />
+      <Still id="Thumb-9x16" component={SampulBergaya} width={1080} height={1920} />
+      <Still id="Thumb-16x9" component={SampulBergaya} width={1280} height={720} />
+      <Still id="Thumb-1x1" component={SampulBergaya} width={1080} height={1080} />
     </>
   );
 };
