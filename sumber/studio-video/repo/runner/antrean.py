@@ -20,7 +20,8 @@ def hash_berkas(daftar):
 def sidik(nama):
     """isi paket + lingkungan: skill (brand) dan runner"""
     if not bagian(nama): return ""
-    return hash_berkas(bagian(nama) + sorted(glob.glob("skill/*.skill")) + sorted(glob.glob("runner/*.py")))
+    return hash_berkas(bagian(nama) + sorted(glob.glob("skill/*.skill")) + sorted(glob.glob("runner/*.py"))
+                       + glob.glob("sumber/studio-video/VERSI"))
 
 def temukan():
     fs = os.listdir("jobs") if os.path.isdir("jobs") else []

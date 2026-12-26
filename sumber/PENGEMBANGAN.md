@@ -20,3 +20,8 @@ mengunggah berkasnya ke `tambahan/` (Add file > Upload files). Berikan nama berk
 Batas web GitHub 25 MB per berkas; yang lebih besar dipecah `nama.001`, `nama.002`, dan digabung otomatis.
 
 Perubahan `runner/` dan `.github/workflows/` dilakukan langsung di akar repo.
+
+## Satu zip untuk banyak berkas (cara yang disarankan)
+Buat `paket-repo-<versi>.zip` berisi jalur dari akar repo (`runner/...`, `sumber/...`), sertakan BARU.md dan VERSI.
+Pengguna mengunggahnya ke `tambahan/`; semua masuk ke tempatnya bila uji lulus. `.github/workflows/` tetap diunggah manual
+(token Actions tidak boleh mengubah workflow).
