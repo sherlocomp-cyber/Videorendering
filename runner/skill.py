@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""skill.py rapikan|ekstrak   -- mengurus berkas .skill yang diunggah ke skill/
+"""skill.py rapikan|ekstrak   -- mengurus skill studio-video
   rapikan  simpan hanya .skill TERBARU di skill/, hapus .skill lama dan sisa susunan repo lama, commit + push
-  ekstrak  buka .skill terbaru ke $RUNNER_TEMP/skill dan tulis BRAND_SKILL ke $GITHUB_ENV (dipakai runner/jalankan.py)
-Pakai: unggah <apa saja>.skill ke skill/ (Add file > Upload files). Tidak ada langkah lain."""
+  ekstrak  tulis BRAND_SKILL ke $GITHUB_ENV: dari sumber/studio-video bila ada, kalau belum dari .skill di skill/"""
 import os, shutil, subprocess, sys, tempfile, time, zipfile
 
 LAMA = ["template", "scripts", "brand", "proyek", "gagal", "masuk/.gitkeep", "VERSION", "VERSI", "retensi.json"]  # susunan repo lama
@@ -37,7 +36,17 @@ def rapikan():
         subprocess.run(["git", "pull", "-q", "--rebase", "origin", cabang]); time.sleep(3 + i * 2)
     print("::warning::gagal mendorong perapihan; jalankan ulang workflow")
 
+def pakai(brand, asal):
+    vf = os.path.join(os.path.dirname(brand), "VERSI")
+    versi = open(vf).read().strip() if os.path.exists(vf) else "?"
+    print(f"skill dipakai: {asal} | mesin v{versi} | brand: {brand}")
+    if os.environ.get("GITHUB_ENV"):
+        with open(os.environ["GITHUB_ENV"], "a") as o: o.write(f"BRAND_SKILL={brand}\n")
+
 def ekstrak():
+    sumber = os.path.abspath("sumber/studio-video/brand")
+    if os.path.exists(os.path.join(sumber, "logo-sherlocomp.png")):
+        pakai(sumber, "sumber/studio-video"); return
     fs = daftar()
     if not fs: sys.exit("::error::tidak ada berkas .skill di folder skill/. Unggah skill studio-video ke skill/ (Add file > Upload files).")
     tujuan = os.path.join(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir(), "skill")
@@ -49,11 +58,7 @@ def ekstrak():
         z.extractall(tujuan)
     brand = [r for r, _, fl in os.walk(tujuan) if "logo-sherlocomp.png" in fl and os.path.basename(r) == "brand"]
     if not brand: sys.exit("::error::berkas .skill tidak berisi brand/logo-sherlocomp.png: bukan skill studio-video?")
-    vf = os.path.join(os.path.dirname(brand[0]), "VERSI")
-    versi = open(vf).read().strip() if os.path.exists(vf) else "?"
-    print(f"skill dipakai: {fs[-1]} | mesin v{versi} | brand: {brand[0]}")
-    if os.environ.get("GITHUB_ENV"):
-        with open(os.environ["GITHUB_ENV"], "a") as o: o.write(f"BRAND_SKILL={brand[0]}\n")
+    pakai(brand[0], fs[-1])
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in ("rapikan", "ekstrak"): sys.exit(__doc__)
