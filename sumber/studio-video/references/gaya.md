@@ -1,5 +1,5 @@
 # Gaya (kunci "tema")
-Bawaan: gaya sinema (`references/sinema.md`), yang menimpa `tema` dan `motif`. Tema di bawah ini
+Bawaan: gaya papan bukti (`references/papan.md`), yang menimpa `tema` dan `motif`. Tema di bawah ini
 baru berlaku bila proyek memakai `"sinema": false` (pengguna minta gaya lama, cerah, atau berwarna).
 
 ## Keluarga brand SHERLOCOMP (utamakan): mesin tik + emas, latar berbeda

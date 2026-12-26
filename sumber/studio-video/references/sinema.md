@@ -1,4 +1,5 @@
-# Gaya sinema (bawaan)
+# Gaya tinta lama (`"gaya": "pena"`)
+Bukan bawaan lagi; bawaannya `papan.md`.
 Rujukannya end kredit Sherlock Holmes (2009, Prologue Films): freeze frame yang berubah menjadi
 ilustrasi tinta, tinta merembes, kertas terang, kaligrafi. Yang ditiru tekniknya; semua aset digambar
 sendiri oleh `src/tinta.tsx`. Jangan memakai footage, musik, atau rupa aktor dari filmnya.

@@ -1,6 +1,6 @@
 # Estetika: standar visual (baca sebelum storyboard dan saat kritik)
-Tujuannya satu karya yang rapi, hangat, dan mahal dilihat di layar HP: kertas terang, tinta hitam hangat,
-satu warna aksen (merah tua `#8e1b12`), satu hijau tua `#2f5d46` hanya untuk "benar". Jangan menambah warna lain.
+Gaya bawaan papan bukti (`papan.md`): kraft `#d3b782`, lembar krem `#f7f0df`, tinta `#1c1712`, merah tua `#a81f17`,
+hijau tua `#1f5c4d` hanya untuk "benar", kuning untuk pita. Jangan menambah warna lain.
 
 ## Komposisi (9:16)
 - Satu fokus per layar, dan fokus itu harus BESAR: ilustrasi 360-480 px (kanvas 1080), judul 74-112 px.
@@ -12,24 +12,10 @@ satu warna aksen (merah tua `#8e1b12`), satu hijau tua `#2f5d46` hanya untuk "be
   separuh tinggi isi. Tambahkan `ilustrasi`/`benda` bila tengah layar kosong.
 
 ## Bahasa bentuk
-- Kartu = lembar berkas: `#fbfaf5`, garis tinta 3 px, bayangan keras bergeser (bukan blur), miring
-  +-1 derajat berselang-seling. Nomor berupa stempel bundar merah tua. Sudut membulat kecil (10 px), bukan pil.
-- Pemisah judul = garis tipis berhias wajik (`garis`), bukan batang merah tebal.
-- Bingkai ganda + siku sudut merah tua (otomatis di `Kertas`). Jangan menambah bingkai lain.
-- Judul memakai cetak timbul tipis (bayangan putih di bawah huruf); jangan memberi bayangan gelap.
-
-## Tinta dan tekstur
-- Cipratan hanya di tepi kiri/kanan (<= 6% lebar), kecil, 2 saat masuk dan 3 saat membeku. Tinta tidak
-  boleh menyentuh teks, kartu, atau wajah. Bila menambah cipratan baru, tahan di zona tepi itu.
-- Debu dan goresan film tetap halus; jangan dinaikkan agar "terasa tua": keterbacaan di HP lebih penting.
-
-## Warna dan huruf
-- Teks gelap `#1d1a16` di kertas terang, kontras >= 7:1. Teks putih hanya di atas merah tua atau hijau tua.
-- Sorotan kata di thumbnail memakai aksen tema (merah tua), bukan merah terang.
-- Terang adalah bawaan: ditonton di HP, sering di luar ruangan. Kertas harus tetap putih hangat sampai ke tepi;
-  suasana detektif dibangun dari tinta, huruf, benda, dan suara, bukan dari menggelapkan layar. Adegan `custom.tsx`
-  juga tanpa latar gelap; bayangan paling pekat alpha 0,3.
-- Huruf tetap Playfair Display / Montserrat / Cairo (lihat standar 6 di SKILL.md).
+- Lembar bukti, selotip, paku, dan benang sudah otomatis: jangan menambah bingkai atau hiasan sendiri.
+- Kartu di dalam lembar bersudut kecil (10 px), bayangan keras bergeser.
+- Teks selalu di atas krem, merah tua, atau hijau tua (putih hanya di atas merah/hijau), tidak langsung di atas kraft.
+- Huruf Playfair Display / Montserrat / Cairo; Bebas Neue hanya sampul, cap, label.
 
 ## Kritik 3 detik (isi di PRODUKSI.md bagian 6; sebelum paket dari storyboard, di putaran revisi dari `cek.jpg` rilis)
 Bayangkan atau lihat `cek.jpg` dalam ukuran kecil dan jawab: (1) mana fokusnya dalam 1 detik? (2) adakah ruang kosong yang

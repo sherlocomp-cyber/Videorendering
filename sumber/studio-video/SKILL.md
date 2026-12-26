@@ -26,10 +26,11 @@ Mode promosi mengikuti `promosi.md` bila berbeda: watermark kosong, tanpa openin
 dan tanpa riset topik tutorial.
 1. **Thumbnail masuk video.** `thumbnail` selalu diisi; `render.py` (di repo) menjadikannya frame pertama
    (`sampul`, bawaan 0.6 detik, tidak menggeser suara).
-2. **Gaya sinema di sepanjang video.** Bawaannya meniru rasa end kredit film Sherlock Holmes,
-   tetapi **tetap terang** (tanpa layar gelap, termasuk hook dan penutup): kertas terang netral (senada latar opening, `#f0ede6`, tidak kuning), halaman terbuka lewat rembesan tinta, tiap adegan membeku lalu menjadi gambar pena.
-   Isi `kaligrafi` di adegan-adegannya. Variasikan
-   jenis adegan, pose, ilustrasi. Tema berwarna lama hanya dengan `"sinema": false`.
+2. **Gaya "papan bukti 3D" di sepanjang video** (bawaan, `references/papan.md`): meja bukti berkertas kraft dengan
+   sobekan koran dan peta, pita penanda, paku kuningan, benang merah; isi tiap adegan di lembar kertas sobek yang
+   jatuh ke papan dalam 3D; tokoh dan benda menjadi stiker bergaris tepi; pindah adegan dengan sapuan sobek atau
+   balik halaman. Tetap terang. Isi `kaligrafi` di adegan-adegannya, variasikan jenis adegan, pose, ilustrasi.
+   `"gaya": "pena"` = gaya tinta lama (`sinema.md`), hanya bila diminta; `"sinema": false` = tema berwarna lama.
 3. **Menjelaskan lewat gambar.** Tiap adegan isi punya ilustrasi atau animasi yang menunjukkan
    gagasannya (`references/storyboard.md`), dibungkus nuansa detektif.
    Karakter (`references/gaya.md`, `references/tokoh-foto.md`) pendukung: hook, reaksi, penutup, menunjuk hal penting. Tokoh utama `sherlocomp` (detektif semi-realistis dari lembar karakter brand, `references/tokoh-foto.md`);
@@ -40,14 +41,14 @@ dan tanpa riset topik tutorial.
 5. **Deskripsi siap copy**: teks polos di blok kode dalam balasan (ada tombol salin); salinannya ikut di dalam zip.
 
 6. **Huruf harus terbaca di layar HP.** Judul dan label memakai Playfair Display (serif tegas),
-   isi Montserrat, Arab Cairo. Dilarang memakai huruf kaligrafi/tulisan sambung/mesin tik kusam
+   isi Montserrat, Arab Cairo. Bebas Neue hanya untuk judul sampul, cap, dan label bukti (huruf besar, pendek). Dilarang memakai huruf kaligrafi/tulisan sambung/mesin tik kusam
    (Pinyon Script, Special Elite, IM Fell, dsb.): hurufnya sulit dibaca di ukuran kecil. Label
    `kaligrafi` tetap tampil bergaya (miring, merah, bergaris tulis) tetapi memakai huruf serif tebal.
    Teks apa pun yang membawa informasi minimal 40 px pada kanvas 1080 lebar.
 
-7. **Estetika terkunci.** Satu palet (kertas terang, tinta, merah tua, hijau tua untuk "benar"), kartu
-   berkas bergeser-bayangan, pemisah berhias wajik, cipratan hanya di tepi, fokus besar di tiap layar.
-   Pakai "kritik 3 detik"-nya saat tahap kritik.
+7. **Estetika terkunci.** Kraft, krem, tinta, merah tua, hijau tua untuk "benar", kuning untuk pita; satu fokus besar
+   di tiap layar, hiasan hanya di tepi dan di belakang lembar (`references/estetika.md`). Pakai "kritik 3 detik"-nya
+   saat tahap kritik.
 
 8. **Hook kuat, penonton bertahan, selalu sinematik dan detektif** (`references/storyboard.md`). Adegan 0 jenis `pembuka` (maks. 3,5 detik); adegan inti diberi `petunjuk`; minimal 60% durasi
    berisi animasi penjelas (`timbangan`, `grafik`, `lini`, `tangga`, peragaan, adegan detektif). Jangan

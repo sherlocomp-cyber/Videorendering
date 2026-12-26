@@ -17,3 +17,5 @@ dalam satu baris. Standar wajib, font, dan latar terang tetap berlaku.
 - **edukasi:** pembuka (pertanyaan dari kelas) → sorot → langkah/tangga → timbangan atau banding → tebak → penutup (satu praktik). Dalil: sebut sumbernya, jangan mengarang teks Arab atau derajat hadis.
 - **hikmah:** pembuka (kegelisahan) → kutipan (teks dari bahan pengguna atau sumber terverifikasi) → timbangan/banding → lini → kutipan inti → penutup (ajakan merenung). Ritme lambat, sfx sedikit.
 - **promosi:** `promosi.md`.
+
+Di gaya papan, mode dibedakan lewat warna pita dan musik; ornamen tepi hanya muncul di gaya pena.

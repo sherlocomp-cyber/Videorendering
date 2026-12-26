@@ -17,9 +17,12 @@ import {Video} from './Video';
 import {Thumbnail} from './Thumbnail';
 import {UKURAN} from './tema';
 import {GayaMode} from './gayaMode';
+import {papanAktif} from './papan';
 
-const VideoBergaya = () => <><Video /><GayaMode /></>;
-const SampulBergaya = () => <><Thumbnail /><GayaMode /></>;
+// gaya papan sudah membawa warna mode pada pitanya; ornamen tepi hanya untuk gaya lama
+const Ornamen = () => (papanAktif(p) ? null : <GayaMode />);
+const VideoBergaya = () => <><Video /><Ornamen /></>;
+const SampulBergaya = () => <><Thumbnail /><Ornamen /></>;
 
 const Root = () => {
   const [width, height] = UKURAN[p.format] ?? UKURAN['9:16'];

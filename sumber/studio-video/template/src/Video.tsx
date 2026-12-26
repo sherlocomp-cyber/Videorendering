@@ -13,14 +13,16 @@ import {PERAGA} from './peraga';
 import {PROMO} from './promosi';
 import {Denyut, HIDUP, LapisanSinema} from './hidup';
 import {FilmTua, Halaman, REMBES, TEMA_SINEMA, sinemaAktif} from './tinta';
-import {Isi, Pas, Ruang, pakaiTokoh, tata} from './tata';
+import {Isi, Pas, Ruang, pakaiTokoh, tata, useRuang} from './tata';
 import {Kepala} from './kepala';
+import {Baki, HalamanPapan, Lembar, adaBaki, TEMA_PAPAN, papanAktif, stiker} from './papan';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const sinema = sinemaAktif(p);
+const papan = papanAktif(p);
 // promosi: tanpa debu/cahaya di atas gambar agar warna barang sama dengan aslinya
 const promo = (p as any).mode === 'promosi';
-const t: Tema = {...(sinema ? TEMA_SINEMA : (TEMA[p.tema] ?? TEMA.kasus)), ...((p as any).warna ?? {})};
+const t: Tema = {...(papan ? TEMA_PAPAN : sinema ? TEMA_SINEMA : (TEMA[p.tema] ?? TEMA.kasus)), ...((p as any).warna ?? {})};
 
 const Masuk: React.FC<{tunda?: number; children: React.ReactNode; style?: React.CSSProperties}> = ({tunda = 0, children, style}) => {
   const f = useCurrentFrame();
@@ -39,6 +41,12 @@ const Media: React.FC<{a: any; dur: number; penuh?: boolean}> = ({a, dur, penuh}
   return isVideo ? <OffthreadVideo muted src={staticFile(a.file)} style={gaya} /> : <Img src={staticFile(a.file)} style={gaya} />;
 };
 
+// adegan custom di dalam lembar: kotak setinggi ruang yang tersisa
+const CustomRuang: React.FC<{C: any; a: any}> = ({C, a}) => {
+  const r = useRuang();
+  return <div style={{width: r.w, height: r.h, display: 'flex', flexDirection: 'column', justifyContent: 'center'}}><C a={a} t={t} /></div>;
+};
+
 const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
   const f = useCurrentFrame();
   const {width, height, fps} = useVideoConfig();
@@ -55,22 +63,27 @@ const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
     </svg>
   ) : <div style={{height: 10, background: t.aksen, width: interpolate(f, [8, 26], [0, 260], {...clamp, easing: Easing.out(Easing.cubic)}), margin: `${30 }px auto 0`}} />;
   const ada = pakaiTokoh(a, width, height);
-  const tl = tata(width, height, ada, a.posisi === 'kiri');
+  const baki = adaBaki(a, width, height);
+  const tl = tata(width, height, ada, a.posisi === 'kiri', baki);
   const kanan = a.posisi !== 'kiri';
+  const tempel = papan ? spring({frame: f - 6, fps, config: {damping: 13, mass: 0.7}}) : 1;
   const penuh = a.tampil === 'penuh';
   const tokoh = a.karakter && tl.tokoh ? (
-    <div style={{position: 'absolute', inset: 0, opacity: keluar}}>
+    <div style={{position: 'absolute', inset: 0, opacity: keluar, ...(papan ? {filter: stiker(u), translate: `0px ${(1 - tempel) * 260 * u}px`, rotate: `${(1 - tempel) * (kanan ? 7 : -7)}deg`, transformOrigin: '50% 100%'} : {})}}>
       <Pas kotak={tl.tokoh} bawah hanyaLebar={!penuh}>
         {penuh ? <div style={{paddingBottom: 40 * u}}><Karakter tokoh={a.karakter} pose={a.pose} tinggi={tl.tokoh.h * 0.9} cermin={!kanan} /></div>
           : <Potret tokoh={a.karakter} pose={a.pose} tinggi={tl.tokoh.h * (a.karakter === 'duo' ? 0.95 : 1.35)} cermin={!kanan} />}
       </Pas>
     </div>
   ) : null;
+  // lembar bukti: label petunjuk dan cap penutup
+  const lembar = {benih: String(a.id), label: a.label ?? (a.petunjuk ? `BUKTI ${String.fromCharCode(64 + Number(a.petunjuk))}` : undefined),
+    cap: a.cap ?? (a.jenis === 'penutup' ? 'TERPECAHKAN' : undefined), capMulai: Math.round(Math.min(dur * 0.45, 1.2 * fps)), capWarna: a.jenis === 'penutup' ? '#1f5c4d' : undefined};
   // tumpuk(isi): isi adegan di wilayahnya, tokoh di wilayahnya
   const tumpuk = (anak: React.ReactNode) => (
     <AbsoluteFill style={{color: t.teks, fontFamily: t.isi}}>
       {tokoh}
-      <div style={{position: 'absolute', inset: 0, opacity: keluar}}><Isi kotak={tl.isi} nama={a.id}>{anak}</Isi></div>
+      <div style={{position: 'absolute', inset: 0, opacity: keluar}}><Isi kotak={tl.isi} nama={a.id}>{papan ? <Lembar {...lembar}>{anak}</Lembar> : anak}</Isi></div>
     </AbsoluteFill>
   );
   const tinggiIsi = tl.isi.h / u;
@@ -126,9 +139,10 @@ const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
     return ( // adegan custom dikurung di wilayah isi agar tidak menimpa tokoh, caption, atau kepala
       <AbsoluteFill>
         {tokoh}
-        <div style={{position: 'absolute', left: tl.isi.x, top: tl.isi.y, width: tl.isi.w, height: tl.isi.h, display: 'flex', flexDirection: 'column', justifyContent: 'center', opacity: keluar}}>
+        {papan ? <div style={{position: 'absolute', inset: 0, opacity: keluar}}><Isi kotak={tl.isi} nama={a.id}><Lembar {...lembar}><CustomRuang C={C} a={a} /></Lembar></Isi></div>
+        : <div style={{position: 'absolute', left: tl.isi.x, top: tl.isi.y, width: tl.isi.w, height: tl.isi.h, display: 'flex', flexDirection: 'column', justifyContent: 'center', opacity: keluar}}>
           <Ruang.Provider value={{w: tl.isi.w / u, h: tl.isi.h / u}}><C a={a} t={t} /></Ruang.Provider>
-        </div>
+        </div>}
       </AbsoluteFill>
     );
   }
@@ -255,11 +269,12 @@ export const Video = () => {
         const from = Math.round(a.mulai * fps);
         const dur = Math.max(1, Math.round(a.selesai * fps) - from);
         const terakhir = i === p.adegan.length - 1;
+        if (papan) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><HalamanPapan i={i} mulai={from} dur={dur}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} />{adaBaki(a, width, height) ? <Baki kini={a.petunjuk} /> : null}</HalamanPapan></Sequence>;
         if (sinema) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><Halaman a={{...a, promo}} i={i} mulai={from} dur={dur}><Denyut a={a}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} /></Denyut></Halaman></Sequence>;
         return <Sequence key={i} from={from} durationInFrames={dur}><Transisi i={i} iris={a.jenis === 'kasus' || a.jenis === 'sorot' || a.jenis === 'berkas'}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} /></Transisi></Sequence>;
       })}
-      {promo || (p as any).tekstur === false ? null : sinema ? <FilmTua /> : <Butiran />}
-      {promo || (p as any).lapisan === false ? null : <LapisanSinema t={t} />}
+      {promo || (p as any).tekstur === false || papan ? null : sinema ? <FilmTua /> : <Butiran />}
+      {promo || papan || (p as any).lapisan === false ? null : <LapisanSinema t={t} />}
       <Caption />
       <Kepala t={t} />
       <div style={{position: 'absolute', top: 0, left: 0, height: 8 * u, width: `${(f / durationInFrames) * 100}%`, background: t.aksen}} />

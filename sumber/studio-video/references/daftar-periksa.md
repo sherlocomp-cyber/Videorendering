@@ -24,7 +24,7 @@ cerita > kemampuan aset/mesin yang nyata > identitas SHERLOCOMP > hiasan.
 
 ## 4. Gerak dan potongan
 - Gerak harus menjelaskan, mengungkap, atau mengarahkan mata. Satu gerak utama per shot.
-- Template sudah memberi zoom, spring, denyut, rembesan: jangan ditumpuk tanpa alasan.
+- Template sudah memberi zoom, spring, jatuhnya lembar, sapuan sobek/balik halaman: jangan ditumpuk tanpa alasan.
 - Adegan penting: setup > aksi > payoff > tahan. Hard cut bawaan; transisi hanya bila bermakna.
 - Jaga arah pandang, arah gerak, posisi, dan properti antaradegan. Jangan mengklaim J-cut/L-cut.
 

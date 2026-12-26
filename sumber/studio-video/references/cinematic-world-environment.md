@@ -51,8 +51,8 @@ Buat continuity notes singkat untuk urutan penting: `lokasi → posisi awal → 
 - Tentukan satu arah key light untuk satu ruang/urutan; jaga konsisten sampai ada alasan perubahan.
 - Gunakan fill agar detail tetap terbaca; bayangan lembut hanya untuk memisahkan bidang.
 - Atmosfer seperti debu, kabut, hujan, cahaya jendela, atau partikel hanya digunakan jika relevan dengan lokasi/emosi dan benar-benar dapat dibuat oleh aset/template.
-- Efek atmosfer tidak boleh mengurangi keterbacaan, menambah layar gelap, atau mengubah kertas terang netral bawaan sinema.
-- Hindari flicker, glow berlebihan, vinyet gelap, tekstur kuning/sepia, dan perubahan temperatur warna tanpa motivasi.
+- Efek atmosfer tidak boleh mengurangi keterbacaan, menambah layar gelap, atau mengubah palet papan bukti (`papan.md`).
+- Hindari flicker, glow berlebihan, vinyet gelap, tekstur yang menurunkan kontras teks, dan perubahan temperatur warna tanpa motivasi.
 - Palet SHERLOCOMP tetap terkunci. Suasana dibangun melalui komposisi, intensitas, tekstur tipis, dan kontras, bukan warna liar.
 
 ## 6. Perpindahan ruang dan waktu

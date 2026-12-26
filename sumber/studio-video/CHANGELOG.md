@@ -1,3 +1,17 @@
+## v41.1 — Lebih hidup
+- Baki bukti di 9:16 (adegan tanpa tokoh, 2-4 petunjuk): bukti terkumpul dan yang masih "MISTERI".
+- Kaca pembesar menyapu judul pembuka (`"lensa": false` mematikan); tokoh masuk seperti stiker ditempel.
+- Lapisan depan di luar fokus dan cahaya lampu meja.
+- Suara otomatis: kertas tiap pindah halaman, stempel saat cap (saat `efek` aktif).
+- Bayangan disederhanakan agar render cepat.
+
+## v41.0 — Papan bukti 3D
+- Gaya bawaan baru: kertas kraft, sobekan koran dan peta, pita, paku, benang merah (`template/src/papan.tsx`, `references/papan.md`).
+- Isi adegan di lembar bukti sobek yang jatuh dalam 3D; label `BUKTI A/B/C`, cap `TERPECAHKAN`; bidang baru `label`, `cap`.
+- Tokoh dan benda sampul menjadi potongan stiker; sampul berjudul besar di kertas sobek.
+- Transisi sapuan sobek dan balik halaman; debu, kedip, dan freeze dihilangkan agar nyaman ditonton.
+- Gaya lama: `"gaya": "pena"`. Proyek lama yang diperbarui mesinnya otomatis memakai gaya papan.
+
 ## v40.4 — Suara tidak pecah
 - Pembatas puncak setelah penyamaan volume di `scripts/render.py`; volume tetap -14 LUFS.
 - Proyek lama: `siapkan.py <folder> --perbarui-mesin`, lalu paket ulang.

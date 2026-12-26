@@ -76,11 +76,17 @@ if latar:
 if d.get("narasi") and latar:  # musik otomatis merunduk saat narator bicara
     suara.append("[n]asplit[n][kunci];[m][kunci]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md]")
     label[label.index("[m]")] = "[md]"
-for j, x in enumerate(a_ for a_ in d["adegan"] if a_.get("sfx")):
-    cmd += ["-i", f"{P}/public/sfx-{x['sfx']}.mp3"]
-    ms = int((x["mulai"] + float(x.get("sfxTunda", 0))) * 1000)
-    suara.append(f"[{k}:a]aresample=48000,volume={d.get('volumeSfx', .5)},adelay={ms}:all=1[s{j}]"); label.append(f"[s{j}]"); k += 1
-if d.get("efek"):
+papan = d.get("sinema", True) is not False and d.get("gaya") != "pena"
+bunyi = [(x["sfx"], x["mulai"] + float(x.get("sfxTunda", 0)), 1.0) for x in d["adegan"] if x.get("sfx")]
+if papan and d.get("efek"):  # gesekan kertas tiap pindah halaman, hentakan saat cap turun
+    for i, x in enumerate(d["adegan"]):
+        if i and not x.get("sfx"): bunyi.append(("kertas", x["mulai"], 0.6))
+        if x.get("cap") or x.get("jenis") == "penutup": bunyi.append(("stempel", x["mulai"] + min((x["selesai"] - x["mulai"]) * 0.45, 1.2) + 8 / fps, 0.8))
+    bunyi = [b for b in bunyi if os.path.exists(f"{P}/public/sfx-{b[0]}.mp3")]
+for j, (nama, detik, keras) in enumerate(bunyi):
+    cmd += ["-i", f"{P}/public/sfx-{nama}.mp3"]
+    suara.append(f"[{k}:a]aresample=48000,volume={d.get('volumeSfx', .5) * keras:.3f},adelay={int(detik * 1000)}:all=1[s{j}]"); label.append(f"[s{j}]"); k += 1
+if d.get("efek") and not (papan and os.path.exists(f"{P}/public/sfx-kertas.mp3")):
     wk = [int(x["mulai"] * 1000) for x in d["adegan"][1:] if not x.get("sfx")]
     if wk:
         cmd += ["-f", "lavfi", "-i", "anoisesrc=d=0.22:c=pink:r=48000:a=0.35"]

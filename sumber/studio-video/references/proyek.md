@@ -22,8 +22,8 @@ Aturan isi: teks layar adalah inti kalimat (2-7 kata), bukan salinan caption. Ga
 2-5 detik pada video pendek, 4-10 detik pada video panjang. Selang-seling jenis adegan. Adegan
 pertama langsung berisi hook. Video di adegan diputar tanpa suara.
 
-Bidang tambahan: `motif`, `efek` (true), `sampul` (0.6), `sinema` (true; lihat sinema.md).
-Semua adegan boleh: `kaligrafi` (1-4 kata), `beku` (detik; 0 = tanpa freeze).
+Bidang tambahan: `motif`, `efek` (true), `sampul` (0.6), `sinema` (true), `gaya` (bawaan papan, lihat papan.md; `"pena"` = gaya tinta lama).
+Semua adegan boleh: `kaligrafi` (1-4 kata), `label` dan `cap` (papan.md), `beku` (detik; hanya gaya pena).
 `karakter`: "sherlocomp" (bawaan, lihat gaya.md) | "detektif" | "detektifa" | "duo".
 Semua adegan boleh: karakter, pose, tampil ("dekat" bawaan: setengah badan keluar dari tepi bawah, tidak melayang | "penuh": seluruh badan, kaki menapak tanah), posisi (kiri|kanan), paksaTokoh, ilustrasi, vo, durasi (ilustrasi tidak untuk
 `banding`/`daftar`/`gambar`). `gambar` tanpa karakter.

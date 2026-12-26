@@ -11,7 +11,7 @@ export type Kotak = {x: number; y: number; w: number; h: number};
 export type Tata = {kepala: Kotak; isi: Kotak; caption: Kotak; tokoh: Kotak | null};
 
 // angka dalam piksel kanvas asli (sisi pendek 1080). Ruang tepi 9:16 mengikuti tombol TikTok/Reels/Shorts.
-export const tata = (W: number, H: number, tokoh: boolean, kiri: boolean): Tata => {
+export const tata = (W: number, H: number, tokoh: boolean, kiri: boolean, baki = false): Tata => {
   const cap = !!(p as any).caption?.aktif;
   const k = (x: number, y: number, x2: number, y2: number): Kotak => ({x, y, w: x2 - x, h: y2 - y});
   const sisi = (lebarTokoh: number) => ({ // kolom isi dan kolom tokoh berdampingan
@@ -34,7 +34,7 @@ export const tata = (W: number, H: number, tokoh: boolean, kiri: boolean): Tata 
   const batas = tokoh ? H - 600 : H - 360; // di bawah ini milik tokoh atau tombol aplikasi
   const capBawah = batas - 10, capAtas = capBawah - 170;
   const t = tokoh ? k(kiri ? 0 : W * 0.4, H - 570, kiri ? W * 0.6 : W, H) : null;
-  return {kepala: k(70, 105, W - 70, 285), isi: k(70, 325, W - 70, cap ? capAtas - 25 : batas - 10), caption: k(80, capAtas, W - 80, capBawah), tokoh: t};
+  return {kepala: k(70, 105, W - 70, 285), isi: k(70, 325, W - 70, cap ? capAtas - 25 : batas - (baki ? 150 : 10)), caption: k(80, capAtas, W - 80, capBawah), tokoh: t};
 };
 
 // Di 1:1 (layar paling pendek) peragaan dan diagram butuh seluruh ruang agar hurufnya besar: tokoh disembunyikan.

@@ -5,6 +5,7 @@ import p from './proyek.json';
 import type {Tema} from './tema';
 import {Bingkai, usePas} from './detektif';
 import {Isi, tata} from './tata';
+import {Lembar, Lensa, papanAktif} from './papan';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const halus = {...clamp, easing: Easing.inOut(Easing.cubic)};
@@ -22,10 +23,13 @@ const Pembuka: React.FC<P> = ({a, t}) => {
   const x = 50 + 14 * Math.sin(f / 9) * interpolate(f, [0, 16], [1, 0], clamp);
   const sesudah = 4 + kata.length * 4;
   const hentak = kata.reduce((s, _, i) => s + interpolate(f - (4 + i * 4), [0, 2, 8], [0, 1, 0], clamp), 0);
-  return (
+  const papan = papanAktif(p);
+  const alas = (isi: React.ReactNode) => (papan ? <Lembar benih="hook" label="KASUS BARU">{isi}</Lembar> : isi);
+  const sapu = (isi: React.ReactNode) => (papan && a.lensa !== false ? <Lensa y={kotak.y + kotak.h * 0.45} mulai={sesudah + 14} lama={46}>{isi}</Lensa> : isi);
+  return sapu(
     <AbsoluteFill>
-      <AbsoluteFill style={{translate: `${(random(`x${f}`) - 0.5) * 16 * u * hentak}px ${(random(`y${f}`) - 0.5) * 16 * u * hentak}px`}}>
-        <Isi kotak={kotak} nama={a.id}><Bingkai t={t}>
+      <AbsoluteFill style={{translate: `${(random(`x${f}`) - 0.5) * (papan ? 6 : 16) * u * hentak}px ${(random(`y${f}`) - 0.5) * (papan ? 6 : 16) * u * hentak}px`}}>
+        <Isi kotak={kotak} nama={a.id}>{alas(<Bingkai t={t}>
           <div dir="auto" style={{fontFamily: t.judul, fontWeight: 800, fontSize: 130 * u, lineHeight: 1.14, textAlign: 'center'}}>
             {kata.map((k, i) => {
               const s = muncul(4 + i * 4);
@@ -35,11 +39,11 @@ const Pembuka: React.FC<P> = ({a, t}) => {
           </div>
           <svg width={Math.min(700, 620)} height={46} viewBox="0 0 700 50"><path d="M10 30C180 5 420 48 690 14" fill="none" stroke={MERAH} strokeWidth={12} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - interpolate(f, [sesudah, sesudah + 10], [0, 1], halus)} /></svg>
           {a.sub ? <div dir="auto" style={{fontSize: 52 * u, fontWeight: 800, textAlign: 'center', marginTop: 24 * u, opacity: muncul(sesudah + 6)}}>{a.sub}</div> : null}
-        </Bingkai></Isi>
+        </Bingkai>)}</Isi>
       </AbsoluteFill>
-      {buka < 149 ? <AbsoluteFill style={{background: `radial-gradient(circle ${(buka / 100) * height}px at ${(x / 100) * width}px ${height * 0.3}px, transparent 55%, rgba(70,60,48,.3) 100%)`}} /> : null}
-    </AbsoluteFill>
-  );
+      {!papan && buka < 149 ? <AbsoluteFill style={{background: `radial-gradient(circle ${(buka / 100) * height}px at ${(x / 100) * width}px ${height * 0.3}px, transparent 55%, rgba(70,60,48,.3) 100%)`}} /> : null}
+    </AbsoluteFill>,
+  ) as React.ReactElement;
 };
 
 // Timbangan: dua hal dibandingkan; piring yang lebih berat turun.
