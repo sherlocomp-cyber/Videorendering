@@ -39,7 +39,10 @@ jobs:
             fi
           fi
 
-      - name: Periksa dan bungkus
+      - name: FFmpeg untuk uji
+        run: which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: Uji dan bungkus
         run: python3 runner/bangun.py paket
 
       - name: Terbitkan di rilis skill-terbaru
