@@ -1,0 +1,10 @@
+{
+  "judul": "Contoh tutorial", "platform": ["tiktok"], "format": "9:16", "fps": 30, "sinema": true, "tema": "kasus", "watermark": "SHERLOCOMP", "narasi": null, "musik": "otomatis", "volumeMusik": 0.12, "efek": true, "intro": {"file": "opening-3s.mp4", "durasi": 3, "latar": "0xf0ede6"}, "sampul": 0.6, "caption": {"aktif": false, "posisi": "bawah", "kataPerHalaman": 4}, "thumbnail": {"judul": "WiFi lemot? Cek ini!", "sorot": "lemot", "label": "3 LANGKAH", "karakter": "sherlocomp", "pose": "kaget", "ilustrasi": "wifi"},
+  "adegan": [
+    {"jenis": "pembuka", "mulai": 0, "selesai": 3.4, "teks": "WiFi lemot? Cek ini", "sorot": "lemot", "sub": "Ada 3 petunjuk.", "karakter": "sherlocomp", "pose": "kaget", "sfx": "terungkap", "vo": "WiFi lemot? Cek tiga hal."},
+    {"jenis": "sinyal", "mulai": 3.4, "selesai": 8, "petunjuk": 1, "teks": "Letak router", "salah": "Di dalam lemari", "benar": "Di tengah rumah", "kaligrafi": "Petunjuk pertama", "vo": "Jangan di dalam lemari. Taruh di tengah rumah."},
+    {"jenis": "jaringan", "mulai": 8, "selesai": 14, "durasi": 6, "petunjuk": 2, "teks": "Siapa menumpang?", "butir": ["HP Ayah", "Laptop", "Smart TV", "Tak dikenal"], "penyusup": 4, "kaligrafi": "Petunjuk kedua", "vo": "Cek daftar perangkat. Ada yang tidak dikenal?"},
+    {"jenis": "sandi", "mulai": 14, "selesai": 20, "durasi": 6, "petunjuk": 3, "teks": "Ganti sandinya", "lemah": "12345678", "kuat": "Kopi-Hujan-7-Lentera", "kaligrafi": "Petunjuk terakhir", "vo": "Lalu pakai sandi yang panjang dan sulit ditebak."},
+    {"jenis": "penutup", "mulai": 20, "selesai": 23, "teks": "Simpan videonya", "sub": "Siapa tahu butuh nanti", "karakter": "sherlocomp", "pose": "jempol", "vo": "Simpan videonya, ya."}
+  ]
+}

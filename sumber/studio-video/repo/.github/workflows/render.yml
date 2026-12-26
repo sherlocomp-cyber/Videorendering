@@ -1,0 +1,137 @@
+name: Render video
+
+# Dua kotak unggah, semuanya lewat Add file > Upload files (bisa dari HP):
+#   skill/  unggah berkas .skill (studio-video). Yang lama otomatis diganti, brand dan mesin ikut skill terbaru.
+#   jobs/   unggah <nama>.zip dari Claude. Video dirender otomatis, hasil di tab Releases.
+on:
+  push:
+    paths: ["jobs/**", "skill/**"]
+  workflow_dispatch:
+    inputs:
+      nama:
+        description: "Nama paket di folder jobs/ (tanpa .zip). Kosongkan untuk semua paket."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render
+  cancel-in-progress: false
+
+jobs:
+  rapikan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pakai skill terbaru, hapus yang lama
+        run: python3 runner/skill.py rapikan
+
+  temukan:
+    needs: rapikan
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    outputs:
+      matriks: ${{ steps.cari.outputs.matriks }}
+      ada: ${{ steps.cari.outputs.ada }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - id: cari
+        env:
+          PILIH: ${{ github.event.inputs.nama }}
+        run: python3 runner/antrean.py temukan
+
+  render:
+    needs: temukan
+    if: needs.temukan.outputs.ada == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.temukan.outputs.matriks) }}
+    env:
+      NAMA: ${{ matrix.job }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Catat sidik paket
+        run: echo "SIDIK=$(python3 runner/antrean.py sidik "$NAMA")" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Buka skill terbaru (brand, musik, opening)
+        run: python3 runner/skill.py ekstrak
+
+      - name: Buka paket
+        run: python3 runner/jalankan.py buka "$NAMA"
+
+      # potongan video yang sudah jadi dipakai ulang bila adegannya tidak berubah (revisi jadi cepat)
+      - name: Pulihkan potongan render
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/segmen/${{ matrix.job }}
+          key: segmen-${{ matrix.job }}-${{ github.run_id }}
+          restore-keys: segmen-${{ matrix.job }}-
+
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('work/**/package-lock.json') }}
+          restore-keys: npm-
+
+      - name: FFmpeg dan pustaka sistem untuk Chrome
+        run: |
+          sudo apt-get update -qq || true
+          which ffmpeg >/dev/null 2>&1 || sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq libnss3 libgbm1 libasound2t64 libxkbcommon0 libxdamage1 libxrandr2 libxcomposite1 libxfixes3 libcups2t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libpango-1.0-0 libcairo2 libdbus-1-3 || echo "lanjut tanpa pemasangan tambahan"
+          ffmpeg -version | head -1
+
+      - name: Render
+        run: python3 runner/jalankan.py kerjakan "$NAMA"
+
+      - name: Simpan potongan render
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache/segmen/${{ matrix.job }}
+          key: segmen-${{ matrix.job }}-${{ github.run_id }}
+
+      - name: Kumpulkan hasil
+        if: always()
+        run: python3 runner/jalankan.py kumpulkan "$NAMA"
+
+      - name: Simpan diagnosis (7 hari)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-${{ matrix.job }}
+          path: |
+            hasil/${{ matrix.job }}
+            !hasil/${{ matrix.job }}/rilis/*.mp4
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Buat rilis
+        if: success()
+        run: |
+          gh release create "render-${NAMA}-${GITHUB_RUN_NUMBER}" hasil/"$NAMA"/rilis/* \
+            --title "${NAMA} (#${GITHUB_RUN_NUMBER})" --notes-file "hasil/${NAMA}/RINGKAS.md"
+
+      - name: Hapus paket yang sudah selesai
+        if: success()
+        run: python3 runner/antrean.py selesai "$NAMA" "$SIDIK"
+
+      - name: Tandai paket gagal
+        if: ${{ failure() || cancelled() }}
+        run: python3 runner/antrean.py gagal "$NAMA" "$SIDIK"

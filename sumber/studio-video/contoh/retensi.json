@@ -1,0 +1,9 @@
+{"judul":"Contoh retensi","platform":["tiktok"],"format":"9:16","fps":30,"sinema":true,"tema":"kasus","watermark":"SHERLOCOMP","narasi":null,"musik":"otomatis","volumeMusik":0.12,"efek":true,"sampul":0.6,"caption":{"aktif":false},
+"adegan":[
+{"jenis":"pembuka","mulai":0,"selesai":3.4,"teks":"Belajar lama, tetap lupa?","sorot":"lupa","sub":"Ada 3 petunjuk.","karakter":"sherlocomp","pose":"kaget","sfx":"terungkap"},
+{"jenis":"timbangan","mulai":3.4,"selesai":8,"petunjuk":1,"teks":"Mana yang lebih kuat?","kiri":"Baca ulang","kanan":"Tes diri sendiri","kaligrafi":"Petunjuk pertama"},
+{"jenis":"lini","mulai":8,"selesai":14,"petunjuk":2,"teks":"Ulangi berjarak","butir":["Hari ini","Besok","Pekan depan"],"kaligrafi":"Jejak waktu"},
+{"jenis":"tangga","mulai":14,"selesai":20,"petunjuk":3,"teks":"Naik bertahap","butir":["Baca","Tutup","Sebut","Ajarkan"]},
+{"jenis":"grafik","mulai":20,"selesai":25,"teks":"Ilustrasi, bukan data","tanpaAngka":true,"data":[{"label":"Sekali duduk","nilai":30},{"label":"Dicicil","nilai":80}]},
+{"jenis":"penutup","mulai":25,"selesai":29,"teks":"Simpan, coba malam ini","karakter":"sherlocompa","pose":"senang"}],
+"thumbnail":{"judul":"Kenapa cepat lupa?","sorot":"lupa","karakter":"sherlocomp","pose":"periksa"}}

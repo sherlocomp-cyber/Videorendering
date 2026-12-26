@@ -1,0 +1,29 @@
+## v40.0 — Mode promosi "Kasus Kebutuhan"
+- Panduan baru `references/promosi.md`: investigasi kebutuhan, edukasi cara memilih, uji barang jujur, aturan TikTok Shop / Shopee Video / Facebook Pro.
+- Adegan baru: `gejala`, `kriteria`, `produk`, `cocok`, `jujur`, `ajakan` (`template/src/promosi.tsx`).
+- `"mode": "promosi"`: foto barang tidak dijadikan gambar pena, tanpa debu/cahaya di atas layar.
+- Pemeriksaan (`scripts/promo.py`): barang asli wajib ada, keterangan affiliate, izin edar, klaim berlebihan, ajakan keluar aplikasi.
+- Contoh `contoh/promosi.json`. `runner/` dan workflow repo tidak berubah: cukup unggah `.skill`.
+
+## v39.2 — Hemat kuota
+- Panduan wajib diringkas ke `references/daftar-periksa.md`; referensi rinci dibuka hanya bila pemicunya ada.
+- Memperbaiki keterangan ducking musik yang tidak sesuai dengan `render.py`.
+
+## v39.1 — Perbaikan bug
+- Runner memilih paket terbaru bila `.zip` dan `.zip.00N` sama-sama ada; bagian basi diabaikan (perbarui `runner/` di repo).
+- `paket.py` membuang hasil lama bernama sama dan membuat folder keluaran.
+- `siapkan.py` memulihkan foto tokoh yang hilang dan memperbaruinya pada `--perbarui-mesin`.
+- `cek.py --statis` tidak crash bila adegan tanpa `jenis`.
+- Versi `package.json` diselaraskan.
+
+## v39.0 — Intelligent Typography & Motion Graphics Engine
+- Menambahkan `references/typography-motion-graphics.md` untuk hierarki tipografi, keterbacaan, kinetic typography, infografis, timing, adaptasi rasio, dan QC.
+- Mengintegrasikan panduan ke `SKILL.md` tanpa mengubah font brand atau standar ukuran yang sudah berlaku.
+- Menegaskan bahwa data, satuan, sumber, serta timing harus akurat; custom motion yang belum didukung wajib dipratinjau.
+- Tidak mengubah schema `proyek.json`, template/komponen Remotion, aset, skrip, runner, cache, pipeline GitHub Actions, atau workflow.
+
+## v38.0 — Intelligent Color Grading & Visual Finishing Engine
+- Menambahkan `references/color-grading-visual-finishing.md` untuk pengarahan warna, kontinuitas tonal, warna-akurat, finishing, dan QC.
+- Mengintegrasikan panduan ke `SKILL.md`; memakai `PRODUKSI.md` yang sudah ada.
+- Tidak mengubah schema, template/komponen Remotion, aset, skrip, runner, cache, pipeline, atau workflow.
+

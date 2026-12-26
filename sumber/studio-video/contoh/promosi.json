@@ -1,0 +1,138 @@
+{
+ "judul": "Contoh promosi lampu belajar",
+ "mode": "promosi",
+ "promosi": {
+  "barang": "Lampu belajar jepit",
+  "kategori": "elektronik",
+  "hubungan": "affiliate"
+ },
+ "platform": [
+  "tiktok"
+ ],
+ "format": "9:16",
+ "fps": 30,
+ "sinema": true,
+ "tema": "kasus",
+ "watermark": "",
+ "narasi": null,
+ "musik": "otomatis",
+ "volumeMusik": 0.12,
+ "efek": true,
+ "intro": null,
+ "sampul": 0.4,
+ "caption": {
+  "aktif": false
+ },
+ "thumbnail": {
+  "judul": "Anak cepat lelah belajar?",
+  "sorot": "lelah",
+  "label": "CEK DULU",
+  "gambar": "produk.jpg"
+ },
+ "adegan": [
+  {
+   "jenis": "pembuka",
+   "mulai": 0,
+   "selesai": 3,
+   "teks": "Anak cepat lelah belajar?",
+   "sorot": "lelah",
+   "sub": "Cek mejanya.",
+   "karakter": "sherlocomp",
+   "pose": "kaget",
+   "sfx": "terungkap"
+  },
+  {
+   "jenis": "gejala",
+   "mulai": 3,
+   "selesai": 9,
+   "teks": "Pernah begini?",
+   "butir": [
+    "Membungkuk dekat buku",
+    "Bayangan tangan di kertas",
+    "Silau lalu berhenti"
+   ],
+   "kaligrafi": "Gejala",
+   "petunjuk": 1,
+   "sfx": "kertas"
+  },
+  {
+   "jenis": "kriteria",
+   "mulai": 9,
+   "selesai": 16,
+   "teks": "Cara memilih lampu",
+   "poin": [
+    {
+     "teks": "Arah bisa diatur",
+     "sebab": "Bayangan bisa digeser"
+    },
+    {
+     "teks": "Terang bisa diubah",
+     "sebab": "Tidak bikin silau"
+    }
+   ],
+   "kaligrafi": "Kuncinya",
+   "petunjuk": 2
+  },
+  {
+   "jenis": "produk",
+   "mulai": 16,
+   "selesai": 23,
+   "file": "produk.jpg",
+   "teks": "Barang yang diperiksa",
+   "butir": [
+    "Leher bisa ditekuk",
+    "3 tingkat terang",
+    "Dijepit di tepi meja"
+   ],
+   "kaligrafi": "Barang bukti",
+   "petunjuk": 3,
+   "sfx": "petunjuk"
+  },
+  {
+   "jenis": "cocok",
+   "mulai": 23,
+   "selesai": 30,
+   "teks": "Hasil pemeriksaan",
+   "poin": [
+    {
+     "teks": "Arah bisa diatur",
+     "hasil": "ya"
+    },
+    {
+     "teks": "Terang bisa diubah",
+     "hasil": "ya"
+    },
+    {
+     "teks": "Meja tebal 6 cm",
+     "hasil": "tidak"
+    }
+   ],
+   "kaligrafi": "Hasil uji",
+   "file": "produk.jpg"
+  },
+  {
+   "jenis": "jujur",
+   "mulai": 30,
+   "selesai": 36.5,
+   "teks": "Sebelum membeli",
+   "cocok": [
+    "Meja tipis dan sempit",
+    "Belajar malam hari"
+   ],
+   "tidak": [
+    "Tepi meja sangat tebal",
+    "Butuh tanpa kabel"
+   ]
+  },
+  {
+   "jenis": "ajakan",
+   "mulai": 36.5,
+   "selesai": 41,
+   "teks": "Ukur dulu mejamu",
+   "sub": "Kalau pas, lihat detailnya",
+   "file": "produk.jpg",
+   "tombol": "Cek keranjang kuning",
+   "sfx": "stempel"
+  }
+ ]
+}

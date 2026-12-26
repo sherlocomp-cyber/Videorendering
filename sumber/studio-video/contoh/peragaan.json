@@ -1,0 +1,17 @@
+{
+ "judul": "demo",
+ "format": "9:16",
+ "fps": 30,
+ "tema": "london",
+ "watermark": "SHERLOCOMP",
+ "caption": {"aktif": false},
+ "thumbnail": {"judul": "Siapa pencuri WiFi?", "sorot": "pencuri", "label": "KASUS #01", "karakter": "sherlocomp", "pose": "diam"},
+ "adegan": [
+  {"jenis": "pembuka", "mulai": 0, "selesai": 3.4, "teks": "Siapa pencuri WiFi Anda?", "sorot": "pencuri", "sub": "Ada 4 petunjuk.", "karakter": "sherlocomp", "pose": "kaget"},
+  {"jenis": "ponsel", "teks": "Cek perangkat tersambung", "layar": [{"judul": "Pengaturan", "menu": ["Akun", "Wi-Fi", "Layar"], "ketuk": 2}, {"judul": "Wi-Fi", "menu": ["Jaringan Rumah", "Detail router"], "ketuk": 2}, {"judul": "Router", "menu": ["Status", "Sandi", "Perangkat"], "ketuk": 3}], "karakter": "sherlocomp", "pose": "tunjuk", "kaligrafi": "Langkah penyelidikan", "mulai": 3.4, "selesai": 9.9, "petunjuk": 1},
+  {"jenis": "jaringan", "teks": "Ada yang menumpang", "butir": ["HP Ayah", "Laptop", "Smart TV", "Tak dikenal"], "penyusup": 4, "kaligrafi": "Penyusup", "mulai": 9.9, "selesai": 15.9, "petunjuk": 2},
+  {"jenis": "sandi", "teks": "Sandi Anda kuat?", "lemah": "12345678", "kuat": "Kopi-Hujan-7-Lentera", "kaligrafi": "Uji gembok", "mulai": 15.9, "selesai": 21.9, "petunjuk": 3},
+  {"jenis": "pindai", "teks": "Temukan tandanya", "pengirim": "+62 8xx-xxxx", "pesan": "SELAMAT! Anda menang hadiah. Segera klik bit.ly/klaim-contoh dan kirim kode OTP Anda.", "tanda": ["SELAMAT!", "Segera klik", "kode OTP"], "kaligrafi": "Barang bukti", "mulai": 21.9, "selesai": 28.9, "petunjuk": 4},
+  {"jenis": "penutup", "mulai": 28.9, "selesai": 31.9, "teks": "Cek WiFi Anda", "sub": "Simpan videonya", "karakter": "sherlocomp", "pose": "jempol"}
+ ]
+}

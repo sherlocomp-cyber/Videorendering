@@ -1,0 +1,25 @@
+{
+ "judul": "WiFi dicuri",
+ "platform": ["tiktok"],
+ "format": "9:16",
+ "fps": 30,
+ "tema": "london",
+ "watermark": "SHERLOCOMP",
+ "narasi": null,
+ "musik": "otomatis",
+ "volumeMusik": 0.12,
+ "efek": true,
+ "intro": null,
+ "sampul": 0.6,
+ "caption": {"aktif": false},
+ "thumbnail": {"judul": "Siapa pencuri WiFi?", "sorot": "pencuri", "label": "KASUS #01", "karakter": "sherlocomp", "pose": "pikir", "benda": "kaca"},
+ "adegan": [
+  {"jenis": "pembuka", "mulai": 0, "selesai": 3.4, "teks": "Siapa pencuri WiFi Anda?", "sorot": "pencuri", "sub": "Ada 3 petunjuk.", "karakter": "sherlocomp", "pose": "kaget", "sfx": "terungkap", "suasana": "malam"},
+  {"jenis": "kasus", "mulai": 3.4, "selesai": 6.5, "nomor": "01", "teks": "Internet mendadak lemot", "benda": "kaca", "sfx": "jam", "suasana": "hening", "kaligrafi": "Kasus pertama"},
+  {"jenis": "tersangka", "mulai": 6.5, "selesai": 12.5, "teks": "Tiga tersangka", "butir": ["Sinyal jauh", "Kuota habis", "Perangkat asing"], "pelaku": 3, "sfx": "kertas", "karakter": "sherlocomp", "pose": ["pikir", "tunjuk"], "kaligrafi": "Para tersangka", "petunjuk": 1},
+  {"jenis": "tebak", "mulai": 12.5, "selesai": 18.5, "teks": "Di mana mengeceknya?", "butir": ["Aplikasi kamera", "Halaman router", "Galeri foto"], "jawaban": 2, "sfx": "jam", "karakter": "sherlocomp", "pose": ["jelaskan", "kaget"], "kaligrafi": "Sebuah dugaan", "musik": "musik-tegang.mp3", "petunjuk": 2},
+  {"jenis": "deduksi", "mulai": 18.5, "selesai": 24.5, "teks": "Deduksi", "butir": ["Ada perangkat tak dikenal", "Cek: bukan milik keluarga"], "kesimpulan": "Amankan sandinya", "sfx": "petunjuk", "kaligrafi": "Deduksi", "musik": "otomatis", "petunjuk": 3},
+  {"jenis": "berkas", "mulai": 24.5, "selesai": 29, "nomor": "01", "teks": "Ganti sandi WiFi", "sub": "Minimal 16 karakter, mode WPA2 atau WPA3", "sfx": "stempel", "sfxTunda": 2.2, "kaligrafi": "Jalan keluar"},
+  {"jenis": "penutup", "mulai": 29, "selesai": 33, "teks": "Simpan berkas ini", "sub": "Kasus berikutnya segera", "karakter": "sherlocomp", "pose": "lentera", "benda": "segel", "suasana": "perapian", "kaligrafi": "Tamat"}
+ ]
+}
