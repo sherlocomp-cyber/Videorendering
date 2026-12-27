@@ -98,16 +98,36 @@ def kerjakan(nama, batas, sekali):
         open(f"{W}/laporan.txt", "w", encoding="utf-8").write(teks)
         if "MASALAH" in teks: print("::warning::periksa.py menemukan MASALAH, lihat laporan di rilis")
 
-def blok_deskripsi(berkas, judul):
-    """Isi berkas teks menjadi blok kode (ada tombol salin di halaman rilis).
-    Baris '=== Nama' (opsional) memecahnya menjadi beberapa blok, mis. TikTok dan Facebook."""
+KEPALA = re.compile(r"(?i)^[ \t]*(judul cadangan|judul|deskripsi|caption|tagar|tag|saran unggah)[ \t]*(?::[ \t]*(.*))?$")
+
+def pilah(teks):
+    """Pisahkan teks unggahan menjadi (judul, deskripsi+tagar, tag, catatan) menurut baris kepalanya."""
+    isi, kunci = {}, ""
+    for baris in teks.splitlines():
+        m = KEPALA.match(baris)
+        if m:
+            kunci, baris = m.group(1).lower(), m.group(2) or ""
+            isi.setdefault(kunci, [])
+            if not baris: continue
+        isi.setdefault(kunci, []).append(baris)
+    ambil = lambda *k: "\n\n".join(t for t in ("\n".join(isi.get(x, [])).strip() for x in k) if t)
+    catatan = [f"{label}:\n{ambil(k)}" for k, label in (("judul cadangan", "JUDUL CADANGAN"), ("saran unggah", "SARAN UNGGAH")) if ambil(k)]
+    return ambil("judul"), ambil("", "deskripsi", "caption", "tagar"), ambil("tag"), "\n\n".join(catatan)
+
+def blok_deskripsi(berkas):
+    """Judul dan deskripsi+tagar jadi blok kode terpisah (masing-masing ada tombol salin);
+    judul cadangan dan saran unggah dilipat. Baris '=== Nama' memisahkan platform."""
     if not os.path.exists(berkas): return []
     teks = open(berkas, encoding="utf-8").read()
     bagian = re.split(r"(?m)^===[ \t]*(.+?)[ \t=]*$\n?", teks)
     out = []
     for i in range(0, len(bagian), 2):
-        nama = judul if i == 0 else bagian[i - 1]
-        if bagian[i].strip(): out += [f"### {nama}", "````text", bagian[i].strip(), "````", ""]
+        if not bagian[i].strip(): continue
+        platform = f" {bagian[i - 1]}" if i else ""
+        judul, desk, tag, catatan = pilah(bagian[i])
+        for nama, x in (("Judul", judul), ("Deskripsi", desk), ("Tag", tag)):
+            if x: out += [f"### {nama}{platform}", "````text", x, "````", ""]
+        if catatan: out += ["<details>", f"<summary>Cadangan judul dan saran unggah{platform}</summary>", "", "````text", catatan, "````", "", "</details>", ""]
     return out
 
 def kumpulkan(nama):
@@ -124,7 +144,7 @@ def kumpulkan(nama):
     laporan = open(f"{W}/laporan.txt", encoding="utf-8").read().strip() if os.path.exists(f"{W}/laporan.txt") else "(pratinjau: tidak ada video)"
     ada = sorted(os.listdir(R))
     badan = [f"**{job.get('judul') or nama}** | mode `{mode}` | paket dibuat {job.get('dibuat')}", ""]
-    badan += blok_deskripsi(f"{W}/deskripsi.txt", "Deskripsi (siap salin)")  # paling atas: tanpa unduh
+    badan += blok_deskripsi(f"{W}/deskripsi.txt")  # paling atas: tanpa unduh
     badan += ["### Laporan pemeriksaan", "```", laporan, "```", "",
               "Berkas: " + ", ".join(f"`{x}`" for x in ada),
               "", "Revisi: kirim `laporan.txt`, `cek.jpg`, atau `periksa.jpg` ke Claude; unggah paket revisi dengan nama yang sama agar potongan lama dipakai ulang."]
