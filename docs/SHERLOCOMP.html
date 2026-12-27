@@ -59,10 +59,11 @@ button:hover,a.btn:hover{filter:brightness(1.15)}:focus-visible{outline:2px soli
 <body>
 <header>
 <div class="eyebrow">SHERLOCOMP • CLASSROOM INVESTIGATION UNIT</div>
-<h1>Teach Like a Champion 3.0<br><span>Case Tracker</span></h1>
-<div class="sub">70 berkas investigasi pedagogi. Buka kasus, buat audio di NotebookLM, buat video di Claude, lalu tandai progres.</div>
+<h1>Pustaka Kasus<br><span>Case Tracker</span></h1>
+<div class="sub">Dua buku: TLAC 3.0 dan Al-Hikam. Buka kasus, buat audio di NotebookLM, buat video di Claude, lalu tandai progres.</div>
 <div class="stats"><div class="stat"><b id="total">0</b><span>Total kasus</span></div><div class="stat"><b id="completed">0</b><span>Sudah dikerjakan</span></div><div class="stat"><b id="remaining">0</b><span>Belum dikerjakan</span></div></div>
 <div class="progress" id="prog" role="progressbar" aria-label="Progres" aria-valuemin="0" aria-valuemax="100"><div class="bar" id="bar"></div></div>
+<div class="tabs"><button id="btlac">Teach Like a Champion (70)</button><button id="bhikam">Al-Hikam (266)</button></div>
 <div class="top"><button class="primary" id="next">Lanjut kasus berikutnya</button></div>
 </header>
 <main>
@@ -145,20 +146,48 @@ const ROWS=[["Equity, Justice, and the Science of Learning","Preface to the 3.0 
 ["Emotional Constancy","Technique 62 — Motivation and Trust","Mengapa kestabilan emosi guru penting bagi rasa aman kelas?","Respons stabil terhadap keberhasilan, kesalahan, gangguan, dan iklim belajar."],
 ["Joy Factor","Technique 63 — Motivation and Trust","Bagaimana kegembiraan menjadi bagian dari pembelajaran serius?","Bentuk Joy Factor, kegembiraan yang mendukung tujuan, dan beda dari hiburan tanpa arah."]];
 const START_DONE=[1,2,3,4,5,6,7,8,9,10,11,12,13];
-const cases=ROWS.map(([title,chapter,q,a],i)=>{
+const TLAC=ROWS.map(([title,chapter,q,a],i)=>{
   const n=i+1,id='SHERLOCOMP-TLAC-'+String(n).padStart(3,'0');
   const v={ID:id,T:title,B:chapter,Q:q,A:a};
-  return{n,case:id,title,chapter,prompt:TPL.replace(/\{(ID|T|B|Q|A)\}/g,(_,k)=>v[k])};
+  return{n,case:id,title,chapter,q,a,prompt:TPL.replace(/\{(ID|T|B|Q|A)\}/g,(_,k)=>v[k])};
+});
+const HT=["Jangan Membanggakan Amalan","Ibadah dan Usaha Harus Seimbang","Semangat yang Menggebu-gebu Tidak Mampu Mengubah Takdir","Jangan Ikut Campur","Padamnya Mata Hati","Bila Pengabulan Doa Terlambat","Jangan Meragukan Janji Allah Swt","Dibukakan Pintu Mengenal Allah Swt","Anugerah dan Persembahan","Amalan yang Berbeda-beda","Amal dan Ikhlas","Rendahkan Diri Anda","Uzlah","Cahaya Hati","Cahaya Allah Swt","Hijab Alam Semesta","Bagaimana Allah Swt. Bisa Terhijab?","Kebodohan yang Nyata","Menunda Amal","Meminta yang Tidak Seharusnya","Konsentrasi terhadap Tujuan","Antara Meminta kepada Allah Swt. dan kepada Selain-Nya","Takdir Ada dalam Setiap Embusan Napas","Jangan Terlena oleh Urusan Dunia","Dunia yang Keruh","Memohon Kepada Allah Swt","Tanda Sukses","Awal Menentukan Akhir","Batin Mempengaruhi Zhahir","Dalil Mengenai Allah Swt","Berinfaq","Menuju Cahaya Allah Swt","Mengenal Aib Diri","Terhijab","Meninggalkan Sifat Manusiawi","Hulu segala Maksiat dan Ketaatan","Orang Alim, Jahil, dan Hawa Nafsu","Mata Hati","Allah Swt. Maha Esa","Cita-citamu Hanyalah Allah Swt","Berdoa Kepada Selain Allah Swt","Berbaik Sangka Kepada Allah Swt","Lari Dari Allah Swt","Menuju Allah Swt","Bersahabatlah dengan Orang yang Lebih Baik","Jangan Tertipu Keadaan","Penentu Sedikit atau Banyaknya Amalan","Keadaan Spiritual yang Baik","Lalai Berdzikir","Tanda Kematian Hati","Antara Dosa dan Kemurahan Allah Swt","Antara Dosa dan Karunia Allah Swt","Amal yang Paling Layak Diterima","Limpahan Spiritual","Allah Swt. Membebaskan Anda dari Perbudakan","Menuju Angkasa Penglihatan","Cahaya","Pasukan Hati dan Pasukan Nafsu","Cahaya, Mata Hati, dan Hati","Ketaatan Merupakan Karunia Allah Swt","Antara Dua Kelompok Pencari Allah Swt","Benih Ketamakan","Orang yang Merdeka dan Budak","Kelembutan dan Ujian","Mensyukuri Nikmat","Istidraj","Tidak Beradab kepada Allah Swt","Nikmat Terbesar","Antara Khidmat dan Mencintai","Karunia yang Datang secara Tiba-Tiba","Tanda kebodohan","Akhirat: Negeri Pembalasan","Buah Amalan di Dunia","Mengetahui Posisi di Hadapan Allah Swt","Nikmat Ketaatan","Menjalankan Perintah Allah Swt","Tanda Seseorang telah Tertipu","Orang yang Arif","Harapan dan Amalan","Permintaan Orang yang Arif","Kembali Kepada Allah Swt","Antara Kelapangan dan Kesempitan","Intervensi Nafsu dalam Keadaan Lapang dan Sempit","Kenikmatan Dunia dan Taufiq dari Allah Swt","Memahami Penyebab Terhalangnya Nikmat","Lahir dan Batin Alam Semesta","Kemuliaan yang Abadi","Perjalanan yang Sesungguhnya","Pemberian Makhluk dan Kebaikan Allah Swt","Ibadah Kontan dan Balasan Ditangguhkan","Ketaatan Anda Adalah Ridha Allah Swt","Nikmat yang Hakiki: Ketaatan dan Kenikmatan Ibadah","Beribadah untuk Mengharapkan dan Menghindari Sesuatu","Rahasia di Balik Pemberian Allah Swt","Tidak Memahami Hikmah Allah Swt","Teka-Teki Ketetapan Allah Swt","Maksiat yang Lebih Baik dari Ketaatan","Dua Nikmat yang Utama","Nikmat Penciptaan dan Nikmat Pemenuhan","Merasa Butuh adalah Watak Asli Manusia","Sebaik-baik Waktu Seorang Hamba","Pintu Kemesraan dengan Allah Swt","Anda Meminta, Allah Swt. Memberi","Perilaku Seorang yang Arif","Alam Nyata dan Alam Batin","Resep Meringankan Pedihnya Musibah","Hubungan Takdir dan Kelembutan Allah Swt","Perkara yang Perlu Anda Khawatirkan","Keagungan Rububiyah yang Nyata","Bila Permintaan Tidak Dikabulkan, Introspeksi Diri","Nikmat yang Paling Besar","Bebas Terbatas","Pentingnya Wirid","Datangnya Rezeki Sesuai dengan Usaha yang Disiapkan","Orang yang Lalai dan Orang yang Berakal","Lihatlah Allah Swt., Maka Anda Akan Tenang","Melihat Ciptaan Allah Swt. di Dunia","Hasrat Ingin Melihat Allah Swt","Allah Swt. Mengetahui Karakter Anda","Faedah Shalat","Peranan Shalat","Allah Swt. Maha Mengetahui tentang Anda","Meminta Balasan Amalan","Allah Swt. yang Akan Membalas","Allah Swt. Memperlihatkan Karunia-Nya","Kuasa Allah Swt. dalam Kebaikan dan","Rububiyah dan Ubudiyah","Mengklaim Memiliki Sifat Allah Swt","Memimpikan Sesuatu yang Luar Biasa","Adab Bersama Allah Swt","Cepatnya Pengabulan Doa","Cara Agar Mencapai Allah Swt","Penyebab Diterimanya Amalan Anda","Kapan Kelembutan Allah Swt. Dibutuhkan?","Bentuk Penjagaan Allah Swt","Siapa yang Paling Layak Dipuji?","Sahabat Sejati","Cahaya Keyakinan","Keinginan dan Hijab","Allah Swt. Menampakkan Diri di Alam Semesta","Maha Zhahir dan Maha Batin","Tidak Sekadar Melihat Alam Semesta","Eksistensi Alam","Pujian dan Celaan","Sikap Seorang Mukmin Saat Mendapat Pujian","Manusia Paling Bodoh","Pujian yang Tidak Layak Anda Miliki","Sikap Orang yang Zuhud dan Arif saat Mendapat Pujian","Sifat Kekanak-kanakan Anda","Jangan Berputus Asa karena Suatu Dosa","Raja (Rasa Harap) dan Khauf (Rasa Takut)","Malam Kesempitan dan Siang Kelapangan","Tempat Terbitnya Cahaya Allah Swt","Sumber Cahaya Hati","Dua Jenis Cahaya","Hati yang Berhenti di Hadapan Cahaya","Cara Allah Swt. Menutup Cahaya Batin","Tanda Wali Allah Swt","Antara Rahasia Malakut dan Rahasia Hamba","Mengetahui Rahasia Para Hamba","Peran Nafsu dalam Maksiat dan Ketaatan","Riya'","Keinginan Mengetahui Keistimewaan Diri","Berharaplah Hanya kepada Allah Swt. Semata","Hubungan dengan Allah Swt","Penyebab Allah Swt. Terhijab dari Anda","Cahaya Allah Swt. yang Agung","Kenapa Anda Meminta Kepada Allah Swt.?","Antara Doa dan Ketentuan Allah Swt","Kemuliaan Ketentuan Allah Swt. yang Azali","Kandungan Zaman Azali","Antara Ketetapan Azali dengan Perbuatan","Kehendak Allah Swt. sebagai Tempat","Berdoalah selalu Kepada Allah Swt","Siapa yang Perlu Diingatkan dan Ditegur?","Makna Datangnya Berbagai Kesulitan","Karunia dalam Kesulitan","Kesulitan Merupakan Anugerah","Tunjukkan Kefakiran Anda Kepada Allah Swt","Perlihatkanlah Sifat Kemanusiaan Anda","Karamah Bisa Diberikan kepada Siapa pun","Pertanda Anda Mendapatkan Kedudukan","Kebaikan Adalah Karunia dari Allah Swt","Cahaya Orang Bijak Mendahului Ucapannya","Kata Adalah Gambaran Jiwa","Pembicara yang Baik","Cahaya Hakikat Anda Bisa Meredup","Dua Alasan Perlunya Memberi Nasihat","Nasihat Adalah Makanan","Mata Hati akan Selalu Memberikan Keyakinan","Sikap Salik saat Mendapatkan Karunia","Allah Swt. yang Memberikan Nikmat","Rasa Malu Seorang yang Arif","Menyikapi Dua Perkara yang Meragukan","Di antara Tanda Mengikuti Hawa Nafsu","Hikmah Adanya Waktu Ibadah","Saat Anda Lemah dalam Beribadah","Surga Adalah Ganjaran Anda","Allah Swt. Maha Kuat","Hikmah di Balik Adanya Dosa","Nilai Sesuatu akan Terasa ketika Tiada","Syukurilah Limpahan Nikmat Allah Swt","Penyakit yang Paling Berbahaya","Pengusir Syahwat","Menyerahkan Hati dan Amal dengan Sepenuhnya","Cahaya Merasuk ke Hati","Penyebab Cahaya Enggan Memasuki Hati Anda","Allah Swt. Akan Mengisi Hati Anda","Salahkan Diri Anda Bila Karunia Datang","Manfaatkanlah Waktu dengan Sebaik-baiknya","Hargailah Usia Anda","Jangan Menjadi Budak Nafsu","Aturan Allah Swt. untuk Kebagian Anda","Kemuliaan Allah Swt. Tidak Akan Goyah","Makna Sampai Kepada Allah Swt","Kedekatan Anda dengan Allah Swt","Kapan Datangnya Hakikat?","Lenyapnya Kebiasaan Buruk Anda","Karunia Allah Swt. Sangat Kuat","Allah Swt. Tidak Akan Pernah Terhijab","Ketika Amalan Ditunda","Jangan Membanggakan Sesuatu yang Kosong","Allah-lah yang Mencukupi Anda","Tanda-Tanda Seseorang belum Bertemu dan","Nikmat dan Siksaan","Penyebab Kerisauan dan Kesedihan Hati Anda","Kesempurnaan Nikmat","Hubungan antara Senang dan Sedih","Takut Dipecat dari Suatu Jabatan","Pertarungan Dua SISi","Bersikap Zuhud di Dunia","Cara Allah Swt. Membebaskan Anda","Ilmu yang Bermanfaat","Sebaik-baik Ilmu","Ilmu: Antara Manfaat dan Bencana","Celaan Manusia dan Pengetahuan Allah Swt","Hikmah di Balik Celaan dari Manusia","Setan Tidak Akan Membiarkan Anda","Setan dan Nafsu","Jangan Sombong","Tawadhu' yang Hakiki","Sumber Tawadhu yang Hakiki","Membebaskan Diri dari Sifat Sombong","Kesibukan Seorang Mukmin","Pencinta yang Sejati","Nafsu Adalah Jarak yang Harus Anda Tempuh","Posisi Anda di Alam Semesta Ini","Kemampuan Alam dalam Menampung Anda","Jangan Sampai Anda Dipenjara oleh Diri Sendiri","Anda Mampu Menundukkan Alam Semesta","Sifat Keistimewaan yang Diberikan oleh","Allah Swt. Menarik Para Salik","Mengetahui Kadar Cahaya Hati","Buah Ketaatan","Meminta Imbalan Amalan","Cahaya dan Dzikir","Anda Termasuk Golongan Ahli Dzikir","Sesuatu yang Tampak dari Dzikir","Lahir dan Batin Anda Bersaksi","Tiga Kemuliaan","Antara Umur Panjang dan Umur Pendek","Usia yang Diberkahi","Kesia-siaan yang Nyata","Hakikat Berpikir","Berpikir Adalah Lentera Hati","Dua Jenis Pemikiran"];
+const HIKAM=HT.map((title,i)=>{
+  const n=i+1,p=String(n).padStart(3,'0'),id='SHERLOCOMP-HIKAM-'+p;
+  return{n,case:id,title,chapter:'Kitab Al-Hikam · Pasal '+n,prompt:`BUAT AUDIO OVERVIEW — AL-HIKAM PASAL ${n}
+Judul: ${title}
+Sumber: Kitab Al-Hikam dan Penjelasannya (Ibnu Athaillah as-Sakandari; penerjemah dan penyusun D.A. Pakih Sati)
+
+Gunakan HANYA pasal ${n} "${title}" dari buku yang saya unggah. Jangan mencampur pasal lain.
+
+FORMAT
+Dialog dua host berbahasa Indonesia, hangat, tenang, dan mudah dipahami:
+1. PENANYA: membawa kegelisahan nyata sehari-hari.
+2. PENJELAS: menerangkan isi pasal dengan sabar.
+
+ALUR
+• Buka dengan satu situasi sehari-hari dan pertanyaan yang menggugah.
+• Sampaikan inti hikmah pasal dengan bahasa sederhana.
+• Jelaskan menurut penjelasan di buku, beserta contoh.
+• Luruskan salah paham yang mungkin muncul (misalnya mengira tidak perlu berusaha).
+• Tutup dengan satu amalan atau renungan yang bisa dilakukan hari ini.
+
+ATURAN
+• Jangan mengarang ayat, hadits, kisah, atau kutipan ulama yang tidak ada di pasal ini.
+• Bedakan isi buku dari contoh buatan kalian.
+• Jangan menghakimi pendengar.`};
 });
 const KEY='sherlocomp_tlac_case_status_v1',LAST=KEY+'_last';
 const $=id=>document.getElementById(id);
 const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 let statuses={};try{statuses=JSON.parse(read(KEY))||{}}catch(e){}
-const initial=c=>START_DONE.includes(c.n)?'done':'todo';
-cases.forEach(c=>{if(statuses[c.case]!=='done'&&statuses[c.case]!=='todo')statuses[c.case]=initial(c)});
+const initial=c=>c.case.includes('-TLAC-')&&START_DONE.includes(c.n)?'done':'todo';
+[...TLAC,...HIKAM].forEach(c=>{if(statuses[c.case]!=='done'&&statuses[c.case]!=='todo')statuses[c.case]=initial(c)});
+let book=read(KEY+'_book')==='hikam'?'hikam':'tlac',cases=book==='hikam'?HIKAM:TLAC;
+const lastKey=()=>book==='tlac'?LAST:LAST+'_hikam';
 const nextTodo=after=>cases.find(c=>c.n>after&&statuses[c.case]==='todo')||cases.find(c=>statuses[c.case]==='todo');
-let selected=cases.find(c=>c.case===read(LAST))||nextTodo(0)||cases[0];
+let selected=cases.find(c=>c.case===read(lastKey()))||nextTodo(0)||cases[0];
 const wide=matchMedia('(min-width:761px)');
 
 const VKEY='sherlocomp_tlac_video_v1';
@@ -166,21 +195,22 @@ const OPTS={
   bahan:['Bahan',{audio:'Audio + transkrip',ide:'Tanpa audio'}],
   platform:['Platform',{tiktok:'TikTok (9:16)',shorts:'YouTube Shorts (9:16)',fb:'Facebook Pro',yt:'YouTube (16:9)',multi:'TikTok + YouTube + FB Pro'}],
   durasi:['Durasi',{audio:'Ikuti audio',d60:'±60 detik',d90:'±90 detik',d180:'±3 menit'}],
-  mode:['Mode video',{edukasi:'Edukasi',investigasi:'Investigasi',tutorial:'Tutorial'}],
+  mode:['Mode video',{hikmah:'Hikmah',edukasi:'Edukasi',investigasi:'Investigasi',tutorial:'Tutorial'}],
   tokoh:['Tokoh',{sherlocomp:'Sherlocomp',sherlocompa:'Sherlocompa (berhijab)'}],
   alur:['Persetujuan',{auto:'Otomatis sampai zip',cek:'Tampilkan storyboard dulu'}]
 };
 let view='nlm',vopt={bahan:'audio',platform:'tiktok',durasi:'audio',mode:'edukasi',tokoh:'sherlocomp',alur:'auto'};
 try{const o=JSON.parse(read(VKEY))||{};for(const k in OPTS)if(Object.hasOwn(OPTS[k][1],o[k]))vopt[k]=o[k]}catch(e){}
+if(book==='hikam')vopt.mode='hikmah';else if(vopt.mode==='hikmah')vopt.mode='edukasi';
 function videoPrompt(c){
-  const L=k=>OPTS[k][1][vopt[k]],ada=vopt.bahan==='audio',slug='tlac-'+String(c.n).padStart(3,'0');
+  const L=k=>OPTS[k][1][vopt[k]],ada=vopt.bahan==='audio',slug=(book==='hikam'?'hikam-':'tlac-')+String(c.n).padStart(3,'0');
   const durasi=vopt.durasi==='audio'?(ada?'ikuti panjang audio':'tentukan yang terbaik sesuai isi'):L('durasi');
   return `Gunakan skill studio-video. Buat video SHERLOCOMP (Remotion, dirender di repo videorendering).
 
 BERKAS KASUS
 Nomor: ${c.case}
 Judul: ${c.title}
-Bagian buku: ${c.chapter} (Teach Like a Champion 3.0)
+Bagian buku: ${c.chapter}${book==='tlac'?' (Teach Like a Champion 3.0)':''}
 
 PENGATURAN
 • Bahan: ${ada?'audio dan transkrip terlampir. Ikuti isi audio; panduan naskah di bawah hanya konteks.':'tanpa audio. Topik sudah ditentukan, jadi lewati riset topik; buat video lengkap beserta naskah suara.'}
@@ -188,17 +218,19 @@ PENGATURAN
 • Platform: ${L('platform')}
 • Durasi: ${durasi}${ada&&vopt.durasi!=='audio'?' (bila audio lebih panjang, tanyakan dulu bagian yang dipakai)':''}
 • Tokoh utama: ${vopt.tokoh}
-• Gaya: papan bukti 3D (bawaan)
+• Gaya: papan bukti 3D (bawaan)${book==='hikam'?', lembut dan kontemplatif':''}
 • Nama paket: ${slug}
 • Alur: ${vopt.alur==='auto'?'otomatis, putuskan yang terbaik tanpa menunggu persetujuan.':'beri 3 konsep (hook + alur) dengan 1 rekomendasi, tampilkan storyboard ringkas, lalu tunggu persetujuan satu kali.'}
 
 KONTEKS ISI
-Pertanyaan misteri: ${ROWS[c.n-1][2]}
-Arah penyelidikan: ${ROWS[c.n-1][3]}
+${book==='tlac'?`Pertanyaan misteri: ${c.q}
+Arah penyelidikan: ${c.a}`:`Pasal ${c.n} Al-Hikam, "${c.title}". Sampaikan dengan nada tenang dan hormat.
+• Jangan menulis ayat, hadits, atau teks Arab dari ingatan; tampilkan hanya yang ada di transkrip.
+• Sebut bahwa penjelasan mengikuti terjemahan D.A. Pakih Sati.`}
 
 SUMBER & HEMAT KUOTA
 • Buku tidak diunggah. Jangan memintanya.
-• Sumber isi: ${ada?'transkrip terlampir (audionya dibuat di NotebookLM).':'konteks di atas dan pengetahuan umum tentang tekniknya.'}
+• Sumber isi: ${ada?'transkrip terlampir (audionya dibuat di NotebookLM).':book==='tlac'?'konteks di atas dan pengetahuan umum tentang tekniknya.':'teks pasal yang saya tempel. Bila belum ada, minta dulu; jangan menebak isinya.'}
 • Tanpa kutipan langsung, nomor halaman, atau angka yang tidak ada di sumber.
 • Cari di web hanya bila ada klaim penting yang meragukan; kalau tetap tidak pasti, beri label opini/asumsi atau buang.
 • Balas singkat, langsung kerjakan.
@@ -252,8 +284,14 @@ ${view==='video'?`<div class="opts">${Object.entries(OPTS).map(([k,[label,o]])=>
   $('prev').onclick=()=>show(cases[c.n-2]);
   $('nxt').onclick=()=>show(cases[c.n]);
 }
-function renderAll(){renderStats();renderList();renderDetail()}
-function show(c){selected=c;write(LAST,c.case);renderList();renderDetail();$('detail').scrollTop=0}
+function setBook(b){
+  book=b;cases=b==='hikam'?HIKAM:TLAC;write(KEY+'_book',b);
+  vopt.mode=b==='hikam'?'hikmah':'edukasi';
+  selected=cases.find(c=>c.case===read(lastKey()))||nextTodo(0)||cases[0];
+  $('search').value='';renderAll();
+}
+function renderAll(){$('btlac').setAttribute('aria-pressed',book==='tlac');$('bhikam').setAttribute('aria-pressed',book==='hikam');renderStats();renderList();renderDetail()}
+function show(c){selected=c;write(lastKey(),c.case);renderList();renderDetail();$('detail').scrollTop=0}
 // Di HP detail tampil penuh; tombol Back Android menutupnya, bukan keluar aplikasi.
 function open(c){show(c);if(!wide.matches&&!document.body.classList.contains('open')){history.pushState({d:1},'');document.body.classList.add('open');$('detail').scrollTop=0}}
 addEventListener('popstate',()=>document.body.classList.toggle('open',!!(history.state&&history.state.d)&&!wide.matches));
@@ -266,9 +304,10 @@ async function copy(text){
   }
   toast(ok?'Prompt tersalin':'Gagal menyalin, tekan lama pada teks prompt');
 }
+$('btlac').onclick=()=>setBook('tlac');$('bhikam').onclick=()=>setBook('hikam');
 $('search').oninput=renderList;$('filter').onchange=renderList;
 $('next').onclick=()=>{const c=nextTodo(0);if(c)open(c)};
-$('reset').onclick=()=>{if(confirm('Kembalikan status ke posisi awal: kasus 001–013 selesai, sisanya belum?')){cases.forEach(c=>statuses[c.case]=initial(c));save()}};
+$('reset').onclick=()=>{if(confirm('Kembalikan status ke posisi awal: TLAC 001–013 selesai, sisanya belum (buku ini saja)?')){cases.forEach(c=>statuses[c.case]=initial(c));save()}};
 $('export').onclick=()=>{
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(statuses,null,1)],{type:'application/json'}));
@@ -279,7 +318,7 @@ $('file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
     const data=JSON.parse(await f.text());
-    const hit=cases.filter(c=>data[c.case]==='done'||data[c.case]==='todo');
+    const hit=[...TLAC,...HIKAM].filter(c=>data[c.case]==='done'||data[c.case]==='todo');
     if(!hit.length)throw 0;
     hit.forEach(c=>statuses[c.case]=data[c.case]);save();toast(`Progres ${hit.length} kasus dipulihkan`);
   }catch(x){toast('Berkas cadangan tidak dikenali')}
