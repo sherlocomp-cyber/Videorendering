@@ -1,4 +1,3 @@
-## v46.0 — Aset tutorial HP dan laptop
-- 35 ilustrasi baru (baterai HP, SIM, microSD, SSD, RAM, kipas, printer, dll.) di `src/perangkat.tsx`.
-- Peragaan baru `laptop` (kursor mengklik menu) dan `tombol` (pintasan keyboard).
-- `references/tutorial-perangkat.md`: aset untuk 200 topik tutorial. `cek.py` memberi SARAN bila nama ilustrasi tidak dikenal. Uji T1-T3.
+## v47.0 — Latar ruang detektif
+- Bingkai kertas sobek, selotip, paku lembar, dan sobekan koran/peta dibuang; isi adegan langsung di atas latar.
+- Latar baru: jendela London berkabut, meja kayu, sidik jari, jejak kaki, kaca pembesar (`template/src/papan.tsx`).

@@ -1,5 +1,5 @@
 // Gaya "papan" (bawaan): meja bukti detektif SHERLOCOMP, kolase kertas berlapis dengan kedalaman 3D.
-// Kertas kraft, sobekan koran dan peta, pita kuning, paku kuningan, benang merah, potongan stiker.
+// Latar ruang detektif, tanpa bingkai kertas; potongan stiker dan cap bukti.
 // Semua digambar kode (asli). Gerak halus agar nyaman ditonton; huruf selalu di atas kertas terang.
 import React from 'react';
 import {AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
@@ -20,10 +20,6 @@ export const TEMA_PAPAN: Tema = {
   latar: KREM, latar2: '#efe4c8', teks: TINTA, aksen: MERAH,
   judul: '"Playfair Display", Cairo, serif', isi: 'Montserrat, Cairo, sans-serif', motif: '',
 };
-
-// warna pita penanda mengikuti mode
-const PITA: Record<string, string> = {investigasi: '#e3a624', tutorial: '#3d7fa6', edukasi: '#4f8a63', hikmah: '#c08a2c', promosi: '#dd7429'};
-const pita = () => PITA[(p as any).mode] ?? PITA.investigasi;
 
 // Potongan stiker: garis tepi kertas, lapisan merah bergeser, lalu bayangan jatuh
 export const stiker = (u: number) => {
@@ -47,10 +43,6 @@ export const Paku: React.FC<{d?: number; style?: React.CSSProperties}> = ({d = 4
     boxShadow: `${d * 0.16}px ${d * 0.3}px ${d * 0.22}px rgba(30,18,4,.45)`, ...style}} />
 );
 
-const Selotip: React.FC<{style: React.CSSProperties}> = ({style}) => (
-  <div style={{position: 'absolute', width: 150, height: 48, background: 'rgba(233,214,160,.72)', boxShadow: '0 2px 5px rgba(60,40,10,.2)', clipPath: sobek(`s${style.rotate}`, 7, 8), ...style}} />
-);
-
 // Cap bundar / persegi yang "dihantamkan"
 export const Cap: React.FC<{teks: string; warna?: string; mulai?: number; ukuran?: number; style?: React.CSSProperties}> = ({teks, warna = MERAH, mulai = 0, ukuran = 64, style}) => {
   const f = useCurrentFrame();
@@ -70,7 +62,7 @@ export const Lembar: React.FC<{benih: string; label?: string; cap?: string; capM
   const r = useRuang();
   const tepiX = 40, tepiY = 50;
   const jatuh = spring({frame: f - 2, fps, config: {damping: 16, mass: 0.7}});
-  const paku = spring({frame: f - 11, fps, config: {damping: 11, mass: 0.4}});
+  const muncul = spring({frame: f - 11, fps, config: {damping: 11, mass: 0.4}});
   const sisa = 1 - Math.min(1, jatuh);
   const miring = (random(benih) - 0.5) * 1.1;
   return (
@@ -78,78 +70,17 @@ export const Lembar: React.FC<{benih: string; label?: string; cap?: string; capM
       <div style={{position: 'relative', width: r.w - 24, margin: '0 auto', transformOrigin: '50% 0%', opacity: Math.min(1, jatuh * 3),
         transform: `translateY(${-50 * sisa}px) rotateX(${24 * sisa}deg) rotate(${miring + sisa * 3}deg) scale(${1 + 0.08 * sisa})`,
       }}>
-        <div style={{position: 'absolute', inset: 0, background: `rgba(45,28,8,${0.2 - 0.08 * sisa})`, clipPath: sobek(benih + 's', 11), translate: `${14 + 16 * sisa}px ${24 + 34 * sisa}px`}} />
-        <div style={{position: 'absolute', inset: 0, background: 'rgba(45,28,8,.13)', clipPath: sobek(benih + 's2', 9), translate: '6px 32px', scale: '1.012'}} />
-        <div style={{position: 'absolute', inset: '8px -9px -9px 9px', background: MERAH, clipPath: sobek(benih + 'm', 11), rotate: `${miring * -0.9}deg`}} />
-        <div style={{position: 'relative', background: KREM, clipPath: sobek(benih), padding: `${tepiY}px ${tepiX}px`, boxSizing: 'border-box'}}>
-          <div style={{position: 'absolute', inset: 0, backgroundImage: BUTIR, opacity: 0.18}} />
-          <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(145deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 38%, rgba(96,66,20,0) 66%, rgba(96,66,20,.11) 100%)'}} />
-          <div style={{position: 'absolute', inset: 22, border: '2px solid rgba(28,23,18,.22)'}} />
+        <div style={{position: 'relative', padding: `${tepiY}px ${tepiX}px`, boxSizing: 'border-box'}}>
+          {/* cahaya lampu di belakang isi: tanpa tepi, hanya menjaga huruf terbaca */}
+          <div style={{position: 'absolute', inset: '-6% -10%', background: 'radial-gradient(closest-side, rgba(255,244,214,.94) 55%, rgba(255,238,196,.7) 78%, rgba(255,238,196,0))'}} />
           <Ruang.Provider value={{w: r.w - 24 - tepiX * 2, h: r.h - tepiY * 2 - 64}}>
             <div style={{position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center'}}>{children}</div>
           </Ruang.Provider>
         </div>
-        <Selotip style={{left: -34, top: 2, rotate: '-38deg'}} />
-        <Selotip style={{right: -34, top: 2, rotate: '38deg'}} />
-        <Paku d={52} style={{left: '50%', marginLeft: -26, top: -20, scale: String(2 - paku), opacity: Math.min(1, paku * 2)}} />
-        {label ? <div style={{position: 'absolute', left: 30, bottom: -26, fontFamily: CAP, fontSize: 40, letterSpacing: 3, color: KREM, background: TINTA, padding: '8px 24px 3px', rotate: '-2.5deg', boxShadow: '4px 8px 12px rgba(45,28,8,.35)', opacity: paku}}>{label}</div> : null}
+        {label ? <div style={{position: 'absolute', left: 30, bottom: -26, fontFamily: CAP, fontSize: 40, letterSpacing: 3, color: KREM, background: TINTA, padding: '8px 24px 3px', rotate: '-2.5deg', boxShadow: '4px 8px 12px rgba(45,28,8,.35)', opacity: muncul}}>{label}</div> : null}
         {cap ? <Cap teks={cap} warna={capWarna} mulai={capMulai} ukuran={58} style={label ? {right: 14, bottom: -30} : {left: 14, bottom: -30}} /> : null}
       </div>
     </div>
-  );
-};
-
-const robek = (benih: string, pts: [number, number][], g: number) => {
-  let d = '';
-  pts.forEach(([x, y], i) => {
-    const [x2, y2] = pts[(i + 1) % pts.length];
-    for (let k = 0; k < 8; k++) {
-      const q = k / 8;
-      d += `${d ? 'L' : 'M'}${(x + (x2 - x) * q + (random(`${benih}${i}x${k}`) - 0.5) * g).toFixed(0)} ${(y + (y2 - y) * q + (random(`${benih}${i}y${k}`) - 0.5) * g).toFixed(0)}`;
-    }
-  });
-  return d + 'Z';
-};
-
-// sobekan peta: jalan dan blok kota
-const Peta: React.FC<{id: string; pts: [number, number][]; u: number}> = ({id, pts, u}) => {
-  const d = robek(id, pts, 26 * u);
-  const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
-  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
-  return (
-    <g>
-      <path d={d} fill="rgba(45,28,8,.25)" transform={`translate(${5 * u} ${14 * u})`} />
-      <path d={d} fill="#e6d7b4" stroke="#fbf6e8" strokeWidth={9 * u} />
-      <clipPath id={id}><path d={d} /></clipPath>
-      <g clipPath={`url(#${id})`} stroke="#6f5a38" fill="none" opacity={0.55}>
-        {Array.from({length: 26}, (_, i) => {
-          const r = (k: string) => random(`${id}j${i}${k}`);
-          const ax = x0 + r('a') * w, ay = y0 + r('b') * h;
-          return <path key={i} d={`M${ax - w * 0.4} ${ay + (r('c') - 0.5) * h * 0.5}Q${ax} ${ay} ${ax + w * 0.4} ${ay + (r('d') - 0.5) * h * 0.5}`} strokeWidth={(i < 3 ? 7 : i < 9 ? 3 : 1.3) * u} />;
-        })}
-      </g>
-    </g>
-  );
-};
-
-// sobekan koran: kolom "huruf" berupa garis
-const Koran: React.FC<{id: string; pts: [number, number][]; u: number}> = ({id, pts, u}) => {
-  const d = robek(id, pts, 22 * u);
-  const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
-  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
-  const kol = 150 * u;
-  return (
-    <g>
-      <path d={d} fill="rgba(45,28,8,.25)" transform={`translate(${5 * u} ${14 * u})`} />
-      <path d={d} fill="#ede4cd" stroke="#fbf6e8" strokeWidth={8 * u} />
-      <clipPath id={id}><path d={d} /></clipPath>
-      <g clipPath={`url(#${id})`} stroke="#3b3123" opacity={0.5}>
-        {Array.from({length: Math.ceil(w / kol) + 1}, (_, k) => Array.from({length: Math.ceil(h / (15 * u))}, (_, j) => (
-          <path key={`${k}-${j}`} d={`M${x0 + k * kol + 14 * u} ${y0 + j * 15 * u + 12 * u}h${(kol - 28 * u) * (random(`${id}${k}-${j}`) > 0.85 ? 0.6 : 1)}`}
-            strokeWidth={(j % 17 === 2 ? 11 : 4) * u} strokeDasharray={`${(9 + random(`${id}d${j}`) * 14) * u} ${3 * u}`} />
-        )))}
-      </g>
-    </g>
   );
 };
 
@@ -165,7 +96,13 @@ const Kota: React.FC<{w: number; h: number; u: number}> = ({w, h, u}) => (
   </g>
 );
 
-// Papan di belakang: berubah susunan tiap adegan, bergeser pelan (paralaks)
+// Latar: ruang kerja detektif SHERLOCOMP (jendela London berkabut, lampu, sidik jari, jejak, kaca pembesar)
+const Sidik: React.FC<{x: number; y: number; u: number; r: number}> = ({x, y, u, r}) => (
+  <g transform={`translate(${x} ${y}) rotate(${r})`} fill="none" stroke="#5a3d18" strokeWidth={4 * u} opacity={0.2} strokeLinecap="round">
+    {Array.from({length: 8}, (_, k) => <ellipse key={k} rx={(10 + k * 11) * u} ry={(15 + k * 14) * u} strokeDasharray={`${(40 + k * 17) * u} ${12 * u}`} />)}
+  </g>
+);
+
 export const PapanLatar: React.FC<{benih: string; i: number; mulai: number}> = ({benih, i, mulai}) => {
   const f = useCurrentFrame();
   const {width: w, height: h} = useVideoConfig();
@@ -173,33 +110,48 @@ export const PapanLatar: React.FC<{benih: string; i: number; mulai: number}> = (
   const g = mulai + f;
   const balik = i % 2 === 1;
   const X = (x: number) => (balik ? w - x : x);
-  const yPita = h * (0.34 + random(benih + 'p') * 0.24);
   const geser = Math.sin(g / 95) * 9 * u;
-  const benang: [number, number][] = [[X(70 * u), h * 0.2], [X(w - 58 * u), h * 0.62]];
+  const jw = Math.min(w * 0.82, 900 * u), jx = (w - jw) / 2, jy = h * 0.06, jh = h * 0.56;
+  const jendela = `M${jx} ${jy + jh}V${jy + jw * 0.3}Q${w / 2} ${jy - jw * 0.14} ${jx + jw} ${jy + jw * 0.3}V${jy + jh}Z`;
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse 95% 75% at 30% 22%, #e8d3a8 0%, #d3b782 55%, #b89760 100%)'}}>
-      <AbsoluteFill style={{backgroundImage: BUTIR, opacity: 0.32}} />
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, #b9925a 0%, #d8ba82 45%, #a77c45 74%, #5b3a1c 100%)'}}>
+      <AbsoluteFill style={{backgroundImage: BUTIR, opacity: 0.2}} />
       <AbsoluteFill style={{translate: `${geser}px ${geser * 0.4}px`, scale: '1.03'}}>
         <svg width={w} height={h} style={{position: 'absolute', overflow: 'visible'}}>
-          <Peta id={`pa${i}`} u={u} pts={[[X(-60 * u), -60 * u], [X(360 * u), -60 * u], [X(230 * u), 90 * u], [X(70 * u), 150 * u], [X(-60 * u), 330 * u]]} />
-          <Koran id={`ko${i}`} u={u} pts={[[X(w - 340 * u), -60 * u], [X(w + 60 * u), -60 * u], [X(w + 60 * u), 290 * u], [X(w - 70 * u), 190 * u], [X(w - 190 * u), 70 * u]]} />
-          <Peta id={`pb${i}`} u={u} pts={[[X(-60 * u), h - 260 * u], [X(150 * u), h - 180 * u], [X(420 * u), h + 60 * u], [X(-60 * u), h + 60 * u]]} />
-          <Koran id={`kb${i}`} u={u} pts={[[X(w + 60 * u), h - 330 * u], [X(w - 90 * u), h - 250 * u], [X(w - 320 * u), h + 60 * u], [X(w + 60 * u), h + 60 * u]]} />
-          <Kota w={w} h={h} u={u} />
-          {/* pita penanda */}
-          <g transform={`rotate(${balik ? 2.2 : -2.2} ${w / 2} ${yPita})`}>
-            <path d={robek(`pt${i}`, [[-60 * u, yPita], [w + 60 * u, yPita], [w + 60 * u, yPita + 170 * u], [-60 * u, yPita + 170 * u]], 16 * u)} fill={pita()} opacity={0.88} />
+          {/* pelapis dinding bergaris */}
+          {Array.from({length: Math.ceil(w / (90 * u)) + 1}, (_, k) => <path key={k} d={`M${k * 90 * u} 0V${h * 0.74}`} stroke="#8a632f" strokeWidth={14 * u} opacity={0.12} />)}
+          {/* jendela lengkung: langit senja dan siluet London */}
+          <clipPath id={`jd${benih}`}><path d={jendela} /></clipPath>
+          <path d={jendela} fill="#efdcae" />
+          <g clipPath={`url(#jd${benih})`}>
+            <circle cx={X(w * 0.68)} cy={jy + jh * 0.24} r={70 * u} fill="#fff3cf" />
+            <Kota w={w} h={jy + jh} u={u} />
+            {[0.55, 0.7, 0.86].map((t, k) => <ellipse key={k} cx={w / 2 + Math.sin(g / (80 + k * 25) + k * 2) * 120 * u} cy={jy + jh * t} rx={jw * 0.7} ry={46 * u} fill="#fbf0d2" opacity={0.45} />)}
           </g>
-          {/* benang merah antar paku di tepi: hanya di belakang lembar */}
-          {benang.map(([x, y], k) => {
-            const q = interpolate(f, [8 + k * 6, 24 + k * 6], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
-            const tx = w / 2, ty = k ? h * 0.5 : h * 0.34;
-            return <path key={k} d={`M${x} ${y}L${x + (tx - x) * q} ${y + (ty - y) * q}`} stroke={MERAH} strokeWidth={5 * u} />;
-          })}
+          <g fill="none" stroke="#5b3a1c" opacity={0.75}>
+            <path d={jendela} strokeWidth={26 * u} />
+            <path d={`M${w / 2} ${jy}V${jy + jh}M${jx} ${jy + jh * 0.56}H${jx + jw}`} strokeWidth={9 * u} opacity={0.45} />
+          </g>
+          {/* meja kayu */}
+          <path d={`M0 ${h * 0.78}H${w}`} stroke="#c99a3b" strokeWidth={8 * u} opacity={0.7} />
+          {[0.83, 0.89, 0.95].map((t) => <path key={t} d={`M0 ${h * t}Q${w / 2} ${h * t + 14 * u} ${w} ${h * t}`} fill="none" stroke="#2f1d0c" strokeWidth={3 * u} opacity={0.35} />)}
+          {/* jejak penyelidikan */}
+          <Sidik x={X(w - 120 * u)} y={h * 0.13} u={u} r={balik ? -24 : 24} />
+          <Sidik x={X(90 * u)} y={h * 0.7} u={u} r={balik ? 30 : -30} />
+          {Array.from({length: 5}, (_, k) => (
+            <g key={k} transform={`translate(${X((70 + k * 85) * u)} ${h - (230 - k * 30 + (k % 2) * 45) * u}) rotate(${balik ? -65 : 65})`} fill="#f3dfae" opacity={interpolate(f, [6 + k * 4, 12 + k * 4], [0, 0.4], clamp)}>
+              <ellipse rx={15 * u} ry={28 * u} />
+              <circle cy={42 * u} r={13 * u} />
+            </g>
+          ))}
+          {/* kaca pembesar di meja */}
+          <g transform={`translate(${X(w - 140 * u)} ${h - 150 * u}) rotate(${balik ? 40 : -40})`}>
+            <path d={`M0 ${74 * u}V${190 * u}`} stroke="#2f1d0c" strokeWidth={34 * u} strokeLinecap="round" />
+            <circle r={78 * u} fill="rgba(255,248,224,.18)" stroke="#c99a3b" strokeWidth={17 * u} />
+          </g>
         </svg>
-        {benang.map(([x, y], k) => <Paku key={k} d={40 * u} style={{left: x - 20 * u, top: y - 20 * u}} />)}
       </AbsoluteFill>
-      <AbsoluteFill style={{boxShadow: `inset 0 0 ${200 * u}px rgba(60,38,8,.34)`}} />
+      <AbsoluteFill style={{boxShadow: `inset 0 0 ${230 * u}px rgba(42,24,4,.55)`}} />
     </AbsoluteFill>
   );
 };
@@ -248,7 +200,7 @@ export const HalamanPapan: React.FC<{i: number; a?: any; sebelum?: any; lanjut?:
       <AbsoluteFill>
         <AbsoluteFill style={{clipPath: `path('M${garis}L${w + 10} ${h}L${w + 10} 0Z')`}}>{isi}</AbsoluteFill>
         <svg width={w} height={h} style={{position: 'absolute', filter: 'drop-shadow(-14px 0 14px rgba(45,28,8,.45))'}}>
-          <path d={`M${garis}`} fill="none" stroke="#fbf6e8" strokeWidth={26} strokeLinejoin="round" />
+          <path d={`M${garis}`} fill="none" stroke="#c99a3b" strokeWidth={16} strokeLinejoin="round" />
         </svg>
       </AbsoluteFill>
     );

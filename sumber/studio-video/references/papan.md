@@ -26,3 +26,5 @@ Kolase investigasi: semua digambar kode di `src/papan.tsx`, tanpa gambar berhak 
 - Cap dan label adalah aksen cerita, bukan tempat informasi penting.
 - Lembar memberi tepi: teks tiap adegan sedikit lebih pendek daripada gaya lama. Tangani `TERLALU PADAT`.
 - `custom.tsx` digambar di dalam lembar: latarnya terang, ukur dengan `useRuang()`, jangan memakai posisi layar.
+
+Sejak v47: tanpa bingkai kertas. Latar = ruang detektif; isi adegan hanya diberi cahaya lembut.
