@@ -63,7 +63,7 @@ button:hover,a.btn:hover{filter:brightness(1.15)}:focus-visible{outline:2px soli
 <div class="sub">TLAC 3.0, Al-Hikam, serta tutorial HP dan laptop (maks. 3 menit). Buka kasus, buat audio di NotebookLM, buat video di Claude, lalu tandai progres.</div>
 <div class="stats"><div class="stat"><b id="total">0</b><span>Total kasus</span></div><div class="stat"><b id="completed">0</b><span>Sudah dikerjakan</span></div><div class="stat"><b id="remaining">0</b><span>Belum dikerjakan</span></div></div>
 <div class="progress" id="prog" role="progressbar" aria-label="Progres" aria-valuemin="0" aria-valuemax="100"><div class="bar" id="bar"></div></div>
-<div class="tabs"><button id="btlac">Teach Like a Champion (70)</button><button id="bhikam">Al-Hikam (266)</button><button id="bhp">Tutorial HP (100)</button><button id="blaptop">Tutorial Laptop (100)</button></div>
+<div class="tabs"><button id="btlac">Teach Like a Champion (70)</button><button id="bhikam">Al-Hikam (266)</button><button id="bhp">Tutorial HP (100)</button><button id="blaptop">Tutorial Laptop (100)</button><button id="bcuan">Cuan Medsos (100)</button></div>
 <div class="top"><button class="primary" id="next">Lanjut kasus berikutnya</button></div>
 </header>
 <main>
@@ -205,9 +205,164 @@ KEJUJURAN
 Pakai hanya sumber yang diunggah. Jangan mengarang nama menu, angka, atau manfaat. Sebutkan bila berbeda antar merek atau versi. Beri peringatan sebelum langkah berisiko.`};
 });
 const HPT=tut(HPR,'HP','HP'),LAPT=tut(LAPR,'LAPTOP','laptop');
-const BOOKS={tlac:TLAC,hikam:HIKAM,hp:HPT,laptop:LAPT},ALL=[...TLAC,...HIKAM,...HPT,...LAPT];
-const isTut=()=>book==='hp'||book==='laptop';
+const CUAND={
+"FB Pro":`Sudah upload tiap hari, kok dolarmu masih nol?|Cek syarat dan status monetisasi
+Tombol ini mengubah profil biasa jadi kreator|Mengaktifkan mode profesional
+Jangan upload dulu sebelum cek menu ini|Membaca dasbor profesional
+Akunmu dibatasi, tapi kamu tidak tahu|Cek status profil dan pelanggaran
+Satu lagu bisa menghanguskan pendapatanmu|Menghindari masalah hak cipta musik
+Repost video orang? Baca ini sebelum menyesal|Aturan konten orisinal
+3 detik pertamamu sedang mengusir penonton|Membuat hook Reels
+Views ribuan, pendapatan receh. Kenapa?|Faktor yang memengaruhi penghasilan
+Foto dan tulisan juga bisa menghasilkan?|Format konten di program monetisasi
+Upload jam berapa? Jawabannya ada di akunmu|Membaca waktu aktif audiens
+Reels sepi? Periksa angka yang satu ini|Retensi dan rata-rata tonton
+Tanpa wajah, tetap bisa berkonten|Ide konten tanpa tampil
+Guru juga bisa jadi kreator, begini caranya|Niche pendidikan
+Komentar sepi bukan salah algoritma saja|Memancing diskusi yang sehat
+Jangan beli followers. Ini yang terjadi|Risiko interaksi palsu
+Pendapatan muncul tapi tidak cair?|Pengaturan pembayaran dan pajak
+Fitur Bintang: dari mana uangnya?|Cara kerja dan syarat Bintang
+Satu video viral, lalu hilang. Lanjutkan begini|Membuat serial konten
+30 ide video, cukup dari keseharianmu|Kalender konten sebulan
+Hati-hati, “admin Meta” ini penipu|Mengenali phishing akun kreator
+Edit cukup pakai HP, asal tahu urutannya|Alur edit Reels
+Caption-mu terlalu panjang atau kosong?|Menulis caption
+Akun lama vs akun baru, mana yang dipakai?|Menyiapkan akun
+Kenapa video bagus tidak direkomendasikan?|Pedoman rekomendasi
+Subtitle kecil, penonton kabur|Teks yang terbaca di HP
+Berhenti meniru tren yang bukan nichemu|Menentukan niche
+Satu jam rekam, seminggu konten|Produksi sekaligus
+Dolar di dasbor belum tentu uangmu|Estimasi dan pendapatan final
+Suaramu jelek? Masalahnya mungkin mikrofon|Rekam suara jernih dengan HP
+Sebelum minta follow, beri alasan ini|Ajakan bertindak
+Akun diretas bisa habis semuanya|Verifikasi dua langkah
+Video panjang atau Reels? Uji, jangan tebak|Uji dua format
+Thumbnail ini membuat orang berhenti menggulir|Desain sampul
+Gagal 30 hari? Lakukan audit ini|Evaluasi konten bulanan
+Cara jujur menghitung: kontenmu untung atau rugi?|Catat biaya, waktu, hasil`,
+"TikTok Affiliate":`Tak punya produk, bisa dapat komisi?|Cara kerja affiliate
+Belum bisa pasang keranjang kuning? Cek ini|Syarat terbaru dan pendaftaran
+Jangan asal pilih produk komisi terbesar|Kriteria memilih produk
+Views tinggi, pembeli nol. Di mana bocornya?|Membaca corong tonton, klik, beli
+Cek toko ini sebelum promosikan barangnya|Rating, ulasan, stok
+Video jualan yang tidak terasa jualan|Format cerita masalah-solusi
+3 detik yang membuat orang mau melihat keranjang|Hook produk
+Belum punya sampel? Jangan pura-pura pernah coba|Konten jujur tanpa sampel
+Cara mengajukan sampel tanpa asal kirim pesan|Pengajuan sampel
+Komisi tertulis besar, yang cair berapa?|Retur, batal, potongan, pajak
+Kalimat ini bisa membuat videomu melanggar|Klaim berlebihan yang dilarang
+Produk kesehatan? Berhenti dan baca aturannya|Batasan kategori sensitif
+Unboxing membosankan, ubah jadi penyelidikan|Unboxing gaya detektif
+Tanpa wajah: cukup tangan dan meja|Video produk tanpa wajah
+Satu produk, lima sudut cerita|Variasi konten
+Lampu kamar bisa jadi studio|Pencahayaan sederhana
+Live pertama sepi? Siapkan skrip ini|Susunan live 30 menit
+Penonton bilang “mahal”, jawab begini|Menjawab keberatan dengan jujur
+Komentar adalah tambang ide videomu|Balas komentar dengan video
+Jangan sembunyikan bahwa ini promosi|Label konten komersial
+Produk tren sudah basi saat kamu ikut?|Membaca tren dan musim
+Niche dapur, sekolah, atau gadget?|Memilih niche
+Data ini lebih jujur daripada jumlah like|CTR dan konversi
+Video lama masih bisa jualan|Perbarui konten berkinerja baik
+Ditawari jadi affiliate, disuruh bayar dulu?|Mengenali penipuan
+Pakai musik ini untuk promosi? Tunggu dulu|Musik komersial
+Modal kecil: beli satu barang, uji dengan benar|Anggaran uji produk
+Suara AI boleh? Periksa sebelum unggah|Label konten AI
+Demo 15 detik yang menjawab keraguan|Menunjukkan bukti pemakaian
+Target pertama bukan jutaan, tapi satu penjualan|Rencana 14 hari
+Akunmu kena poin pelanggaran?|Cek kesehatan akun
+Iklankan video affiliate? Hitung dulu|Untung rugi promosi berbayar
+Jadwal kreator sibuk: 30 menit sehari|Rutinitas harian
+Jualan ke teman sendiri bukan strategi|Menemukan calon pembeli yang tepat
+Sebulan tanpa komisi? Bongkar tiga hal ini|Audit produk, hook, dan ajakan`,
+"YouTube":`1.000 subscriber saja belum tentu cukup|Syarat monetisasi terbaru
+Buat channel salah dari awal, repot belakangan|Membuat channel dengan benar
+Shorts dan video panjang dibayar berbeda|Sumber pendapatan tiap format
+Judulmu benar, tapi tidak ada yang mencari|Riset kata kunci gratis
+Thumbnail ramai justru diabaikan|Prinsip thumbnail
+CTR tinggi tapi ditinggalkan? Ada yang salah|Selaraskan janji dan isi
+Grafik turun tajam di detik ke berapa?|Membaca retensi
+Channel tanpa wajah bukan berarti asal comot|Orisinalitas channel tanpa wajah
+Video AI massal bisa jadi jalan buntu|Kebijakan konten tidak autentik
+Klaim hak cipta dan teguran itu berbeda|Menangani Content ID
+Rekam layar HP jadi video tutorial|Membuat tutorial
+Satu video panjang, lima Shorts|Daur ulang konten sendiri
+Playlist membuat penonton tidak pulang|Menyusun playlist
+Kapan AdSense meminta verifikasi?|Verifikasi dan pembayaran
+Iklan bukan satu-satunya pemasukan|Membership, Super Thanks, sponsor
+Affiliate di YouTube, taruh link di mana?|Link dan pengungkapan promosi
+Sponsor pertama: jangan jual diri kemurahan|Menyusun penawaran
+Salah centang “untuk anak” berdampak besar|Pengaturan audiens
+RPM kecil? Jangan langsung salahkan negara|Memahami RPM dan CPM
+10 video pertama adalah laboratorium|Eksperimen awal
+Email “pelanggaran” ini bisa mencuri channelmu|Keamanan channel
+Mikrofon mahal belum menyelesaikan gema|Audio di rumah
+Intro 10 detikmu kepanjangan|Pembukaan langsung ke inti
+Upload tiap hari atau seminggu sekali?|Jadwal yang sanggup dijaga
+Video tidak muncul di pencarian?|Judul, deskripsi, bab
+Komunitas kecil bisa lebih berharga|Membangun penonton setia
+Pakai klip film 5 detik, pasti aman?|Mitos hak cipta
+Subtitle Indonesia: detail yang sering dilupakan|Mengelola subtitle
+Sebelum berhenti, baca tiga angka ini|Audit tiga bulan
+Tiga platform sekaligus tanpa kewalahan|Satu ide untuk tiga platform`};
+const KUNCI={"FB Pro": ["buka status monetisasi, cari syarat yang belum terpenuhi, perbaiki satu dulu", "aktifkan mode profesional, pahami apa yang jadi publik", "cek status profil, jangkauan, lalu konten teratas", "lihat pelanggaran, baca alasannya, ajukan banding bila keliru", "pakai audio yang diizinkan atau rekaman sendiri, cek sebelum unggah", "rekam sendiri; unggah ulang tanpa nilai tambah berisiko", "buka dengan hasil atau masalah, buang salam", "tayangan bukan penghasilan; cek kelayakan, retensi, jenis penonton", "cek format yang dibuka untuk akunmu di dasbor", "pakai data jam aktif sendiri, uji dua jadwal", "lihat di detik mana penonton pergi, ubah bagian itu", "rekam tangan, layar, atau benda, dengan suara jelas", "ajarkan satu hal kecil; lindungi wajah dan data siswa", "ajukan pertanyaan spesifik yang mudah dijawab", "interaksi palsu merusak data audiens dan berisiko sanksi", "periksa ambang pencairan, data pajak, dan rekening", "cek kelayakan, aktifkan, minta dukungan tanpa memaksa", "jadikan yang laku sebagai seri dengan judul bernomor", "kumpulkan pertanyaan orang, bagi jadi tiga tema", "cek pengirim dan tautan; jangan pernah beri kode OTP", "potong jeda, tambah subtitle, baru hiasan", "satu kalimat inti, satu pertanyaan, tagar relevan", "rapikan akun lama bila sehat; jangan buat akun ganda asal", "cek pedoman rekomendasi: kualitas, orisinalitas, umpan clickbait", "huruf besar, kontras, jauh dari tombol", "pilih topik yang sanggup dibuat 30 kali", "siapkan tujuh naskah, rekam berurutan, ganti sudut", "angka estimasi bisa berubah; tunggu angka final", "dekatkan mikrofon, matikan kipas, rekam uji 10 detik", "beri manfaat dulu, minta satu tindakan saja", "nyalakan verifikasi dua langkah dan cek perangkat masuk", "uji topik sama dalam dua format, bandingkan retensi", "satu wajah atau benda, maksimal lima kata, janji sesuai isi", "bandingkan lima terbaik dan terburuk, ubah satu hal", "kurangi biaya dari pendapatan cair, hitung juga jam kerja"], "TikTok Affiliate": ["komisi datang dari pembelian sah lewat tautanmu", "cek usia, pengikut, dan syarat terbaru di aplikasi", "nilai kecocokan, harga, rating, retur, baru komisi", "tonton tanpa klik: perjelas manfaat; klik tanpa beli: cek harga, ulasan", "baca ulasan buruk dan respons penjual dulu", "masalah nyata, percobaan, hasil apa adanya, ajakan", "tunjukkan masalahnya, bukan nama produknya", "katakan terus terang belum mencoba, bahas spesifikasi terverifikasi", "tulis pesan singkat: niche, contoh video, rencana konten", "hitung setelah pesanan selesai, retur, dan potongan", "hindari klaim pasti, menyembuhkan, atau termurah tanpa bukti", "cek izin kategori; jangan klaim khasiat", "buat tiga pertanyaan, uji satu per satu saat membuka paket", "tangan, meja, cahaya samping, teks jelas", "masalah, perbandingan, demo, keberatan, cara pakai", "cahaya dari depan-samping, latar bersih", "sapa, masalah, demo, tanya jawab, ulangi tiap beberapa menit", "akui harganya, jelaskan untuk siapa sepadan dan tidak", "jawab satu komentar dengan satu demo", "nyalakan label promosi dan sebut ada komisi", "cek pencarian dan musim, jangan stok konten basi", "pilih yang barangnya kamu pakai dan pahami", "perbaiki satu tahap terlemah: tonton, klik, atau beli", "perbarui hook dan info harga, buang klaim usang", "jangan transfer ke pihak yang menjanjikan komisi", "pakai pustaka musik komersial", "beli satu, buat lima video, catat hasil sebelum beli lagi", "beri label bila aturan mewajibkan; jangan palsukan testimoni", "jawab satu keraguan lewat uji langsung", "14 hari: riset, lima produk, satu video per hari, evaluasi", "buka pusat pelanggaran, pahami sebab, ajukan banding", "tetapkan batas rugi, iklankan hanya yang sudah terbukti organik", "10 menit riset, 15 menit rekam, 5 menit balas komentar", "cari orang yang punya masalah itu, jangan paksa teman", "cek produk, lalu hook, lalu ajakan, ubah satu per video"], "YouTube": ["pelanggan hanya satu syarat; cek jam tayang atau Shorts dan kebijakan", "pakai akun aman, nama jelas, satu topik utama", "cek pembagian tiap format di halaman resmi", "lihat saran pencarian dan video yang menjawab pertanyaan itu", "satu fokus, teks sedikit, terbaca kecil", "tepati janji judul di 10 detik pertama", "tonton ulang titik turun, potong penyebabnya", "tambahkan naskah, analisis, atau peragaan milik sendiri", "buat nilai asli; hindari produksi massal berpola sama", "bedakan klaim dan teguran, baca dampaknya sebelum membantah", "sembunyikan notifikasi, perbesar ketukan, satu aksi per layar", "ambil lima momen utuh, beri hook baru", "urutkan berdasarkan perjalanan penonton", "ikuti instruksi resmi di akun; jangan lewat tautan email", "pilih satu tambahan yang cocok, cek kelayakannya", "taruh di deskripsi, ungkapkan komisi, centang promosi berbayar", "hitung jam kerja, hak pakai, dan revisi sebelum memberi harga", "jawab sesuai siapa target video sebenarnya", "RPM beda dengan CPM; dipengaruhi topik, penonton, musim, format", "ubah satu variabel tiap video, catat hasilnya", "jangan buka lampiran; cek domain, nyalakan verifikasi dua langkah", "dekatkan mikrofon, tambah kain peredam, uji", "tunjukkan hasil dalam 3 detik, buang perkenalan", "pilih jadwal yang kuat dijalani tiga bulan", "tulis judul seperti pertanyaan orang, tambah deskripsi dan bab", "balas komentar, tanya kebutuhan, buat video jawabannya", "tidak ada batas detik yang otomatis aman", "unggah subtitle, perbaiki istilah dan nama menu", "lihat CTR, durasi tonton, penonton kembali", "satu naskah inti, sesuaikan hook dan ajakan tiap platform"]};
+const CUAN=Object.entries(CUAND).flatMap(([p,s])=>s.split('\n').map((r,j)=>[p,...r.split('|'),KUNCI[p][j]])).map(([p,title,a,k],i)=>{
+  const n=i+1,id='SHERLOCOMP-CUAN-'+String(n).padStart(3,'0');
+  return{n,case:id,title,chapter:p,a,k,prompt:`BUAT AUDIO OVERVIEW (maksimal 3 menit) — ${id}
+Tutorial ${p}: ${a}
+Bahasa Indonesia santai, sekitar 350-420 kata. Dua host: PENANYA (kreator pemula yang ragu) dan PENJELAS.
+
+HOOK (kalimat pertama, tanpa salam): "${title}"
+ARAH JAWABAN (cocokkan dengan sumber; bila berbeda, ikuti sumber): ${k}
+
+ALUR
+1. Gambarkan masalahnya lewat satu kejadian konkret.
+2. Beri maksimal 3 langkah: satu aksi per langkah dan tanda berhasilnya.
+3. PENANYA menyampaikan satu keberatan yang juga dipikirkan pendengar.
+4. Jawab tegas pertanyaan hook, rekap satu kalimat, satu tugas untuk hari ini.
+
+KEJUJURAN
+Pakai hanya sumber yang diunggah (halaman bantuan resmi ${p}). Yang tidak ada di sumber, jangan disebut. Jangan menjanjikan penghasilan.`};
+});
+function cuanPrompt(c){
+  const L=k=>OPTS[k][1][vopt[k]],slug='cuan-'+String(c.n).padStart(3,'0');
+  const durasi=['d60','d90','d180'].includes(vopt.durasi)?L('durasi'):'pilih yang paling pas';
+  return `Gunakan skill studio-video. Buat video tutorial SHERLOCOMP (Remotion, dirender di repo videorendering).
+
+TUTORIAL ${c.case}
+Topik: ${c.a} (${c.chapter})
+Hook 3 detik pertama (teks layar dan thumbnail): "${c.title}"
+
+PENGATURAN
+• Durasi: ${durasi}. WAJIB maksimal 3 menit.
+• Platform: ${c.chapter}, video vertikal 9:16
+• Tokoh utama: ${vopt.tokoh}
+• Audio: bila terlampir, itu narasinya (sinkronkan dengan transkrip). Bila tidak, sertakan naskah suara.
+• Alur: ${vopt.alur==='auto'?'otomatis sampai zip.':'tampilkan storyboard dulu, tunggu persetujuan satu kali.'}
+• Nama paket: ${slug}
+
+ARAH JAWABAN (verifikasi dulu): ${c.k}
+
+ALUR (ringkas proporsional bila durasi di bawah 3 menit)
+• 0-3 detik: hook, frame pertama sudah memperlihatkan masalahnya. Tanpa salam atau logo.
+• 3-20 detik: satu kejadian yang membuat penonton pemula merasa "ini aku", lalu janji hasil.
+• 20-140 detik: maksimal 3 langkah berlabel "1 dari 3", satu aksi per layar, contoh nyata, tanda berhasil.
+• Sebelum langkah 3: satu kesalahan yang sering terjadi.
+• Penutup: jawab tegas pertanyaan hook, rekap satu layar untuk di-screenshot, satu tugas hari ini.
+
+MUTU
+• Dipahami tanpa suara; teks besar dan tidak tertutup tombol aplikasi.
+• Visual berubah tiap 3-5 detik; nuansa detektif hanya di hook dan penutup.
+• Beri 3 variasi hook (masalah, salah kaprah, hasil), pilih terkuat, janji harus terbukti di isi.
+• Cek syarat dan aturan terbaru ${c.chapter} untuk Indonesia di sumber resmi; tampilkan tanggal pengecekan. Yang belum terverifikasi: tandai atau buang.
+• Contoh angka diberi label simulasi. Jangan menjanjikan penghasilan.
+Hasil: satu zip ${slug}.zip, thumbnail, caption dan tagar. Jangan render di chat.`;
+}
+const BOOKS={tlac:TLAC,hikam:HIKAM,hp:HPT,laptop:LAPT,cuan:CUAN},ALL=[...TLAC,...HIKAM,...HPT,...LAPT,...CUAN];
+const isTut=()=>book==='hp'||book==='laptop'||book==='cuan';
 function tutorialPrompt(c){
+  if(book==='cuan')return cuanPrompt(c);
   const L=k=>OPTS[k][1][vopt[k]],slug=(book==='hp'?'hp-':'laptop-')+String(c.n).padStart(3,'0');
   const durasi=['d60','d90','d180'].includes(vopt.durasi)?L('durasi'):'pilih yang paling pas';
   return `Gunakan skill studio-video. Buat video tutorial SHERLOCOMP (Remotion, dirender di repo videorendering).
@@ -349,7 +504,7 @@ function renderDetail(){
   $('detail').innerHTML=`<button class="back" id="back">← Daftar kasus</button><div class="caseid">${c.case}</div><h2>${c.title}</h2><div class="muted">${c.chapter}</div>
 <div class="actions"><span class="tag ${s}" style="align-self:center">${s==='done'?'SELESAI':'BELUM DIKERJAKAN'}</span></div>
 <div class="tabs"><button id="tnlm" aria-pressed="${view==='nlm'}">1. Audio (NotebookLM)</button><button id="tvid" aria-pressed="${view==='video'}">2. Video (Claude)</button></div>
-${view==='video'?`<div class="opts">${Object.entries(OPTS).filter(([k])=>!isTut()||!['bahan','mode'].includes(k)).map(([k,[label,o]])=>`<label>${label}<select id="v_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${vopt[k]===v?'selected':''}>${isTut()&&v==='audio'?'Otomatis (maks. 3 menit)':t}</option>`).join('')}</select></label>`).join('')}</div><p class="note">${isTut()?'Punya audio? Lampirkan bersama transkrip (SRT paling tepat). Tanpa lampiran, video dibuat tanpa suara.':vopt.bahan==='audio'?'Lampirkan audio dan transkrip (SRT paling tepat) di chat Claude bersama prompt ini.':'Cukup tempel prompt ini di chat Claude.'}</p>`:''}
+${view==='video'?`<div class="opts">${Object.entries(OPTS).filter(([k])=>!isTut()||!['bahan','mode'].includes(k)&&!(book==='cuan'&&k==='platform')).map(([k,[label,o]])=>`<label>${label}<select id="v_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${vopt[k]===v?'selected':''}>${isTut()&&v==='audio'?'Otomatis (maks. 3 menit)':t}</option>`).join('')}</select></label>`).join('')}</div><p class="note">${isTut()?'Punya audio? Lampirkan bersama transkrip (SRT paling tepat). Tanpa lampiran, video dibuat tanpa suara.':vopt.bahan==='audio'?'Lampirkan audio dan transkrip (SRT paling tepat) di chat Claude bersama prompt ini.':'Cukup tempel prompt ini di chat Claude.'}</p>`:''}
 <div class="actions"><button class="primary" id="copy">Salin prompt</button><button id="share" ${navigator.share?'':'hidden'}>Bagikan</button><a class="btn" href="${view==='video'?'https://claude.ai/new':'https://notebooklm.google.com/'}" target="_blank" rel="noopener">Buka ${view==='video'?'Claude':'NotebookLM'}</a><button id="mark">${s==='done'?'Ubah jadi belum':'Tandai selesai'}</button></div>
 <div class="prompt" id="prompt"></div>
 <div class="nav"><button id="prev" ${c.n===1?'disabled':''}>← Sebelumnya</button><button id="nxt" ${c.n===cases.length?'disabled':''}>Berikutnya →</button></div>`;
