@@ -60,6 +60,13 @@ for i, a in enumerate(ad):
     if a.get("jenis") == "peta":
         T = a.get("titik") or []
         if not (2 <= len(T) <= 4 and all(isinstance(x, dict) and x.get("label") and all(0 <= x.get(k, 0.5) <= 1 for k in "xy") for x in T)): salah.append(f"adegan {i}: peta butuh titik[] 2-4 berisi label (x, y opsional 0-1)")
+    if a.get("jenis") == "dokumen":
+        B, J = a.get("baris") or [], a.get("janggal") or []
+        if not (a.get("kop") and 3 <= len(B) <= 6 and all(isinstance(x, str) for x in B)): salah.append(f"adegan {i}: dokumen butuh kop dan baris[] 3-6")
+        nomor = [x.get("baris") for x in J if isinstance(x, dict) and x.get("catatan")]
+        if not (1 <= len(J) <= 3 and len(nomor) == len(J) and all(isinstance(n, int) and 1 <= n <= len(B) for n in nomor) and len(set(nomor)) == len(nomor)):
+            salah.append(f"adegan {i}: dokumen butuh janggal[] 1-3 {{baris: nomor 1..{len(B)} tanpa kembar, catatan}}")
+        elif a["selesai"] - a["mulai"] < 3 + 2 * len(J): salah.append(f"adegan {i}: dokumen dengan {len(J)} temuan butuh minimal {3 + 2 * len(J)} detik")
 from promo import periksa as periksa_promo, teks_adegan
 salah_promo, saran_promo = periksa_promo(d)
 salah += salah_promo
@@ -68,13 +75,15 @@ for s in saran_promo: print("SARAN: " + s)
 # saran mutu (tidak menghentikan proses)
 for i, a in enumerate(ad):
     dur = a["selesai"] - a["mulai"]
-    if d["format"] == "9:16" and dur > 7: print(f"SARAN: adegan {i} {dur:.0f}s terlalu lama tanpa pergantian, pecah jadi dua")
+    if d["format"] == "9:16" and dur > (10 if a.get("jenis") == "dokumen" else 7): print(f"SARAN: adegan {i} {dur:.0f}s terlalu lama tanpa pergantian, pecah jadi dua")
     if len(str(a.get("teks", "")).split()) > 9: print(f"SARAN: adegan {i} teks layar > 9 kata, ringkas")
 for i, a in enumerate(ad):
     if len(str(a.get("kaligrafi", "")).split()) > 4: print(f"SARAN: adegan {i} kaligrafi > 4 kata, persingkat agar terbaca")
 for i, a in enumerate(ad):
     isi = [a.get(k, "") for k in ("teks", "sub", "salah", "benar", "rahasia", "kesimpulan")] + list(a.get("butir", []))
     isi += [a.get("pesan", "")] + [l.get("judul", "") for l in a.get("layar", [])] + [m for l in a.get("layar", []) for m in l.get("menu", [])]
+    B = a.get("baris", [])  # yang harus terbaca: kop, baris temuan, catatan
+    isi += [a.get("kop", "")] + [v for x in a.get("janggal", []) if isinstance(x, dict) and 0 < x.get("baris", 0) <= len(B) for v in (B[x["baris"] - 1], x.get("catatan", ""))]
     isi += teks_adegan(a) + [x.get("label", "") for x in (a.get("saksi"), a.get("bukti"), *a.get("titik", [])) if isinstance(x, dict)]
     perlu = len(" ".join(map(str, isi)).split()) / 3 + 1
     if a["selesai"] - a["mulai"] < perlu - 0.1: print(f"SARAN: adegan {i} butuh sekitar {perlu:.1f}s untuk terbaca, sekarang {a['selesai']-a['mulai']:.1f}s")
@@ -86,6 +95,10 @@ for i, a in enumerate(ad):
     for k in ("salah", "benar"): panjang(i, k, a.get(k, ""), 28)
     batas = 14 if a.get("jenis") == "jaringan" else 16 if a.get("jenis") == "tangga" else 36
     for x in a.get("butir", []): panjang(i, "butir", x, batas)
+    if a.get("jenis") == "dokumen":
+        panjang(i, "kop", a.get("kop", ""), 24)
+        for x in a.get("baris", []): panjang(i, "baris", x, 30)
+        for x in a.get("janggal", []): panjang(i, "catatan", x.get("catatan", ""), 28)
     for x in a.get("titik", []): panjang(i, "titik", x.get("label", ""), 18)
     for k in ("saksi", "bukti"):
         if isinstance(a.get(k), dict): panjang(i, k, a[k].get("label", ""), 18)
@@ -110,7 +123,7 @@ if ad[0]["selesai"] > 3.5: print("SARAN: retensi: hook > 3,5 detik, segera masuk
 if total >= 20 and not any(a.get("petunjuk") for a in ad): print("SARAN: retensi: beri 'petunjuk': 1..N pada adegan inti agar penonton menunggu sisanya")
 nomor = [a["petunjuk"] for a in ad if a.get("petunjuk")]
 if nomor != list(range(1, len(nomor) + 1)): print(f"SARAN: retensi: nomor petunjuk harus urut 1..N, sekarang {nomor}")
-GERAK = {"pembuka","timbangan","grafik","lini","tangga","papan","berkas","sorot","jejak","tersangka","tebak","deduksi","ponsel","jaringan","sandi","pindai","sinyal","custom","gambar","angka","jam","peta","produk","gejala","kriteria","cocok","jujur","ajakan"}
+GERAK = {"pembuka","timbangan","grafik","lini","tangga","papan","berkas","sorot","jejak","tersangka","tebak","deduksi","ponsel","jaringan","sandi","pindai","sinyal","custom","gambar","angka","jam","peta","dokumen","produk","gejala","kriteria","cocok","jujur","ajakan"}
 porsi = sum(a["selesai"] - a["mulai"] for a in ad if a.get("jenis") in GERAK) / total
 if porsi < 0.6: print(f"SARAN: retensi: visual penjelas bergerak baru {porsi:.0%} dari durasi, target minimal 60%")
 # kacamata penonton

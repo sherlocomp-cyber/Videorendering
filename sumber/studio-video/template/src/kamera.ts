@@ -5,7 +5,7 @@ import {Easing, interpolate} from 'remotion';
 export const KAMERA = ['dorong', 'tarik', 'geser', 'turun', 'orbit', 'fokus', 'diam'];
 const AUTO: Record<string, string> = {
   pembuka: 'dorong', penutup: 'tarik', banding: 'geser', timbangan: 'geser', lini: 'turun', tangga: 'turun', jejak: 'turun',
-  peta: 'turun', jam: 'fokus', sorot: 'fokus', deduksi: 'dorong', papan: 'orbit', jaringan: 'orbit', tersangka: 'geser',
+  peta: 'turun', dokumen: 'dorong', jam: 'fokus', sorot: 'fokus', deduksi: 'dorong', papan: 'orbit', jaringan: 'orbit', tersangka: 'geser',
 };
 
 export const kamera = (a: any, i: number, f: number, dur: number, u: number) => {

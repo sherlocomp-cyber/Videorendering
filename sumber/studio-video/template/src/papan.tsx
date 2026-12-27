@@ -82,6 +82,7 @@ export const Lembar: React.FC<{benih: string; label?: string; cap?: string; capM
         <div style={{position: 'absolute', inset: '8px -9px -9px 9px', background: MERAH, clipPath: sobek(benih + 'm', 11), rotate: `${miring * -0.9}deg`}} />
         <div style={{position: 'relative', background: KREM, clipPath: sobek(benih), padding: `${tepiY}px ${tepiX}px`, boxSizing: 'border-box'}}>
           <div style={{position: 'absolute', inset: 0, backgroundImage: BUTIR, opacity: 0.18}} />
+          <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(145deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 38%, rgba(96,66,20,0) 66%, rgba(96,66,20,.11) 100%)'}} />
           <div style={{position: 'absolute', inset: 22, border: '2px solid rgba(28,23,18,.22)'}} />
           <Ruang.Provider value={{w: r.w - 24 - tepiX * 2, h: r.h - tepiY * 2 - 64}}>
             <div style={{position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center'}}>{children}</div>
@@ -175,7 +176,7 @@ export const PapanLatar: React.FC<{benih: string; i: number; mulai: number}> = (
   const geser = Math.sin(g / 95) * 9 * u;
   const benang: [number, number][] = [[X(70 * u), h * 0.2], [X(w - 58 * u), h * 0.62]];
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse 90% 70% at 45% 38%, #e4cd9f 0%, #d3b782 55%, #b89760 100%)'}}>
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse 95% 75% at 30% 22%, #e8d3a8 0%, #d3b782 55%, #b89760 100%)'}}>
       <AbsoluteFill style={{backgroundImage: BUTIR, opacity: 0.32}} />
       <AbsoluteFill style={{translate: `${geser}px ${geser * 0.4}px`, scale: '1.03'}}>
         <svg width={w} height={h} style={{position: 'absolute', overflow: 'visible'}}>

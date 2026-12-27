@@ -4,6 +4,7 @@ import React from 'react';
 import {Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Tema} from './tema';
 import {useRuang} from './tata';
+import {Dokumen} from './dokumen';
 
 type P = {a: any; t: Tema; dur: number};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -134,4 +135,4 @@ const Peta: React.FC<P> = ({a, t, dur}) => {
   );
 };
 
-export const BUKTI3D: Record<string, React.FC<P>> = {jam: Jam, peta: Peta};
+export const BUKTI3D: Record<string, React.FC<P>> = {jam: Jam, peta: Peta, dokumen: Dokumen};

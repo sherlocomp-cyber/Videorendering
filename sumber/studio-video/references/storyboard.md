@@ -36,6 +36,7 @@ Rincian bila perlu: `sinema.md`, `penjelasan.md`, `retensi.md`, `estetika.md`, `
 | kesimpulan | `deduksi` (butir[1-3], kesimpulan), `sorot` (rahasia 1-4 kata), `berkas` (nomor?, cap?) |
 | pesan, kutipan | `telegram` (maks. 14 kata) |
 | kesaksian bertentangan dengan bukti waktu | `jam` (teks, saksi{jam,label}, bukti{jam,label}), 6-7 dtk; jam hanya dari sumber atau contoh rekaan yang disebut |
+| surat, pesan resmi, nota, pengumuman yang janggal | `dokumen` (teks, kop, baris[3-6], janggal[1-3]{baris, catatan}), 7-10 dtk; isi rekaan, jangan meniru lembaga atau orang nyata |
 | perpindahan tempat, rute | `peta` (teks, titik[2-4]{label,x?,y?}), 5-7 dtk; denah ilustrasi, bukan geografi asli |
 | benda khusus | animasi baru di `custom.tsx` (`remotion.md`) |
 

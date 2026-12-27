@@ -37,7 +37,7 @@
    "selesai": 3.4,
    "teks": "Saksi itu keliru?",
    "sorot": "keliru",
-   "sub": "Kasus fiksi, 2 petunjuk.",
+   "sub": "Kasus fiksi, 3 petunjuk.",
    "karakter": "sherlocomp",
    "pose": "pikir",
    "sfx": "terungkap"
@@ -75,12 +75,38 @@
      "label": "Stasiun"
     }
    ],
+   "kaligrafi": "Petunjuk kedua"
+  },
+  {
+   "jenis": "dokumen",
+   "mulai": 17,
+   "selesai": 26,
+   "petunjuk": 3,
+   "teks": "Baca notanya",
+   "kop": "NOTA PEMBELIAN",
+   "baris": [
+    "Toko Buku Lentera",
+    "Tanggal: 31 April",
+    "Jam: 21.00",
+    "1 buku catatan",
+    "Total: Rp25.000"
+   ],
+   "janggal": [
+    {
+     "baris": 2,
+     "catatan": "April hanya 30 hari"
+    },
+    {
+     "baris": 3,
+     "catatan": "Toko sudah tutup?"
+    }
+   ],
    "kaligrafi": "Petunjuk terakhir"
   },
   {
    "jenis": "penutup",
-   "mulai": 17,
-   "selesai": 20,
+   "mulai": 26,
+   "selesai": 29,
    "teks": "Siapa yang keliru?",
    "sub": "Tulis di komentar",
    "karakter": "sherlocomp",
