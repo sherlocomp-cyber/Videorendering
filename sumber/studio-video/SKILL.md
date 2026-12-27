@@ -96,6 +96,15 @@ di putaran revisi, dari laporan dan gambar yang dibawa pengguna.
 ## 1. Periksa bahan
 Lihat berkas lampiran pengguna (biasanya `/mnt/user-data/uploads`), durasi audio (`ffprobe`), transkrip, gambar.
 
+**Audio tanpa transkrip, atau perlu memotong audio:** transkripsikan sendiri (perlu jaringan ke PyPI dan GitHub):
+
+    python <skill>/scripts/transkrip.py <audio> -o transkrip.srt
+
+Bila keluar "BELUM SELESAI", jalankan lagi perintah yang sama sampai selesai. Audio 3 menit perlu kira-kira 4 menit.
+Hasilnya teks mesin: rapikan salah eja sebelum jadi caption, dan cocokkan dengan transkrip pengguna bila ada.
+**Setelah memotong atau menyambung audio, transkripsikan hasil potongannya** untuk memastikan tidak ada kalimat
+terpenggal. Ini hanya teks: nada, musik, dan kualitas suara tidak bisa dinilai.
+
 ## 2. Brainstorming (satu putaran)
 Baca `references/brainstorming.md`. Datang dengan 3 konsep cerita (hook + alur), satu direkomendasikan,
 baru tanya platform/durasi dan musik. Lewati yang sudah dijawab. "Terserah" = pakai rekomendasi.
@@ -154,7 +163,7 @@ suara -14 LUFS); ukuran `batasMB` bawaan 100, atur `"crf"`/`"batasMB"` di proyek
 - Revisi memakai nama zip yang sama: repo hanya merender ulang adegan yang berubah.
 
 ## Kejujuran
-- Sandbox tidak bisa mentranskrip audio atau membuat voiceover berkualitas.
+- Sandbox bisa mentranskripsi (`scripts/transkrip.py`) bila jaringan mengizinkan, tetapi tidak bisa membuat voiceover berkualitas. Bila unduhan gagal, katakan dan minta transkrip.
 - Teks polos tanpa waktu = sinkron caption perkiraan; sebut bahwa SRT membuatnya tepat.
 - Tidak bisa melihat status repo atau hasil render; penilaian visual hanya dari gambar yang dibawa pengguna.
 - Jangan mengaku sudah mendengar audio, memakai karya berhak cipta, atau menjanjikan viral.
