@@ -4,6 +4,7 @@ Membuat src/captions.json dan mencetak daftar kalimat beserta waktunya (bahan st
 SRT/VTT dan baris [mm:ss] dipakai apa adanya; teks polos diperkirakan dari jeda audio."""
 import argparse, json, os, re
 from umum import durasi, jalan
+from pilih import saran
 import subprocess
 
 def detik(s):
@@ -71,10 +72,14 @@ else:
 caps = [{"text": k, "startMs": round(s * 1000), "endMs": round(e * 1000), "timestampMs": None, "confidence": None} for k, s, e in kata]
 json.dump(caps, open(os.path.join(a.proyek, "src", "captions.json"), "w", encoding="utf-8"), ensure_ascii=False)
 print(f"{len(caps)} kata | {mode}" + (f" | audio {durasi(a.audio):.1f}s" if a.audio else ""))
-kal, mulai = [], None
+kal, mulai, daftar = [], None, []
 for k, s, e in kata:
     mulai = s if mulai is None else mulai
     kal.append(k)
     if re.search(r"[.!?؟]$", k) or len(kal) >= 18:
-        print(f"{mulai:6.1f}-{e:6.1f}  {' '.join(kal)}"); kal, mulai = [], None
-if kal: print(f"{mulai:6.1f}-{kata[-1][2]:6.1f}  {' '.join(kal)}")
+        daftar.append((mulai, e, " ".join(kal))); kal, mulai = [], None
+if kal: daftar.append((mulai, kata[-1][2], " ".join(kal)))
+pendek = not daftar or daftar[-1][1] <= 90
+for (s, e, teks), jenis in zip(daftar, saran([x[2] for x in daftar], pendek)):
+    print(f"{s:6.1f}-{e:6.1f}  {teks}" + (f"  -> {jenis}" if jenis else ""))
+print("Tanda -> hanya usulan jenis adegan; periksa maknanya. Tanpa tanda: pilih dari tabel storyboard.md.")

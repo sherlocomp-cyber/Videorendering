@@ -21,6 +21,8 @@ Rincian bila perlu: `sinema.md`, `penjelasan.md`, `retensi.md`, `estetika.md`, `
 - Minimal 60% durasi berisi visual penjelas bergerak; jangan dua adegan teks berurutan; satu adegan satu gagasan.
 - Gerak mengikuti urutan penjelasan. Peragaan diberi `beku` 0 atau kecil. Gambar benda yang dibicarakan (topi, pipa, lentera hanya bila bagian cerita).
 
+`waktu.py` menandai tiap kalimat narasi dengan `-> jenis` sebagai usulan awal (kata kunci, bukan pemahaman makna): terima bila cocok, ganti bila tidak. Satu jenis bisa mencakup beberapa kalimat.
+
 | gagasan | jenis (bidang) |
 |---|---|
 | menu di HP | `ponsel` (teks, layar[1-3]{judul, menu[1-4], ketuk}), 2 dtk/layar |
