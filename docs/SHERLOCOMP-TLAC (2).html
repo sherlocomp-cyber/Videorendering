@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SHERLOCOMP — Teach Like a Champion Case Tracker</title>
+<meta name="description" content="70 berkas investigasi pedagogi: prompt audio NotebookLM dan video Claude, serta pelacak progres.">
+<meta name="theme-color" content="#090d14">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TLAC Cases">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{color-scheme:dark;--bg:#090d14;--line:#29374b;--text:#edf2fa;--muted:#a8b5c8;--gold:#d6a85c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#17253a 0,#090d14 55%) fixed;background-color:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header,main{max-width:1100px;margin:auto;padding-left:16px;padding-right:16px}
+header{padding-top:22px}main{padding-bottom:40px}
+.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.16em;font-size:11px}
+h1{font-size:clamp(24px,5vw,40px);line-height:1.1;margin:8px 0}h1 span{color:var(--gold)}
+.sub{color:var(--muted);max-width:750px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
+.stat,.toolbar,.card,.detail{background:linear-gradient(145deg,#151f2e,#101722);border:1px solid var(--line);border-radius:14px}
+.stat{padding:10px 12px}.stat b{display:block;font-size:23px}.stat span{color:var(--muted);font-size:12px}
+.progress{height:9px;background:#263246;border-radius:30px;overflow:hidden;margin:10px 0 14px}.bar{height:100%;width:0;background:linear-gradient(90deg,#39bd84,#b2d88a);transition:width .2s}
+input,select,button,a.btn{font:inherit}
+input,select{background:#0c131e;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px;min-width:0;font-size:16px}
+button,a.btn{border:1px solid var(--line);border-radius:10px;background:#223149;color:var(--text);padding:10px 13px;font-weight:700;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,a.btn:hover{filter:brightness(1.15)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.primary{background:#9a6c2f;border-color:#c2924d;color:#fff}
+[hidden]{display:none!important}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.toolbar{padding:10px;display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
+.layout{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.4fr);gap:14px;align-items:start}
+.list{display:grid;gap:8px;max-height:75vh;overflow:auto;padding:2px}
+.card{padding:12px;text-align:left;width:100%;display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;font-weight:400}
+.card.active{border-color:var(--gold);background:#202b3a}.num{color:var(--gold);font-weight:800;font-size:12px;min-width:30px}
+.mid{flex:1;min-width:0}.card-title{font-weight:700;display:block}.card small{color:var(--muted);display:block;margin-top:3px}
+.tag{font-size:11px;font-weight:800;padding:3px 7px;border-radius:20px;white-space:nowrap}
+.done{color:#7ce0ad;background:#143b2b}.todo{color:#ffca85;background:#49331b}
+.detail{padding:16px;position:sticky;top:12px}.caseid{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:.1em}
+.detail h2{font-size:22px;line-height:1.2;margin:7px 0}.muted,.note{color:var(--muted)}.note{font-size:12px}
+.prompt{white-space:pre-wrap;background:#0a111b;border:1px solid var(--line);border-radius:12px;padding:14px;max-height:45vh;overflow:auto;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.nav{display:flex;gap:8px;justify-content:space-between;margin-top:10px}
+.back{display:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.tabs [aria-pressed=true]{border-color:var(--gold);background:#3a2d1c}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts label{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:#edf2fa;color:#0b121c;padding:10px 14px;border-radius:12px;font-weight:700;z-index:30;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 30px #0008}
+@media(max-width:760px){
+ .layout{display:block}.list{max-height:none;overflow:visible}
+ .detail{display:none}
+ body.open .detail{display:block;position:fixed;inset:0;z-index:20;overflow:auto;border:0;border-radius:0;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+ body.open{overflow:hidden}.back{display:inline-flex}.prompt{max-height:none}.sub{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">SHERLOCOMP • CLASSROOM INVESTIGATION UNIT</div>
+<h1>Teach Like a Champion 3.0<br><span>Case Tracker</span></h1>
+<div class="sub">70 berkas investigasi pedagogi. Buka kasus, buat audio di NotebookLM, buat video di Claude, lalu tandai progres.</div>
+<div class="stats"><div class="stat"><b id="total">0</b><span>Total kasus</span></div><div class="stat"><b id="completed">0</b><span>Sudah dikerjakan</span></div><div class="stat"><b id="remaining">0</b><span>Belum dikerjakan</span></div></div>
+<div class="progress" id="prog" role="progressbar" aria-label="Progres" aria-valuemin="0" aria-valuemax="100"><div class="bar" id="bar"></div></div>
+<div class="top"><button class="primary" id="next">Lanjut kasus berikutnya</button></div>
+</header>
+<main>
+<div class="toolbar"><input id="search" type="search" placeholder="Cari nomor, judul, teknik…" aria-label="Cari kasus"><select id="filter" aria-label="Saring status"><option value="all">Semua</option><option value="todo">Belum</option><option value="done">Selesai</option></select></div>
+<div class="layout"><section class="list" id="list"></section><section class="detail" id="detail" aria-live="polite"></section></div>
+<div class="actions"><button id="export">Cadangkan progres</button><button id="importBtn">Pulihkan progres</button><button id="reset">Reset status</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<p class="note">Status tersimpan di perangkat ini saja. Cadangkan sebelum ganti HP atau menghapus data browser.</p>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+const TPL="BUAT AUDIO OVERVIEW — BERKAS KASUS {ID}\nJudul: {T}\nBagian buku: {B}\n\nMISTERI UTAMA\n{Q}\n\nARAH PENYELIDIKAN\n{A}\n\nIDENTITAS SHERLOCOMP\nBertindaklah sebagai tim investigasi pedagogi SHERLOCOMP dengan dua host:\n1. CHIEF INVESTIGATOR: analis pendidikan yang tajam, skeptis secara sehat, menguji bukti, menyusun hipotesis, dan merumuskan putusan.\n2. FIELD INVESTIGATOR: praktisi kelas yang meminta contoh konkret, menguji penerapan, dan mengajukan keberatan realistis.\n\nMETODE INVESTIGASI\n• Pembukaan: sebut nomor kasus, judul, dan pertanyaan misteri.\n• Latar perkara: gambarkan masalah pembelajaran yang sedang diselidiki.\n• Pemeriksaan bukti: periksa definisi, istilah, alasan, contoh, dan penjelasan dalam Teach Like a Champion 3.0.\n• Interogasi: kedua host menguji asumsi, membahas miskonsepsi, dan membedakan fakta dari interpretasi.\n• Rekonstruksi kelas: hadirkan simulasi guru-siswa yang relevan untuk MI/SD Indonesia.\n• Uji lapangan: jelaskan cara menerapkan, indikator yang bisa diamati, risiko salah penerapan, dan cara mengevaluasi.\n• Putusan: simpulkan inti temuan, batasan, serta satu tindakan praktis.\n• Penutup: “BERKAS TEMUAN SHERLOCOMP — {ID}” berisi 3–5 temuan dan satu pertanyaan refleksi.\n\nSTANDAR AKURASI\nGunakan buku yang diunggah sebagai sumber utama. Jangan mengarang definisi, tahapan, kutipan, riset, statistik, atau contoh dan mengatasnamakannya kepada Doug Lemov. Bedakan isi buku, analisis host, dan simulasi adaptasi MI/SD. Jika detail tidak ditemukan atau ambigu, nyatakan bahwa sumber belum cukup untuk memastikan; jangan menebak. Fokus pada kasus ini, bukan ringkasan generik seluruh bab.\n\nGAYA AUDIO\nBahasa Indonesia komunikatif, dialog alami, analitis, penuh rasa ingin tahu, dan mudah dipahami. Nuansa detektif intelektual SHERLOCOMP: teliti, elegan, sinematik ringan, bukan drama kriminal berlebihan. Jelaskan istilah Inggris saat pertama muncul. Buat pendengar memahami apa konsepnya, mengapa penting, bagaimana terlihat di kelas, dan kapan perlu berhati-hati.";
+const ROWS=[["Equity, Justice, and the Science of Learning","Preface to the 3.0 Edition","Mengapa akses ke sekolah belum tentu berarti kesempatan belajar yang adil?","Keadilan pendidikan; kualitas pengajaran; sains kognitif; pengalaman belajar siswa; bukti dan argumen penulis."],
+["The Art of Teaching and Its Tools","Introduction to the Third Edition","Mengapa mengajar adalah seni yang dapat dipelajari melalui teknik konkret?","Pandangan penulis tentang seni mengajar, teknik, praktik efektif, cara menggunakan buku, dan batas agar teknik tidak menjadi resep kaku."],
+["Understanding Human Cognitive Structure: Long-Term Memory and Working Memory","Principle 1","Apa yang membatasi kemampuan siswa memproses informasi baru?","Memori kerja, memori jangka panjang, beban kognitif, pengetahuan awal, dan implikasinya bagi desain pembelajaran."],
+["Habits Accelerate Learning","Principle 2","Bagaimana kebiasaan kelas dapat memperlancar proses belajar?","Cara kebiasaan dibangun, dilatih, dan membantu tindakan belajar menjadi lebih lancar; bedakan rutinitas tertib dan kebiasaan yang mendukung belajar."],
+["What Students Attend to Is What They Will Learn About","Principle 3","Mengapa perhatian siswa menentukan apa yang mereka pelajari?","Hubungan perhatian, fokus, desain tugas, penekanan guru, gangguan, dan pembelajaran."],
+["Motivation Is Social","Principle 4","Seberapa besar motivasi dibentuk oleh lingkungan sosial kelas?","Pengaruh teman sebaya, rasa memiliki, norma kelas, ekspektasi, dan pengalaman sosial terhadap motivasi."],
+["Teaching Well Is Relationship Building","Principle 5","Bagaimana hubungan guru-siswa dibangun melalui tindakan mengajar?","Relasi sebagai bagian dari praktik mengajar; tindakan konkret, sikap, dan konsistensi guru."],
+["Exemplar Planning","Technique 1 — Lesson Preparation","Bagaimana contoh hasil kerja yang kuat menjadi peta kualitas?","Fungsi exemplar, kriteria kualitas, hubungan dengan tugas, dan risiko contoh yang tidak sesuai tujuan."],
+["Plan for Error","Technique 2 — Lesson Preparation","Mengapa guru perlu memperkirakan kesalahan sebelum terjadi?","Antisipasi miskonsepsi, kesalahan umum, titik sulit materi, dan pengaruhnya terhadap perencanaan."],
+["Delivery Moves","Technique 3 — Lesson Preparation","Keputusan penyampaian apa yang membuat penjelasan lebih efektif?","Delivery moves sesuai buku, alasan pemilihan, urutan, kejelasan, dan simulasi praktik."],
+["Double Plan","Technique 4 — Lesson Preparation","Mengapa guru perlu merencanakan tindakan guru sekaligus aktivitas siswa?","Rencana tindakan guru dan pekerjaan kognitif siswa; temukan titik siswa berisiko pasif atau kehilangan arah."],
+["Knowledge Organizers","Technique 5 — Lesson Preparation","Bagaimana pengorganisasian pengetahuan membantu siswa melihat hubungan antaride?","Definisi, tujuan, bentuk, dan penggunaan Knowledge Organizers menurut sumber."],
+["Replace Self-Report","Technique 6 — Check for Understanding","Mengapa pertanyaan 'sudah paham?' tidak cukup untuk mengukur pemahaman?","Self-report dan keterbatasannya; siswa mungkin tidak menyadari ketidaktahuan; tekanan sosial; perbedaan mengaku paham dan menunjukkan pemahaman; targeted questions; pertanyaan diagnostik dan miskonsepsi."],
+["Retrieval Practice","Technique 7 — Check for Understanding","Mengapa mengingat kembali informasi dapat memperkuat pembelajaran?","Tujuan, penerapan, waktu, dan bentuk retrieval practice; bedakan dari membaca ulang; cara memeriksa hasil."],
+["Standardize the Format","Technique 8 — Check for Understanding","Bagaimana format respons konsisten membuat pemahaman mudah diperiksa?","Alasan standardisasi, contoh penerapan, kecepatan membaca respons, dan miskonsepsi yang bisa terungkap."],
+["Active Observation (ActiveObs)","Technique 9 — Check for Understanding","Bagaimana guru mengumpulkan bukti belajar saat pelajaran berlangsung?","Langkah ActiveObs, apa yang diamati, bagaimana temuan dicatat, dan pengaruhnya pada keputusan mengajar."],
+["Show Me","Technique 10 — Check for Understanding","Bagaimana membuat jawaban seluruh siswa terlihat, bukan hanya sukarelawan?","Bentuk Show Me, kapan digunakan, respons serentak, dan cara membaca bukti dari seluruh kelas."],
+["Affirmative Checking","Technique 11 — Check for Understanding","Bagaimana guru memastikan siswa benar-benar siap sebelum melanjutkan?","Prosedur Affirmative Checking, tanda kesiapan yang dapat diamati, konfirmasi, dan tindak lanjut."],
+["Culture of Error","Technique 12 — Check for Understanding","Bagaimana kesalahan menjadi data belajar, bukan sumber rasa malu?","Budaya kelas yang aman untuk mengungkap dan memperbaiki kesalahan; bahasa, respons, norma, dan tindak lanjut."],
+["Show Call","Technique 13 — Check for Understanding","Mengapa menampilkan pekerjaan siswa dapat meningkatkan kualitas berpikir kelas?","Pemilihan dan penampilan pekerjaan siswa, analisis bersama, serta menjaga martabat siswa."],
+["Own and Track","Technique 14 — Check for Understanding","Bagaimana siswa mengambil tanggung jawab dan melacak kemajuan belajarnya?","Komponen Own and Track, apa yang dilacak siswa, bagaimana kemajuan terlihat, dan tindak lanjut."],
+["No Opt Out","Technique 15 — Academic Ethos","Bagaimana menjaga siswa tetap terlibat ketika belum mampu menjawab?","Alur No Opt Out, dukungan, kembali kepada siswa, tuntutan akademik, dan martabat siswa."],
+["Right Is Right","Technique 16 — Academic Ethos","Apa bedanya jawaban mendekati benar dan jawaban yang benar-benar tepat?","Standar ketepatan, cara menuntun perbaikan, menghargai usaha tanpa menurunkan standar."],
+["Stretch It","Technique 17 — Academic Ethos","Bagaimana jawaban benar menjadi awal berpikir lebih dalam?","Pertanyaan lanjutan, penalaran, bukti, penerapan, dan hubungan ide sesuai sumber."],
+["Format Matters","Technique 18 — Academic Ethos","Mengapa cara menyampaikan jawaban juga bagian dari pembelajaran?","Standar format jawaban, alasan akademik, cara mengajarkan, dan menghindari tuntutan kosmetik."],
+["Without Apology","Technique 19 — Academic Ethos","Mengapa guru tidak perlu meminta maaf atas tuntutan belajar yang bermakna?","Makna teknik, ekspektasi, cara menyampaikan tuntutan tinggi dengan dukungan."],
+["Do Now","Technique 20 — Lesson Structures","Bagaimana menit pertama mengubah kesiapan belajar kelas?","Ciri Do Now, kemandirian siswa, hubungan dengan materi, penggunaan waktu awal."],
+["Take the Steps","Technique 21 — Lesson Structures","Bagaimana tugas kompleks dipecah menjadi langkah yang dapat dipelajari?","Definisi dan urutan Take the Steps; periksa konteks Guidance Fading Effect dan Work Samples versus Rubrics; jangan menebak detail."],
+["Board = Paper","Technique 22 — Lesson Structures","Bagaimana papan tulis menjadi panduan kerja yang dapat diikuti siswa?","Maksud Board = Paper, apa yang ditampilkan, bagaimana siswa menggunakannya dan mencatat."],
+["Accountable Independent Reading","Technique 23 — Lesson Structures","Bagaimana memastikan membaca mandiri menghasilkan keterlibatan dan pemahaman?","Unsur akuntabilitas, aktivitas siswa, pemantauan guru, dan pemeriksaan pemahaman."],
+["FASE Reading","Technique 24 — Lesson Structures","Apa prosedur dan tujuan FASE Reading menurut penulis?","Periksa kepanjangan, definisi, tahapan, urutan, dan tujuan persis dari buku; jangan menebak jika tidak ditemukan."],
+["Circulate","Technique 25 — Lesson Structures","Bagaimana pergerakan guru menjadi alat diagnosis dan intervensi?","Tujuan Circulate, apa yang diamati, keputusan bantuan, dan dampak kehadiran guru."],
+["Exit Ticket","Technique 26 — Lesson Structures","Bagaimana bukti akhir pelajaran menentukan langkah berikutnya?","Ciri Exit Ticket, keselarasan tujuan, cara membaca respons, dan tindak lanjut."],
+["Change the Pace","Technique 27 — Pacing","Mengapa perubahan tempo dapat mengembalikan perhatian?","Kapan tempo dipercepat atau diperlambat, transisi, dan tujuan belajar."],
+["Brighten the Lines","Technique 28 — Pacing","Bagaimana batas dan transisi kegiatan dibuat jelas?","Definisi Brighten the Lines, struktur kegiatan, sinyal transisi, dan pengurangan kebingungan."],
+["All Hands","Technique 29 — Pacing","Bagaimana mengaktifkan keterlibatan seluruh kelas sekaligus?","Prosedur All Hands, partisipasi menyeluruh, dan cara memastikan semua siswa merespons."],
+["Work the Clock","Technique 30 — Pacing","Bagaimana kesadaran waktu menjaga momentum pembelajaran?","Durasi, transisi, target, penyesuaian waktu, dan keputusan guru."],
+["Every Minute Matters","Technique 31 — Pacing","Bagaimana setiap menit digunakan bermakna tanpa membuat kelas terburu-buru?","Efisiensi waktu, pengurangan jeda, keseimbangan dengan pemrosesan dan kebutuhan siswa."],
+["Phrasing Fundamentals","Technique 32 — Questioning","Bagaimana rumusan pertanyaan memengaruhi kualitas berpikir siswa?","Kejelasan, fokus, tuntutan, dan potensi bias dalam phrasing."],
+["Wait Time","Technique 33 — Questioning","Mengapa jeda setelah pertanyaan mengubah kualitas jawaban?","Fungsi Wait Time, kapan diberikan, dan dampak pada partisipasi serta kedalaman berpikir."],
+["Cold Call","Technique 34 — Questioning","Bagaimana pemanggilan siswa memperluas akuntabilitas berpikir?","Cara Cold Call, iklim aman, persiapan kelas, dan partisipasi tanpa mempermalukan."],
+["Call and Response","Technique 35 — Questioning","Bagaimana respons bersama membangun perhatian dan kelancaran?","Bentuk, sinyal, ritme, materi yang cocok, dan perbedaan respons bermakna dari pengulangan mekanis."],
+["Means of Participation","Technique 36 — Questioning","Bagaimana cara berpartisipasi memengaruhi jumlah siswa yang berpikir?","Berbagai means of participation, kapan dipilih, kekuatan, dan batasnya."],
+["Break It Down","Technique 37 — Questioning","Bagaimana pertanyaan besar dipecah agar pemahaman tumbuh bertahap?","Urutan pertanyaan, pengurangan kompleksitas tanpa menurunkan tujuan, dan kembali ke pertanyaan utama."],
+["Everybody Writes","Technique 38 — Writing","Mengapa semua siswa perlu mendapat waktu menulis?","Fungsi menulis bagi pemrosesan ide, pemerataan partisipasi, dan diskusi."],
+["Silent Solo","Technique 39 — Writing","Apa fungsi kerja mandiri dalam keheningan?","Tujuan, kondisi penggunaan, ekspektasi, dan peran guru."],
+["Front the Writing","Technique 40 — Writing","Bagaimana penempatan aktivitas menulis mengubah prioritas belajar?","Makna spesifik teknik, urutan pelajaran, penonjolan tugas menulis, dan fokus akademik."],
+["Art of the Sentence","Technique 41 — Writing","Bagaimana perhatian pada kualitas kalimat membangun kemampuan menulis?","Pemodelan, pembangunan, perbaikan, dan penilaian kalimat."],
+["Regular Revision","Technique 42 — Writing","Mengapa revisi harus menjadi kebiasaan rutin?","Apa yang direvisi, umpan balik, dan tulisan sebagai proses perbaikan."],
+["Turn and Talk","Technique 43 — Discussion","Bagaimana percakapan berpasangan memperluas kesempatan berpikir?","Pertanyaan, waktu, instruksi, transisi, tindak lanjut, dan kontribusi kedua siswa."],
+["Habits of Discussion","Technique 44 — Discussion","Kebiasaan apa yang membuat diskusi akademik bermutu?","Mendengarkan, merespons, mengembangkan ide, bahasa diskusi, dan pembiasaan."],
+["Batch Process","Technique 45 — Discussion","Apa makna teknis Batch Process dalam buku?","Temukan definisi, urutan, tujuan, dan contoh persis; jangan menebak dari istilah 'batch'."],
+["Disciplined Discussion","Technique 46 — Discussion","Bagaimana diskusi tetap hidup sekaligus terarah?","Fokus, alasan, giliran bicara, hubungan antargagasan, dan eksplorasi siswa."],
+["Threshold and Strong Start","Technique 47 — Procedures and Routines","Bagaimana pengalaman di ambang kelas membentuk awal pembelajaran?","Tindakan guru di pintu dan awal kelas, kesiapan, ekspektasi, dan rutinitas."],
+["Habits of Attention","Technique 48 — Procedures and Routines","Bagaimana perhatian menjadi kebiasaan bersama?","Perilaku konkret, pengajaran kebiasaan, sinyal, dan konsistensi."],
+["Engineer Efficiency","Technique 49 — Procedures and Routines","Bagaimana desain ruang, bahan, dan prosedur mengurangi hambatan?","Elemen yang dirancang, hambatan yang dihilangkan, dan efisiensi untuk belajar."],
+["Routine Building","Technique 50 — Procedures and Routines","Bagaimana rutinitas kelas dibangun hingga lancar?","Pengajaran eksplisit, latihan, penguatan, konsistensi, dan beda aturan dengan rutinitas."],
+["Do It Again","Technique 51 — Procedures and Routines","Mengapa mengulang prosedur benar dapat lebih efektif daripada ceramah?","Kapan digunakan, cara koreksi, pengulangan, dan menjaga martabat siswa."],
+["What to Do","Technique 52 — High Behavioral Expectations","Bagaimana instruksi positif dan spesifik menjelaskan tindakan yang diharapkan?","Bentuk instruksi, kekonkretan, waktu penyampaian, dan perbedaan dari larangan."],
+["Radar and Be Seen Looking","Technique 53 — High Behavioral Expectations","Bagaimana guru menunjukkan kesadaran terhadap seluruh ruang kelas?","Pemindaian kelas, posisi, bahasa tubuh, dan pencegahan gangguan."],
+["Make Expectations Visible","Technique 54 — High Behavioral Expectations","Bagaimana ekspektasi dibuat jelas dan mudah diikuti?","Contoh visual, verbal, prosedural, standar yang jelas, dan menghindari ekspektasi samar."],
+["Least Invasive Intervention","Technique 55 — High Behavioral Expectations","Bagaimana mengoreksi perilaku dengan intervensi sekecil mungkin?","Prinsip, pilihan intervensi, konteks, kelancaran pelajaran, dan martabat siswa."],
+["Firm, Calm Finesse","Technique 56 — High Behavioral Expectations","Bagaimana ketegasan dan ketenangan hadir bersamaan?","Bahasa, nada, konsistensi, keputusan guru; bedakan ketegasan dari kemarahan."],
+["Art of the Consequence","Technique 57 — High Behavioral Expectations","Apa yang membuat konsekuensi mendidik dan proporsional?","Hubungan tindakan dan konsekuensi, kejelasan, proporsionalitas, konsistensi, tindak lanjut."],
+["Strong Voice","Technique 58 — High Behavioral Expectations","Bagaimana guru memimpin kelas melalui kehadiran dan komunikasi?","Komponen Strong Voice dari sumber; bahasa, intonasi, postur, kejelasan; bukan berteriak."],
+["Positive Framing","Technique 59 — Motivation and Trust","Bagaimana pembingkaian positif mengarahkan perilaku dan suasana kelas?","Bentuk Positive Framing, pilihan bahasa, tindakan yang diharapkan, dan autentisitas."],
+["Precise Praise","Technique 60 — Motivation and Trust","Mengapa pujian spesifik lebih berguna daripada pujian umum?","Apa yang dipuji, kapan, kualitas usaha/pekerjaan, dan risiko pujian tidak tulus."],
+["Warm/Strict","Technique 61 — Motivation and Trust","Bagaimana guru menunjukkan kepedulian sekaligus mempertahankan standar tinggi?","Keseimbangan kehangatan dan ketegasan, contoh bahasa dan tindakan."],
+["Emotional Constancy","Technique 62 — Motivation and Trust","Mengapa kestabilan emosi guru penting bagi rasa aman kelas?","Respons stabil terhadap keberhasilan, kesalahan, gangguan, dan iklim belajar."],
+["Joy Factor","Technique 63 — Motivation and Trust","Bagaimana kegembiraan menjadi bagian dari pembelajaran serius?","Bentuk Joy Factor, kegembiraan yang mendukung tujuan, dan beda dari hiburan tanpa arah."]];
+const START_DONE=[1,2,3,4,5,6,7,8,9,10,11,12,13];
+const cases=ROWS.map(([title,chapter,q,a],i)=>{
+  const n=i+1,id='SHERLOCOMP-TLAC-'+String(n).padStart(3,'0');
+  const v={ID:id,T:title,B:chapter,Q:q,A:a};
+  return{n,case:id,title,chapter,prompt:TPL.replace(/\{(ID|T|B|Q|A)\}/g,(_,k)=>v[k])};
+});
+const KEY='sherlocomp_tlac_case_status_v1',LAST=KEY+'_last';
+const $=id=>document.getElementById(id);
+const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const write=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+let statuses={};try{statuses=JSON.parse(read(KEY))||{}}catch(e){}
+const initial=c=>START_DONE.includes(c.n)?'done':'todo';
+cases.forEach(c=>{if(statuses[c.case]!=='done'&&statuses[c.case]!=='todo')statuses[c.case]=initial(c)});
+const nextTodo=after=>cases.find(c=>c.n>after&&statuses[c.case]==='todo')||cases.find(c=>statuses[c.case]==='todo');
+let selected=cases.find(c=>c.case===read(LAST))||nextTodo(0)||cases[0];
+const wide=matchMedia('(min-width:761px)');
+
+const VKEY='sherlocomp_tlac_video_v1';
+const OPTS={
+  bahan:['Bahan',{audio:'Audio + transkrip',ide:'Tanpa audio'}],
+  platform:['Platform',{tiktok:'TikTok (9:16)',shorts:'YouTube Shorts (9:16)',fb:'Facebook Pro',yt:'YouTube (16:9)',multi:'TikTok + YouTube + FB Pro'}],
+  durasi:['Durasi',{audio:'Ikuti audio',d60:'±60 detik',d90:'±90 detik',d180:'±3 menit'}],
+  mode:['Mode video',{edukasi:'Edukasi',investigasi:'Investigasi',tutorial:'Tutorial'}],
+  tokoh:['Tokoh',{sherlocomp:'Sherlocomp',sherlocompa:'Sherlocompa (berhijab)'}],
+  alur:['Persetujuan',{auto:'Otomatis sampai zip',cek:'Tampilkan storyboard dulu'}]
+};
+let view='nlm',vopt={bahan:'audio',platform:'tiktok',durasi:'audio',mode:'edukasi',tokoh:'sherlocomp',alur:'auto'};
+try{const o=JSON.parse(read(VKEY))||{};for(const k in OPTS)if(Object.hasOwn(OPTS[k][1],o[k]))vopt[k]=o[k]}catch(e){}
+function videoPrompt(c){
+  const L=k=>OPTS[k][1][vopt[k]],ada=vopt.bahan==='audio',slug='tlac-'+String(c.n).padStart(3,'0');
+  const durasi=vopt.durasi==='audio'?(ada?'ikuti panjang audio':'tentukan yang terbaik sesuai isi'):L('durasi');
+  return `Gunakan skill studio-video. Buat video SHERLOCOMP (Remotion, dirender di repo videorendering).
+
+BERKAS KASUS
+Nomor: ${c.case}
+Judul: ${c.title}
+Bagian buku: ${c.chapter} (Teach Like a Champion 3.0)
+
+PENGATURAN
+• Bahan: ${ada?'audio dan transkrip terlampir. Ikuti isi audio; panduan naskah di bawah hanya konteks.':'tanpa audio. Topik sudah ditentukan, jadi lewati riset topik; buat video lengkap beserta naskah suara.'}
+• Mode: ${vopt.mode}
+• Platform: ${L('platform')}
+• Durasi: ${durasi}${ada&&vopt.durasi!=='audio'?' (bila audio lebih panjang, tanyakan dulu bagian yang dipakai)':''}
+• Tokoh utama: ${vopt.tokoh}
+• Gaya: papan bukti 3D (bawaan)
+• Nama paket: ${slug}
+• Alur: ${vopt.alur==='auto'?'otomatis, putuskan yang terbaik tanpa menunggu persetujuan.':'beri 3 konsep (hook + alur) dengan 1 rekomendasi, tampilkan storyboard ringkas, lalu tunggu persetujuan satu kali.'}
+
+KONTEKS ISI
+Pertanyaan misteri: ${ROWS[c.n-1][2]}
+Arah penyelidikan: ${ROWS[c.n-1][3]}
+
+SUMBER & HEMAT KUOTA
+• Buku tidak diunggah. Jangan memintanya.
+• Sumber isi: ${ada?'transkrip terlampir (audionya dibuat di NotebookLM).':'konteks di atas dan pengetahuan umum tentang tekniknya.'}
+• Tanpa kutipan langsung, nomor halaman, atau angka yang tidak ada di sumber.
+• Cari di web hanya bila ada klaim penting yang meragukan; kalau tetap tidak pasti, beri label opini/asumsi atau buang.
+• Balas singkat, langsung kerjakan.
+
+CATATAN PENTING
+• Hook kuat di awal, jelaskan lewat gambar, teks terbaca di HP, sertakan thumbnail.
+• Hasil akhir: satu zip ${slug}.zip, plus deskripsi siap salin per platform. Jangan render di chat.`;
+}
+
+let toastTimer;
+function toast(msg,action,fn){
+  const t=$('toast');t.textContent=msg;clearTimeout(toastTimer);
+  if(action){const b=document.createElement('button');b.textContent=action;b.onclick=()=>{t.hidden=true;fn()};t.appendChild(b)}
+  else toastTimer=setTimeout(()=>t.hidden=true,2500);
+  t.hidden=false;
+}
+function save(){if(!write(KEY,JSON.stringify(statuses)))toast('Penyimpanan diblokir browser');renderAll()}
+function renderStats(){
+  const d=cases.filter(c=>statuses[c.case]==='done').length,p=Math.round(d/cases.length*100);
+  $('total').textContent=cases.length;$('completed').textContent=d;$('remaining').textContent=cases.length-d;
+  $('bar').style.width=p+'%';$('prog').setAttribute('aria-valuenow',p);$('next').disabled=d===cases.length;
+}
+function renderList(){
+  const q=$('search').value.trim().toLowerCase(),f=$('filter').value;$('list').textContent='';
+  cases.filter(c=>(f==='all'||statuses[c.case]===f)&&`${c.case} ${c.title} ${c.chapter}`.toLowerCase().includes(q)).forEach(c=>{
+    const s=statuses[c.case],b=document.createElement('button');
+    b.className='card'+(c===selected?' active':'');
+    b.innerHTML=`<span class="num">${String(c.n).padStart(3,'0')}</span><span class="mid"><span class="card-title">${c.title}</span><small>${c.chapter}</small></span><span class="tag ${s}">${s==='done'?'SELESAI':'BELUM'}</span>`;
+    b.onclick=()=>open(c);$('list').appendChild(b);
+  });
+  if(!$('list').children.length)$('list').innerHTML='<p class="muted">Tidak ada kasus yang cocok.</p>';
+}
+function renderDetail(){
+  const c=selected,s=statuses[c.case];
+  $('detail').innerHTML=`<button class="back" id="back">← Daftar kasus</button><div class="caseid">${c.case}</div><h2>${c.title}</h2><div class="muted">${c.chapter}</div>
+<div class="actions"><span class="tag ${s}" style="align-self:center">${s==='done'?'SELESAI':'BELUM DIKERJAKAN'}</span></div>
+<div class="tabs"><button id="tnlm" aria-pressed="${view==='nlm'}">1. Audio (NotebookLM)</button><button id="tvid" aria-pressed="${view==='video'}">2. Video (Claude)</button></div>
+${view==='video'?`<div class="opts">${Object.entries(OPTS).map(([k,[label,o]])=>`<label>${label}<select id="v_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${vopt[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}</div><p class="note">${vopt.bahan==='audio'?'Lampirkan audio dan transkrip (SRT paling tepat) di chat Claude bersama prompt ini.':'Cukup tempel prompt ini di chat Claude.'}</p>`:''}
+<div class="actions"><button class="primary" id="copy">Salin prompt</button><button id="share" ${navigator.share?'':'hidden'}>Bagikan</button><a class="btn" href="${view==='video'?'https://claude.ai/new':'https://notebooklm.google.com/'}" target="_blank" rel="noopener">Buka ${view==='video'?'Claude':'NotebookLM'}</a><button id="mark">${s==='done'?'Ubah jadi belum':'Tandai selesai'}</button></div>
+<div class="prompt" id="prompt"></div>
+<div class="nav"><button id="prev" ${c.n===1?'disabled':''}>← Sebelumnya</button><button id="nxt" ${c.n===cases.length?'disabled':''}>Berikutnya →</button></div>`;
+  const text=view==='video'?videoPrompt(c):c.prompt;
+  $('prompt').textContent=text;
+  $('tnlm').onclick=()=>{view='nlm';renderDetail()};
+  $('tvid').onclick=()=>{view='video';renderDetail()};
+  if(view==='video')for(const k in OPTS)$('v_'+k).onchange=e=>{vopt[k]=e.target.value;write(VKEY,JSON.stringify(vopt));renderDetail();$('v_'+k).focus()};
+  $('back').onclick=()=>history.back();
+  $('copy').onclick=()=>copy(text);
+  $('share').onclick=()=>navigator.share({title:c.case,text}).catch(()=>{});
+  $('mark').onclick=()=>{statuses[c.case]=s==='done'?'todo':'done';save()};
+  $('prev').onclick=()=>show(cases[c.n-2]);
+  $('nxt').onclick=()=>show(cases[c.n]);
+}
+function renderAll(){renderStats();renderList();renderDetail()}
+function show(c){selected=c;write(LAST,c.case);renderList();renderDetail();$('detail').scrollTop=0}
+// Di HP detail tampil penuh; tombol Back Android menutupnya, bukan keluar aplikasi.
+function open(c){show(c);if(!wide.matches&&!document.body.classList.contains('open')){history.pushState({d:1},'');document.body.classList.add('open');$('detail').scrollTop=0}}
+addEventListener('popstate',()=>document.body.classList.toggle('open',!!(history.state&&history.state.d)&&!wide.matches));
+wide.addEventListener('change',()=>{if(wide.matches)document.body.classList.remove('open')});
+if(history.state&&history.state.d)history.replaceState(null,'');
+async function copy(text){
+  let ok=true;
+  try{await navigator.clipboard.writeText(text)}catch(e){
+    const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();
+  }
+  toast(ok?'Prompt tersalin':'Gagal menyalin, tekan lama pada teks prompt');
+}
+$('search').oninput=renderList;$('filter').onchange=renderList;
+$('next').onclick=()=>{const c=nextTodo(0);if(c)open(c)};
+$('reset').onclick=()=>{if(confirm('Kembalikan status ke posisi awal: kasus 001–013 selesai, sisanya belum?')){cases.forEach(c=>statuses[c.case]=initial(c));save()}};
+$('export').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(statuses,null,1)],{type:'application/json'}));
+  a.download='progres-tlac.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('importBtn').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    const hit=cases.filter(c=>data[c.case]==='done'||data[c.case]==='todo');
+    if(!hit.length)throw 0;
+    hit.forEach(c=>statuses[c.case]=data[c.case]);save();toast(`Progres ${hit.length} kasus dipulihkan`);
+  }catch(x){toast('Berkas cadangan tidak dikenali')}
+};
+
+renderAll();
+</script>
+</body>
+</html>
