@@ -78,6 +78,13 @@ h = saran(["Saksi itu keliru?", "Saksi bilang jam 21.00.", "Kamera merekam pukul
 lapor("V1", h == ["pembuka", None, "jam", "dokumen", "penutup"], f"pilih visual dari narasi: {h}")
 h = saran(["Awas.", "Harganya Rp25.000 saja.", "Lihat nota ini.", "Ada surat lain.", "Halo semuanya."])
 lapor("V2", h == ["pembuka", None, "dokumen", None, None], f"tanpa tebakan paksa dan tanpa jenis detektif berulang: {h}")
+proyek(); d = json.loads(baca(f"{S}/contoh/bukti3d.json"))
+def cek_t(tambah):
+    x = json.loads(json.dumps(d)); x["adegan"][1].update(tambah)
+    open(f"{P}/src/proyek.json", "w", encoding="utf-8").write(json.dumps(x)); r = run("scripts/cek.py", ".", "--statis", cwd=P); return r.returncode, r.stdout
+lapor("T1", cek_t({"jenis": "tombol", "tombol": []})[0] != 0, "tombol kosong ditolak")
+lapor("T2", cek_t({"jenis": "laptop", "layar": []})[0] != 0, "laptop tanpa layar ditolak")
+lapor("T3", "tidak dikenal, tampil" in cek_t({"ilustrasi": "tidakada"})[1] and "tidak dikenal, tampil" not in cek_t({"ilustrasi": "ssd"})[1], "nama ilustrasi diperiksa")
 for u in ("uji_cache.py", "uji_antrean.py"):
     r = run(f"{S}/scripts/{u}", S); lapor(u, r.returncode == 0 and "GAGAL" not in r.stdout, f"LULUS={r.stdout.count('LULUS')}")
 shutil.rmtree(T); sys.exit(1 if gagal else 0)

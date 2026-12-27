@@ -1,6 +1,7 @@
 // Ilustrasi garis yang "digambar" lalu melayang halus. Pakai: {"ilustrasi":"lampu"}
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
+import {GAMBAR_PERANGKAT} from './perangkat';
 
 export const GAMBAR: Record<string, string> = {
   // dunia detektif
@@ -40,6 +41,8 @@ export const GAMBAR: Record<string, string> = {
   uang: 'M6 24 H94 V76 H6 Z M50 36 A14 14 0 1 0 50.1 36 Z M16 38 v24 M84 38 v24',
   orang: 'M50 10 A18 18 0 1 0 50.1 10 Z M16 92 C16 40 84 40 84 92',
 };
+
+Object.assign(GAMBAR, GAMBAR_PERANGKAT);
 
 export const Ilustrasi: React.FC<{nama: string; ukuran: number; warna: string; tunda?: number}> = ({nama, ukuran, warna, tunda = 0}) => {
   const f = useCurrentFrame();

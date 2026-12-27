@@ -25,7 +25,7 @@ for kunci in ("musik", "suasana"):
 for i, a in enumerate(ad):
     if a.get("sfx") and not cari_aset(P, f"sfx-{a['sfx']}.mp3"): salah.append(f"adegan {i}: sfx tidak dikenal: {a['sfx']}")
     if a.get("jenis") in ("papan", "jejak", "tersangka", "tebak", "deduksi") and not a.get("butir"): salah.append(f"adegan {i}: {a['jenis']} butuh butir[]")
-    if a.get("jenis") == "ponsel":
+    if a.get("jenis") in ("ponsel", "laptop"):
         L = a.get("layar") or []
         if not 1 <= len(L) <= 3: salah.append(f"adegan {i}: ponsel butuh layar[] berisi 1-3")
         for l in L:
@@ -34,6 +34,8 @@ for i, a in enumerate(ad):
     if a.get("jenis") == "jaringan" and not (2 <= len(a.get("butir", [])) <= 4 and 1 <= a.get("penyusup", len(a.get("butir", []))) <= len(a.get("butir", []))): salah.append(f"adegan {i}: jaringan butuh butir[] 2-4 dan penyusup (nomor urut)")
     if a.get("jenis") == "sinyal" and not (a.get("salah") and a.get("benar")): salah.append(f"adegan {i}: sinyal butuh salah dan benar")
     if a.get("jenis") == "sandi" and not (a.get("lemah") and a.get("kuat")): salah.append(f"adegan {i}: sandi butuh lemah dan kuat")
+    if a.get("jenis") == "tombol" and not 1 <= len(a.get("tombol") or []) <= 3:
+        salah.append(f"adegan {i}: tombol butuh tombol[] berisi 1-3")
     if a.get("jenis") == "pindai":
         if not a.get("pesan") or not 1 <= len(a.get("tanda", [])) <= 4: salah.append(f"adegan {i}: pindai butuh pesan dan tanda[] 1-4")
         for x in a.get("tanda", []):
@@ -116,6 +118,13 @@ for i, a in enumerate(ad):
     for p in ([a["pose"]] if isinstance(a.get("pose"), str) else a.get("pose") or []):
         if p not in POSE_OK: print(f"SARAN: adegan {i} pose '{p}' tidak dikenal, dipakai 'diam'")
     if a.get("tampil") == "penuh" and a.get("karakter") in ("wajah","wajaha","wajah-perempuan"): print(f"SARAN: adegan {i} karakter 'wajah' hanya wajah; tampil penuh diabaikan")
+_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "template", "src")
+if not os.path.isdir(_src): _src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+_nama = set()
+for _f in ("ilustrasi.tsx", "perangkat.tsx"):
+    with open(os.path.join(_src, _f), encoding="utf-8") as _h: _nama |= set(re.findall(r"^\s*'?([a-z][a-z0-9-]*)'?: (?:'|HPB|LPB)", _h.read(), re.M))
+for i, a in enumerate(ad):
+    if a.get("ilustrasi") and a["ilustrasi"] not in _nama: print(f"SARAN: adegan {i} ilustrasi '{a['ilustrasi']}' tidak dikenal, tampil sebagai tanda tanya")
 if not any(a.get("karakter") for a in ad): print("SARAN: belum ada karakter di adegan mana pun")
 if not d.get("thumbnail"): print("SARAN: thumbnail kosong, video tidak punya sampul")
 # saran retensi
@@ -126,7 +135,7 @@ if ad[0]["selesai"] > 3.5: print("SARAN: retensi: hook > 3,5 detik, segera masuk
 if total >= 20 and not any(a.get("petunjuk") for a in ad): print("SARAN: retensi: beri 'petunjuk': 1..N pada adegan inti agar penonton menunggu sisanya")
 nomor = [a["petunjuk"] for a in ad if a.get("petunjuk")]
 if nomor != list(range(1, len(nomor) + 1)): print(f"SARAN: retensi: nomor petunjuk harus urut 1..N, sekarang {nomor}")
-GERAK = {"pembuka","timbangan","grafik","lini","tangga","papan","berkas","sorot","jejak","tersangka","tebak","deduksi","ponsel","jaringan","sandi","pindai","sinyal","custom","gambar","angka","jam","peta","dokumen","produk","gejala","kriteria","cocok","jujur","ajakan"}
+GERAK = {"pembuka","timbangan","grafik","lini","tangga","papan","berkas","sorot","jejak","tersangka","tebak","deduksi","ponsel","laptop","tombol","jaringan","sandi","pindai","sinyal","custom","gambar","angka","jam","peta","dokumen","produk","gejala","kriteria","cocok","jujur","ajakan"}
 porsi = sum(a["selesai"] - a["mulai"] for a in ad if a.get("jenis") in GERAK) / total
 if porsi < 0.6: print(f"SARAN: retensi: visual penjelas bergerak baru {porsi:.0%} dari durasi, target minimal 60%")
 # kacamata penonton

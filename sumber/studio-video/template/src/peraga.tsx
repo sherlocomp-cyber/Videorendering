@@ -4,6 +4,7 @@ import React from 'react';
 import {Easing, interpolate, spring, useCurrentFrame} from 'remotion';
 import {Bingkai, Tokoh, usePas} from './detektif';
 import type {Tema} from './tema';
+import {Laptop, Tombol} from './perangkat';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const MERAH = '#8e1b12', HIJAU = '#2f5d46', TINTA = '#1d1a16', KERTAS = '#fbfaf5';
@@ -243,5 +244,5 @@ const Sinyal: React.FC<P> = ({a, t, dur}) => {
   );
 };
 
-const ADEGAN: Record<string, React.FC<P>> = {sinyal: Sinyal, ponsel: Ponsel, jaringan: Jaringan, sandi: Sandi, pindai: Pindai};
+const ADEGAN: Record<string, React.FC<P>> = {sinyal: Sinyal, ponsel: Ponsel, jaringan: Jaringan, sandi: Sandi, pindai: Pindai, laptop: Laptop, tombol: Tombol};
 export const PERAGA: Record<string, React.FC<P>> = Object.fromEntries(Object.entries(ADEGAN).map(([nama, C]) => [nama, (x: P) => <Tokoh.Provider value={x.a}><C {...x} /></Tokoh.Provider>]));

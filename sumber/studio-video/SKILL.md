@@ -21,6 +21,9 @@ di chat. Balas dalam bahasa pengguna, singkat. Putuskan sendiri yang terbaik unt
 | Ada audio dan/atau transkrip | Produksi (langkah 1-7) |
 | Tidak ada keduanya | `references/riset-topik.md` dulu (cari tutorial HP/laptop paling dicari per medsos), baru `references/tanpa-audio.md`: brainstorming, lalu video lengkap tanpa suara |
 
+**Tutorial HP/laptop:** buka `references/tutorial-perangkat.md` (hanya baris topiknya): aset gambar, peragaan `ponsel`, `laptop`,
+dan `tombol`. Verifikasi nama menu lewat web sebelum dipasang di layar.
+
 ## Sembilan standar wajib
 Mode promosi mengikuti `promosi.md` bila berbeda: watermark kosong, tanpa opening, foto barang tanpa efek, ditutup `ajakan`,
 dan tanpa riset topik tutorial.
