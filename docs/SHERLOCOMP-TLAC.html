@@ -198,7 +198,7 @@ Perangkat: ${c.dev}
 Kategori: ${c.chapter}
 Cakupan: ${c.a}
 
-ASET (skill studio-video v46+, lihat references/tutorial-perangkat.md)
+ASET (wajib baca references/tutorial-perangkat.md di skill studio-video)
 • Ilustrasi: ${ASET[book==='hp'?'hp':'lap'][c.n-1][0]}
 • Peragaan: ${ASET[book==='hp'?'hp':'lap'][c.n-1][1]} (lewati bila topiknya tidak lewat menu)
 
@@ -210,11 +210,16 @@ PENGATURAN
 • Nama paket: ${slug}
 • Alur: ${vopt.alur==='auto'?'otomatis sampai zip.':'tampilkan storyboard dulu, tunggu persetujuan satu kali.'}
 
-AGAR BENAR-BENAR BERMANFAAT
-• Buka dengan masalah nyata (maks. 3 detik), lalu langkah bernomor yang bisa langsung diikuti, tutup dengan cara memastikan berhasil.
-• Verifikasi nama menu dan langkah lewat pencarian web (sumber resmi). Sebut perangkat/versi yang dipakai dan beri alternatif bila berbeda.
-• Peringatkan risiko kehilangan data sebelum langkahnya; sebut kapan harus ke teknisi.
-• Tanpa mitos, klaim berlebihan, aplikasi pembersih meragukan, atau software bajakan. Samarkan data pribadi di contoh.
+SUDUT PENONTON (ukuran lulus: orang awam, sekali tonton, tanpa suara, bisa meniru di perangkatnya)
+• Satu video satu jalur: sebut merek dan versi sejak awal. Merek lain dibuat terpisah atau sesudah jalur utama selesai.
+• Maksimal 3-4 langkah, bernomor "1 dari 3". Tiap layar satu aksi, minimal 3 detik.
+• Tulis keadaan akhir tiap aksi (NYALA atau MATI) dan tanda bahwa berhasil.
+• Jalur menu tidak boleh terputus sampai tombol terakhir.
+• Peringatan diletakkan sebelum ketukan berisiko. Akhiri dengan rekap satu layar untuk di-screenshot, lalu cara mencari menu bila tidak ada.
+• Instruksi teknis pakai bahasa biasa; nuansa detektif hanya di hook dan penutup. Tanpa kartu bukti, kiasan, atau grafik karangan.
+• Verifikasi nama menu lewat sumber resmi; bila label Bahasa Indonesia belum terverifikasi, tandai "bisa berbeda".
+• Tanpa mitos, klaim berlebihan, aplikasi pembersih meragukan, atau software bajakan. Samarkan data pribadi.
+• Sebelum zip: jawab 5 soal uji penonton di PRODUKSI.md.
 • Hasil: satu zip ${slug}.zip + deskripsi siap salin. Jangan render di chat.`;
 }
 const KEY='sherlocomp_tlac_case_status_v1',LAST=KEY+'_last';
