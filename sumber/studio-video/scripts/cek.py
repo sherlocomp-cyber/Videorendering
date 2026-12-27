@@ -67,6 +67,9 @@ for i, a in enumerate(ad):
         if not (1 <= len(J) <= 3 and len(nomor) == len(J) and all(isinstance(n, int) and 1 <= n <= len(B) for n in nomor) and len(set(nomor)) == len(nomor)):
             salah.append(f"adegan {i}: dokumen butuh janggal[] 1-3 {{baris: nomor 1..{len(B)} tanpa kembar, catatan}}")
         elif a["selesai"] - a["mulai"] < 3 + 2 * len(J): salah.append(f"adegan {i}: dokumen dengan {len(J)} temuan butuh minimal {3 + 2 * len(J)} detik")
+    if a.get("transisi") and a["transisi"] not in ("selam", "biasa"): salah.append(f"adegan {i}: transisi hanya \"selam\" atau \"biasa\"")
+    F = a.get("fokus")
+    if F is not None and not (isinstance(F, list) and len(F) == 2 and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in F)): salah.append(f"adegan {i}: fokus harus [x, y] bernilai 0-1")
 from promo import periksa as periksa_promo, teks_adegan
 salah_promo, saran_promo = periksa_promo(d)
 salah += salah_promo

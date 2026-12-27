@@ -70,6 +70,8 @@ lapor("K2", cek_b(lambda x: x["adegan"][2].update(titik=[{"label": "A"}])) != 0,
 lapor("K3", cek_b(lambda x: x["adegan"][1].update(kamera="putar")) != 0, "kamera tak dikenal ditolak")
 lapor("K4", cek_b(lambda x: x["adegan"][3]["janggal"][0].update(baris=9)) != 0, "dokumen: nomor baris di luar isi ditolak")
 lapor("K5", cek_b(lambda x: x["adegan"][3].update(selesai=x["adegan"][3]["mulai"] + 4)) != 0, "dokumen: durasi terlalu pendek ditolak")
+lapor("K6", cek_b(lambda x: x["adegan"][2].update(fokus=[2, 0])) != 0, "fokus di luar layar ditolak")
+lapor("K7", cek_b(lambda x: x["adegan"][2].update(transisi="putar")) != 0, "transisi tak dikenal ditolak")
 for u in ("uji_cache.py", "uji_antrean.py"):
     r = run(f"{S}/scripts/{u}", S); lapor(u, r.returncode == 0 and "GAGAL" not in r.stdout, f"LULUS={r.stdout.count('LULUS')}")
 shutil.rmtree(T); sys.exit(1 if gagal else 0)

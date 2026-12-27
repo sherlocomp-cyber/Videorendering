@@ -8,6 +8,7 @@ import type {Tema} from './tema';
 import {BUTIR} from './tekstur';
 import {Ruang, useRuang} from './tata';
 import {kamera as gerakKamera} from './kamera';
+import {pakaiSelam, titikFokus} from './selam';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const TINTA = '#1c1712', MERAH = '#a81f17', KREM = '#f7f0df';
@@ -204,7 +205,7 @@ export const PapanLatar: React.FC<{benih: string; i: number; mulai: number}> = (
 };
 
 // Perpindahan halaman: bergantian tepi sobek menyapu dan lembar berkas dibalik (3D)
-export const HalamanPapan: React.FC<{i: number; a?: any; mulai: number; dur: number; children: React.ReactNode}> = ({i, a = {}, mulai, dur, children}) => {
+export const HalamanPapan: React.FC<{i: number; a?: any; sebelum?: any; lanjut?: any; mulai: number; dur: number; children: React.ReactNode}> = ({i, a = {}, sebelum, lanjut, mulai, dur, children}) => {
   const f = useCurrentFrame();
   const {width: w, height: h} = useVideoConfig();
   const masuk = i === 0 ? 1 : interpolate(f, [0, 15], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
@@ -214,14 +215,31 @@ export const HalamanPapan: React.FC<{i: number; a?: any; mulai: number; dur: num
   const arah = i % 2 ? -1 : 1;
   const gerak = gerakKamera(a, i, f, dur, Math.min(w, h) / 1080);
   const kamera = `perspective(2200px) rotateX(${3.2 * datang}deg) rotateY(${arah * 2.6 * datang}deg) ${gerak === 'none' ? '' : gerak}`;
+  // adegan ini akan "diselami": lembarnya terdorong ke titik fokus selama adegan berikutnya membuka
+  const dorong = pakaiSelam(lanjut, a) ? interpolate(f, [dur, dur + 15], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)}) : 0;
+  const [fx, fy] = titikFokus(a, w, h);
   const isi = (
-    <AbsoluteFill style={{overflow: 'hidden'}}>
+    <AbsoluteFill style={{overflow: 'hidden', transformOrigin: `${fx}px ${fy}px`, scale: String(1 + 0.24 * dorong)}}>
       <PapanLatar benih={benih} i={i} mulai={mulai} />
       <AbsoluteFill style={{transform: kamera}}>{children}</AbsoluteFill>
       <Depan mulai={mulai} />
     </AbsoluteFill>
   );
   if (masuk >= 1) return isi;
+  if (pakaiSelam(a, sebelum)) { // lensa terbuka dari bukti adegan sebelumnya
+    const [x, y] = titikFokus(sebelum, w, h);
+    const penuh = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 40;
+    const R = penuh * masuk, tebal = 26 * (Math.min(w, h) / 1080);
+    return (
+      <AbsoluteFill>
+        <AbsoluteFill style={{clipPath: `circle(${R}px at ${x}px ${y}px)`}}>{isi}</AbsoluteFill>
+        <svg width={w} height={h} style={{position: 'absolute', filter: 'drop-shadow(0 14px 18px rgba(45,28,8,.5))'}}>
+          <circle cx={x} cy={y} r={R + tebal / 2} fill="none" stroke="#c99a3b" strokeWidth={tebal} />
+          <circle cx={x} cy={y} r={R} fill="none" stroke="#6d4a15" strokeWidth={tebal / 5} />
+        </svg>
+      </AbsoluteFill>
+    );
+  }
   if (i % 2) { // sapuan kertas sobek dari kanan
     const n = 16, x = (1 - masuk) * (w + 160) - 80;
     const tepi = Array.from({length: n + 1}, (_, k) => [x + (random(`${benih}e${k}`) - 0.5) * 90, (k / n) * h]);

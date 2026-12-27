@@ -51,6 +51,8 @@ tambahkan shot list; video pendek cukup mencatat shot kunci.
 Gaya papan menggerakkan kamera otomatis sesuai jenis adegan; timpa dengan `"kamera"`: dorong, tarik, geser, turun, orbit, fokus, diam.
 
 ## Irama
+
+Sesudah `jam`, `peta`, atau `dokumen`, adegan berikutnya dibuka lewat lensa dari bukti tadi (transisi selam). Matikan dengan `"transisi": "biasa"` pada adegan yang baru masuk; paksa dengan `"selam"`. Bila lensa meleset dari bukti, isi `"fokus": [x, y]` (0-1) pada adegan sumber.
 - Adegan 3,5-6 dtk (ganti visual 2-5 dtk video pendek, 4-10 dtk panjang). Waktu baca: 3 kata/dtk + 1. Setelah info kunci, tahan 1 dtk.
 - Freeze memakan ujung adegan (~22%, maks. 1,1 dtk): info terakhir harus sudah muncul.
 - `kaligrafi` 1-4 kata di sebagian besar adegan, bukan tempat info penting. Teks layar 2-7 kata bahasa sehari-hari.
