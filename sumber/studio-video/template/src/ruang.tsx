@@ -127,7 +127,7 @@ const Kota: React.FC<{foto?: THREE.Texture; T: any}> = ({foto, T}) => {
       s.lineTo(x + l, y); x += l; k++; }
     s.lineTo(x, -3); return {z: z as number, w: w as string, g: new THREE.ShapeGeometry(s)};
   }), []);
-  if (foto) return <Datar s={[9, 9 * ((foto.image as any).height / (foto.image as any).width)]} pos={[JX, 2.2, -9]} map={foto} />;
+  if (foto) return <Datar s={[11.5, 11.5 * ((foto.image as any).height / (foto.image as any).width)]} pos={[JX, 2.2, -9]} map={foto} />;
   return (
     <group>
       <Datar s={[34, 20]} pos={[JX, 3, -14]} map={T.langit} />
@@ -156,6 +156,8 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>}> = ({foto}) => {
   }), []);
   const kayu = foto['T01-kayu'] ?? T.kayu;
   const dinding = foto['T02-dinding'] ?? T.dinding;
+  // dinding samping: ubin berukuran sama dengan dinding belakang (0,9 satuan), bukan satu gambar raksasa
+  const gSamping = useMemo(() => { const g = new THREE.PlaneGeometry(8, 5.2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (8 / 0.9), uv.getY(i) * (5.2 / 0.9)); return g; }, []);
   const [gBelakang, gKusen] = useMemo(() => [uvDunia(new THREE.ShapeGeometry(bentukDinding(), 40)), new THREE.ExtrudeGeometry(bentukKusen(), {depth: 0.16, bevelEnabled: false, curveSegments: 40})], []);
   // papan kasus: posisi kartu dalam bidang papan (lebar 2.3, tinggi 2.0)
   const kartu = [[-0.8, 0.62, 0], [0.1, 0.7, 1], [0.82, 0.55, 2], [-0.55, -0.05, 2], [0.45, 0.02, 0], [-0.82, -0.66, 1], [0.05, -0.62, 2], [0.82, -0.6, 0]];
@@ -178,7 +180,7 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>}> = ({foto}) => {
       {/* dinding samping + lis bawah */}
       {[[-3.6, 1], [4.2, -1]].map(([x, a]) => (
         <group key={x}>
-          <mesh position={[x, 2.6, 0]} rotation={[0, (a * Math.PI) / 2, 0]}><planeGeometry args={[8, 5.2]} /><meshStandardMaterial map={dinding} roughness={0.95} /></mesh>
+          <mesh geometry={gSamping} position={[x, 2.6, 0]} rotation={[0, (a * Math.PI) / 2, 0]}><meshStandardMaterial map={dinding} roughness={0.95} /></mesh>
           <Kotak s={[0.08, 1.0, 8]} pos={[x + a * 0.04, 0.5, 0]} map={kayu} />
           <Kotak s={[0.12, 0.07, 8]} pos={[x + a * 0.06, 1.03, 0]} w={EMAS} m={0.4} k={0.5} />
         </group>

@@ -108,7 +108,7 @@ export const SherlocompFoto: React.FC<{tinggi: number; cermin?: boolean; diam?: 
           const u = ukuran[i];
           const op = i === ke ? (ke > 0 ? interpolate(lokal, [0, 6], [0, 1], clamp) : 1) : i === ke - 1 ? interpolate(lokal, [0, 6], [1, 0], clamp) : 0;
           if (!op) return null;
-          return <Img key={n + i} src={staticFile(`foto/${u.berkas}.webp`)} style={{position: 'absolute', left: (W - u.w) / 2, bottom: u.potong ? -u.h * 0.36 : 0, width: u.w, height: u.h, opacity: op, filter: 'drop-shadow(0 5px 7px rgba(40,28,14,.32))'}} />;
+          return <Img key={n + i} src={staticFile(`foto/${u.berkas}.webp`)} style={{position: 'absolute', left: (W - u.w) / 2, bottom: u.potong ? -u.h * 0.36 : 0, width: u.w, height: u.h, objectFit: 'contain', opacity: op, filter: 'drop-shadow(0 5px 7px rgba(40,28,14,.32))'}} />;
         })}
         {tanda ? <Img src={staticFile(`foto/${tanda}.webp`)} style={{position: 'absolute', left: W * 0.02, top: H - Math.max(...ukuran.map((u) => (u.potong ? u.h * 0.64 : u.h))), height: H * 0.16, transform: `scale(${tandaMasuk}) rotate(${Math.sin(f / 9) * 7}deg)`, transformOrigin: '50% 100%', filter: 'drop-shadow(0 4px 5px rgba(0,0,0,.3))'}} /> : null}
       </div>
@@ -161,5 +161,5 @@ export const BendaFoto: React.FC<{nama: string; ukuran: number; tunda?: number; 
   const berkas = FOTO_BENDA[nama];
   const [w0, h0] = UKURAN[berkas];
   const k = ukuran / Math.max(w0, h0);
-  return <Img src={staticFile(`foto/${berkas}.webp`)} style={{width: w0 * k, height: h0 * k, scale: String(m), rotate: `${(1 - m) * -30 + (diam ? 0 : Math.sin(f / 26) * 2.5)}deg`, translate: `0px ${diam ? 0 : Math.sin(f / 19) * ukuran * 0.02}px`, filter: 'drop-shadow(0 10px 12px rgba(0,0,0,.35))'}} />;
+  return <Img src={staticFile(`foto/${berkas}.webp`)} style={{width: berkas === 'p-kota' ? w0 * k : ukuran, height: berkas === 'p-kota' ? h0 * k : ukuran, objectFit: 'contain', scale: String(m), rotate: `${(1 - m) * -30 + (diam ? 0 : Math.sin(f / 26) * 2.5)}deg`, translate: `0px ${diam ? 0 : Math.sin(f / 19) * ukuran * 0.02}px`, filter: 'drop-shadow(0 10px 12px rgba(0,0,0,.35))'}} />;
 };

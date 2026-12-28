@@ -74,8 +74,9 @@ export const Lembar: React.FC<{benih: string; label?: string; cap?: string; capM
         transform: `translateY(${-50 * sisa}px) rotateX(${24 * sisa}deg) rotate(${miring + sisa * 3}deg) scale(${1 + 0.08 * sisa})`,
       }}>
         <div style={{position: 'relative', padding: `${tepiY}px ${tepiX}px`, boxSizing: 'border-box'}}>
-          {/* cahaya lampu di belakang isi: tanpa tepi, hanya menjaga huruf terbaca */}
-          <div style={{position: 'absolute', inset: '-6% -10%', background: 'radial-gradient(closest-side, rgba(255,244,214,.94) 55%, rgba(255,238,196,.7) 78%, rgba(255,238,196,0))'}} />
+          {/* lembar kertas berkas bertepi tegas: huruf terbaca tanpa sorotan putih */}
+          <div style={{position: 'absolute', inset: 0, background: KREM, borderRadius: 6, border: '2px solid #d8ba82', boxShadow: '0 18px 36px rgba(42,24,4,.45)'}} />
+          <Paku style={{position: 'absolute', left: '50%', top: -20, marginLeft: -23}} />
           <Ruang.Provider value={{w: r.w - 24 - tepiX * 2, h: r.h - tepiY * 2 - 64}}>
             <div style={{position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center'}}>{children}</div>
           </Ruang.Provider>
