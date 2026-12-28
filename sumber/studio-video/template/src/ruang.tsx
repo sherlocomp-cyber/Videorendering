@@ -11,6 +11,7 @@ import p from './proyek.json';
 import {Stasiun} from './pilihVisual';
 import {basis, daftarSlot, fov, kameraFrame, Pose, Slot, slotAdegan, V} from './meja';
 import {lembarKertas} from './lembarKertas';
+import {panggang} from './cahaya';
 
 export const ruangAktif = (a: any) => !a?.latar && !(p as any).latar && (p as any).ruang !== false;
 
@@ -96,11 +97,15 @@ const useFoto = () => {
 };
 
 // ---------- bentuk dasar ----------
-const Kotak: React.FC<{s: V; pos: V; w?: string; map?: THREE.Texture; r?: V; k?: number; m?: number; nyala?: string}> = ({s, pos, w = '#ffffff', map, r, k = 0.8, m = 0, nyala}) => (
-  <mesh position={pos} rotation={r}><boxGeometry args={s} /><meshStandardMaterial color={w} map={map ?? null} roughness={k} metalness={m} emissive={nyala ?? '#000000'} /></mesh>
+// material tanpa PBR: cahayanya sudah dipanggang (cahaya.ts)
+const Bahan: React.FC<{color?: string; map?: THREE.Texture | null; emisi?: string; logam?: number; side?: THREE.Side}> = ({color = '#ffffff', map, emisi, logam, side = THREE.FrontSide}) => (
+  <meshBasicMaterial color={color} map={map ?? null} side={side} onBeforeCompile={panggang(emisi, logam)} />
 );
-const Tabung: React.FC<{a: [number, number, number, number?]; pos: V; w: string; r?: V; m?: number; k?: number; nyala?: string; buka?: boolean}> = ({a, pos, w, r, m = 0, k = 0.6, nyala, buka}) => (
-  <mesh position={pos} rotation={r}><cylinderGeometry args={[a[0], a[1], a[2], a[3] ?? 28, 1, !!buka]} /><meshStandardMaterial color={w} metalness={m} roughness={k} emissive={nyala ?? '#000000'} side={buka ? THREE.DoubleSide : THREE.FrontSide} /></mesh>
+const Kotak: React.FC<{s: V; pos: V; w?: string; map?: THREE.Texture; r?: V; k?: number; m?: number; nyala?: string}> = ({s, pos, w = '#ffffff', map, r, m = 0, nyala}) => (
+  <mesh position={pos} rotation={r}><boxGeometry args={s} /><Bahan color={w} map={map} logam={m} emisi={nyala} /></mesh>
+);
+const Tabung: React.FC<{a: [number, number, number, number?]; pos: V; w: string; r?: V; m?: number; k?: number; nyala?: string; buka?: boolean}> = ({a, pos, w, r, m = 0, nyala, buka}) => (
+  <mesh position={pos} rotation={r}><cylinderGeometry args={[a[0], a[1], a[2], a[3] ?? 28, 1, !!buka]} /><Bahan color={w} logam={m} emisi={nyala} side={buka ? THREE.DoubleSide : THREE.FrontSide} /></mesh>
 );
 const Datar: React.FC<{s: [number, number]; pos: V; map?: THREE.Texture; w?: string; r?: V; o?: number}> = ({s, pos, map, w = '#ffffff', r, o}) => (
   <mesh position={pos} rotation={r}><planeGeometry args={s} /><meshBasicMaterial map={map ?? null} color={w} transparent={o !== undefined || !!map} opacity={o ?? 1} depthWrite={o === undefined} /></mesh>
@@ -172,8 +177,8 @@ const Ruangan: React.FC<{benda: Record<string, THREE.Texture>; foto: Record<stri
       <Datar s={[3.6, 3]} pos={[0, 0.005, 0.5]} r={[-Math.PI / 2, 0, 0]} w="#7d2a1c" />
       <Datar s={[3.2, 2.6]} pos={[0, 0.008, 0.5]} r={[-Math.PI / 2, 0, 0]} w="#8f3a25" />
       {/* dinding belakang berlubang jendela */}
-      <mesh geometry={gBelakang} position={[0, 0, -4]}><meshStandardMaterial map={dinding} roughness={0.95} /></mesh>
-      <mesh geometry={gKusen} position={[0, 0, -4.04]}><meshStandardMaterial color={WALNUT} roughness={0.6} /></mesh>
+      <mesh geometry={gBelakang} position={[0, 0, -4]}><Bahan map={dinding} /></mesh>
+      <mesh geometry={gKusen} position={[0, 0, -4.04]}><Bahan color={WALNUT} /></mesh>
       <Kotak s={[0.05, 3.15, 0.07]} pos={[JX, 2.52, -3.98]} w={WALNUT} />
       {[1.95, 3.0].map((y) => <Kotak key={y} s={[JL * 2, 0.05, 0.07]} pos={[JX, y, -3.98]} w={WALNUT} />)}
       <Kotak s={[2.7, 0.1, 0.42]} pos={[JX, JB - 0.16, -3.82]} map={kayu} />
@@ -184,7 +189,7 @@ const Ruangan: React.FC<{benda: Record<string, THREE.Texture>; foto: Record<stri
       {/* dinding samping + lis bawah */}
       {[[-3.6, 1], [4.2, -1]].map(([x, a]) => (
         <group key={x}>
-          <mesh geometry={gSamping} position={[x, 2.6, 0]} rotation={[0, (a * Math.PI) / 2, 0]}><meshStandardMaterial map={dinding} roughness={0.95} /></mesh>
+          <mesh geometry={gSamping} position={[x, 2.6, 0]} rotation={[0, (a * Math.PI) / 2, 0]}><Bahan map={dinding} /></mesh>
           <Kotak s={[0.08, 1.0, 8]} pos={[x + a * 0.04, 0.5, 0]} map={kayu} />
           <Kotak s={[0.12, 0.07, 8]} pos={[x + a * 0.06, 1.03, 0]} w={EMAS} m={0.4} k={0.5} />
         </group>
@@ -201,7 +206,7 @@ const Ruangan: React.FC<{benda: Record<string, THREE.Texture>; foto: Record<stri
             <Datar s={[0.43, 0.46]} pos={[0.02, -0.03, -0.012]} map={T.bayang} o={0.8} />
             <Datar s={[0.34, 0.37]} pos={[0, 0, 0]} w="#f8f2e2" />
             <Potongan map={benda[BUKTI_PAPAN[n % BUKTI_PAPAN.length]]} l={0.31} pos={[0, -0.018, 0.006]} />
-            <mesh position={[0, 0.155, 0.02]}><sphereGeometry args={[0.026, 16, 12]} /><meshStandardMaterial color={n % 3 ? MERAH : EMAS} roughness={0.35} metalness={0.4} /></mesh>
+            <mesh position={[0, 0.155, 0.02]}><sphereGeometry args={[0.026, 16, 12]} /><Bahan color={n % 3 ? MERAH : EMAS} logam={0.4} /></mesh>
           </group>
         ))}
         {benang.map(([a, b], n) => {
@@ -224,7 +229,6 @@ const Ruangan: React.FC<{benda: Record<string, THREE.Texture>; foto: Record<stri
         <Tabung a={[0.16, 0.19, 0.05]} pos={[0, 0.025, 0]} w={EMAS} m={0.75} k={0.3} />
         <Tabung a={[0.022, 0.022, 0.42]} pos={[0, 0.25, 0]} w={EMAS} m={0.75} k={0.3} />
         <Tabung a={[0.15, 0.15, 0.46, 28]} pos={[0.04, 0.47, 0.03]} r={[0, 0, Math.PI / 2]} w="#e8b84a" nyala="#8a5a12" k={0.35} />
-        <pointLight position={[0.05, 0.3, 0.12]} intensity={1.6} distance={3.5} color="#ffd27a" />
       </group>
       {/* barang bukti rebah di meja */}
       <Potongan map={benda['p-kaca']} l={0.5} pos={[1.17, 0.918, 0.44]} r={[-Math.PI / 2, 0, 0.3]} />
@@ -266,7 +270,7 @@ const Ruangan: React.FC<{benda: Record<string, THREE.Texture>; foto: Record<stri
       {/* jam dinding dan bingkai */}
       <group position={[-2.3, 3.0, -3.9]}>
         <Tabung a={[0.42, 0.42, 0.09, 40]} pos={[0, 0, 0]} r={[Math.PI / 2, 0, 0]} w={WALNUT} />
-        <mesh position={[0, 0, 0.051]}><circleGeometry args={[0.34, 40]} /><meshStandardMaterial color={KREM} /></mesh>
+        <mesh position={[0, 0, 0.051]}><circleGeometry args={[0.34, 40]} /><Bahan color={KREM} /></mesh>
         <Kotak s={[0.025, 0.24, 0.01]} pos={[0, 0.1, 0.065]} w={TINTA} /><Kotak s={[0.17, 0.025, 0.01]} pos={[0.07, 0, 0.065]} w={TINTA} />
       </group>
     </group>
@@ -281,7 +285,7 @@ const LembarKasus: React.FC<{slot: Slot; isi: any; no: number; bayang: THREE.Tex
     <group position={slot.c} quaternion={q}>
       <Datar s={[slot.w * 1.22, slot.h * 1.16]} pos={[0.018, -0.022, -0.0015]} map={bayang} o={0.9} />
       <mesh><planeGeometry args={[slot.w, slot.h]} /><meshBasicMaterial map={map} transparent alphaTest={0.5} /></mesh>
-      {slot.papan ? <mesh position={[0, slot.h / 2 - 0.022, 0.012]}><sphereGeometry args={[0.019, 18, 14]} /><meshStandardMaterial color={MERAH} roughness={0.3} metalness={0.35} /></mesh> : null}
+      {slot.papan ? <mesh position={[0, slot.h / 2 - 0.022, 0.012]}><sphereGeometry args={[0.019, 18, 14]} /><Bahan color={MERAH} logam={0.35} /></mesh> : null}
     </group>
   );
 };
@@ -323,8 +327,6 @@ export const Ruang3D: React.FC<{adegan: any[]; diam?: Stasiun}> = ({adegan, diam
         <div style={{width: Math.round(w * K), height: Math.round(h * K), transformOrigin: '0 0', transform: `scale(${w / Math.round(w * K)}, ${h / Math.round(h * K)})`}}>
         <ThreeCanvas width={Math.round(w * K)} height={Math.round(h * K)} flat camera={{fov: fov(w, h), near: 0.1, far: 60}}>
           <Kamera p={pose} />
-          <hemisphereLight args={['#fff0cf', '#6b4421', 1.9]} />
-          <directionalLight position={[2.5, 4.5, 2]} intensity={1.25} color="#ffe2a8" />
           <Ruangan benda={benda} foto={foto} lembar={lembar} />
         </ThreeCanvas>
         </div>
