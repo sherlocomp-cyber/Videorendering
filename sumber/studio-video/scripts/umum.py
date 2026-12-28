@@ -1,7 +1,8 @@
-import glob, json, os, re, subprocess, sys
+import glob, json, os, re, shutil, subprocess, sys
 
 def jalan(cmd, **kw):
-    r = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    cmd = [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]  # Windows: npx dan npm adalah berkas .cmd
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
     if r.returncode:
         sys.exit("GAGAL: " + " ".join(map(str, cmd[:6])) + "\n" + (r.stderr or r.stdout)[-2500:])
     return r.stdout

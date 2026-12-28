@@ -1,6 +1,6 @@
 ---
 name: "studio-video"
-description: Membuat video bergaya SHERLOCOMP dengan Remotion (dari audio/transkrip/asset atau ide saja) lengkap dengan animasi, karakter, thumbnail, dan deskripsi siap copy untuk Facebook Pro, TikTok, Shopee Video, atau YouTube, termasuk mode promosi barang berbasis investigasi kebutuhan dan edukasi (affiliate, TikTok Shop, keranjang kuning, Shopee, jualan di FB Pro). Hasil akhir HANYA satu zip yang dirender di repo GitHub videorendering, bukan di chat. Selalu pakai saat pengguna minta video, reels, shorts, konten edukasi atau tutorial, promosi/jualan/review produk, video dari audio atau transkrip, thumbnail atau caption, menyebut Remotion, SHERLOCOMP, videorendering, jobs, ingin brainstorming konten, merevisi dari hasil render (laporan.txt, cek.jpg, periksa.jpg), atau melampirkan paket .zip / CATATAN.md proyek video.
+description: Membuat video bergaya SHERLOCOMP dengan Remotion (dari audio/transkrip/asset atau ide saja) lengkap dengan animasi, karakter, thumbnail, dan deskripsi siap copy untuk Facebook Pro, TikTok, Shopee Video, atau YouTube, termasuk mode promosi barang berbasis investigasi kebutuhan dan edukasi (affiliate, TikTok Shop, keranjang kuning, Shopee, jualan di FB Pro). Hasil akhir HANYA satu zip, dirender di repo GitHub videorendering atau di PC pengguna (CPU + GPU), bukan di chat. Selalu pakai saat pengguna minta video, reels, shorts, konten edukasi atau tutorial, promosi/jualan/review produk, video dari audio atau transkrip, thumbnail atau caption, ingin merender di PC/laptop, menyebut Remotion, SHERLOCOMP, videorendering, jobs, ingin brainstorming konten, merevisi dari hasil render (laporan.txt, cek.jpg, periksa.jpg), atau melampirkan paket .zip / CATATAN.md proyek video.
 ---
 
 # Studio Video
@@ -147,6 +147,11 @@ Perbarui `CATATAN.md` (termasuk tema yang dipakai), lalu:
 
 Zip berisi mesin proyek + asset pengguna + `JOB.json`; brand tidak ikut (ada di repo). Otomatis dipecah bila > 24 MB.
 Video > 90 detik atau `custom.tsx` baru: pratinjau dulu, lalu paket final dengan nama sama.
+
+### Render di PC pengguna
+Bila pengguna ingin merender di PC/laptop (bukan repo), baca `references/render-pc.md` dan buat paket dengan skill:
+
+    python <skill>/scripts/paket.py /home/claude/<nama> /mnt/user-data/outputs/<nama>-pc.zip --pc
 
 ## 7. Serahkan
 Kirim (`present_files` atau `SendUserFile`) **hanya zip itu** (semua bagiannya bila terpecah); jangan melampirkan video, thumbnail, atau berkas lain.

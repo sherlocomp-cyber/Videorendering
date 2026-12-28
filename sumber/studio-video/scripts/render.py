@@ -1,24 +1,42 @@
 #!/usr/bin/env python3
-"""render.py <proyek> [--batas DETIK] [--bagian 1-3] [--per 10] [--konkurensi N] [--bundel-saja]
+"""render.py <proyek> [--batas DETIK] [--bagian 1-3] [--per 10] [--konkurensi N] [--gpu auto|ya|tidak] [--bundel-saja]
 Render per potongan (hasilnya disimpan, jadi revisi kecil tidak merender semuanya lagi).
 Bawaan: tanpa batas waktu (dijalankan di repo videorendering / komputer sendiri), satu kali jalan sampai SELESAI.
 --batas DETIK    hanya untuk lingkungan yang membatasi waktu perintah: berhenti dengan JEDA, jalankan lagi.
 --konkurensi N   jumlah tab browser paralel (bawaan Remotion: setengah jumlah core). Tidak mengubah hasil.
+--gpu            auto (bawaan): GPU di Windows/macOS, CPU di Linux/repo. Gagal = otomatis kembali ke CPU.
 --bundel-saja    bangun bundel + thumbnail lalu berhenti (untuk pratinjau)."""
 import argparse, glob, json, math, os, shutil, subprocess, time
 from umum import baca, jalan, browser, durasi, punya_audio
 import suara as jalur
 import sutradara
 import kunci
+import pc
 ap = argparse.ArgumentParser()
 ap.add_argument("proyek"); ap.add_argument("--batas", type=int, default=0); ap.add_argument("--bagian")
 ap.add_argument("--per", type=int); ap.add_argument("--thumb", action="store_true")
 ap.add_argument("--konkurensi", type=int); ap.add_argument("--bundel-saja", action="store_true")
+ap.add_argument("--gpu", choices=("auto", "ya", "tidak"), default="auto")
 a = ap.parse_args(); P = os.path.abspath(a.proyek); d = baca(P); mulai = time.time()
 # potongan 10 detik: lebih sedikit peluncuran browser. Hanya bila waktu dibatasi, potongan lebih pendek (5 detik) agar muat.
 a.per = a.per or (5 if a.batas and d.get("sinema", True) is not False else 10)
 TO = 290 if a.batas else None  # batas waktu per perintah; tidak ada bila tidak dibatasi
+pc.jendela()
+GPU = pc.pakai_gpu(a.gpu)
+if pc.WINDOWS and not a.konkurensi: a.konkurensi = pc.tab(os.cpu_count() or 4, pc.ram_bebas_gb())
 KON = [f"--concurrency={a.konkurensi}"] if a.konkurensi else []
+gl = "angle" if GPU else "swangle"
+print(f"gambar: {'GPU (angle)' if GPU else 'CPU'} | tab paralel: {a.konkurensi or 'bawaan Remotion'}", flush=True)
+
+def remotion(cmd):
+    """Jalankan perintah Remotion; bila gagal dengan GPU, ulangi dengan CPU dan tetap di CPU."""
+    global gl
+    lengkap = lambda g: [f"--gl={g}" if x.startswith("--gl=") else x for x in [*cmd, *browser()]]
+    if gl == "angle":
+        try: return jalan(lengkap("angle"), cwd=P, timeout=TO)
+        except SystemExit as e:
+            print("GPU gagal dipakai menggambar, dicoba dengan CPU:", str(e)[-300:], flush=True); gl = "swangle"
+    return jalan(lengkap("swangle"), cwd=P, timeout=TO)
 out = f"{P}/out"; seg = f"{P}/out/segmen"; os.makedirs(seg, exist_ok=True)
 
 fps = d["fps"]; total = math.ceil(max(x["selesai"] for x in d["adegan"]) * fps); n = a.per * fps
@@ -43,23 +61,34 @@ if dibuang: print(f"{dibuang} potongan berubah dirender ulang, sisanya dipakai k
 sampul = f"{out}/sampul.png" if d.get("thumbnail") and d.get("sampul", 0.6) else None
 sin = d.get("sinema", True) is not False
 if d.get("thumbnail"):
-    if sampul:
-        jalan(["npx", "remotion", "still", ".bundle", "Cover", sampul, *browser()], cwd=P)
-    for id_ in ("9x16", "16x9", "1x1"):
-        jalan(["npx", "remotion", "still", ".bundle", f"Thumb-{id_}", f"{out}/thumbnail-{id_}.jpg", "--jpeg-quality=95", *browser()], cwd=P)
-    print("thumbnail selesai")
+    hasil_thumb = [f"{out}/thumbnail-{i}.jpg" for i in ("9x16", "16x9", "1x1")] + ([sampul] if sampul else [])
+    catatan = f"{out}/thumbnail.tanda"
+    if all(map(os.path.exists, hasil_thumb)) and os.path.exists(catatan) and open(catatan).read() == tanda_bundel:
+        print("thumbnail tidak berubah, dipakai ulang")
+    else:
+        if sampul:
+            remotion(["npx", "remotion", "still", ".bundle", "Cover", sampul])
+        for id_ in ("9x16", "16x9", "1x1"):
+            remotion(["npx", "remotion", "still", ".bundle", f"Thumb-{id_}", f"{out}/thumbnail-{id_}.jpg", "--jpeg-quality=95"])
+        open(catatan, "w").write(tanda_bundel)
+        print("thumbnail selesai", flush=True)
 if a.bundel_saja: print("BUNDEL SIAP"); raise SystemExit
 awal, akhir = (map(int, a.bagian.split("-")) if a.bagian else (1, jml))
 lama_potong = 0
-for i in range(awal, min(akhir, jml) + 1):
+antre = [i for i in range(awal, min(akhir, jml) + 1) if not os.path.exists(f"{seg}/{i:03}.mp4")]
+if antre: print(f"{len(antre)} dari {jml} potongan akan dirender (potongan pertama paling lama)", flush=True)
+jadi, total_waktu = 0, 0
+for i in antre:
     f = f"{seg}/{i:03}.mp4"
-    if os.path.exists(f): continue
     if a.batas and time.time() - mulai + lama_potong * 1.15 > a.batas:
         print(f"JEDA: jalankan lagi perintah yang sama (mulai bagian {i}/{jml})"); raise SystemExit
     t = time.time(); r = f"{(i-1)*n}-{min(i*n, total)-1}"
-    jalan(["npx", "remotion", "render", ".bundle", "Video", f"{seg}/tmp.mp4", f"--frames={r}", "--muted", "--codec=h264", "--crf=14", "--x264-preset=veryfast", "--jpeg-quality=95", "--color-space=bt709", *KON, *browser()], cwd=P, timeout=TO)
-    os.rename(f"{seg}/tmp.mp4", f); open(f"{seg}/{i:03}.tanda", "w").write(kunci_potongan(i)); lama_potong = time.time() - t
-    print(f"bagian {i}/{jml} ok ({lama_potong:.0f}s)", flush=True)
+    print(f"bagian {i}/{jml} mulai...", flush=True)
+    remotion(["npx", "remotion", "render", ".bundle", "Video", f"{seg}/tmp.mp4", f"--frames={r}", "--muted", "--codec=h264", "--crf=14", "--x264-preset=veryfast", "--jpeg-quality=95", "--color-space=bt709", *KON])
+    os.replace(f"{seg}/tmp.mp4", f); open(f"{seg}/{i:03}.tanda", "w").write(kunci_potongan(i)); lama_potong = time.time() - t
+    jadi += 1; total_waktu += lama_potong
+    sisa = total_waktu / jadi * (len(antre) - jadi)
+    print(f"bagian {i}/{jml} ok ({lama_potong:.0f}s), perkiraan sisa {sisa / 60:.0f} menit", flush=True)
 ada = sorted(glob.glob(f"{seg}/[0-9][0-9][0-9].mp4"))
 if len(ada) < jml: print(f"{len(ada)}/{jml} potongan tersedia; gabung dilakukan setelah lengkap"); raise SystemExit
 
@@ -128,10 +157,17 @@ def enkode(crf):
         fc.append("[vc][c]overlay=eof_action=pass,format=yuv420p[v]")
     else:
         fc.append("[vc]null[v]")
-    jalan(cmd + ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", str(crf), "-maxrate", f"{maks_kbps}k", "-bufsize", f"{maks_kbps * 2}k",
-                 "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                 "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", hasil], timeout=TO)
+    def susun(nama):
+        return cmd + ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]", *pc.argumen_enkoder(nama, crf, maks_kbps),
+                      "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                      "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", hasil]
+    if ENKODER != "libx264":
+        if subprocess.run(susun(ENKODER), capture_output=True, timeout=TO).returncode == 0: return
+        print("encoder GPU gagal, dipakai CPU", flush=True)
+    jalan(susun("libx264"), timeout=TO)
 
+ENKODER = pc.pilih_enkoder(GPU)
+print(f"encode akhir: {ENKODER}", flush=True)
 crf_akhir = int(d.get("crf", 19))
 enkode(crf_akhir)
 for _ in range(2):  # jaga-jaga bila masih melewati batas, naikkan CRF (jarang terjadi)

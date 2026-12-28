@@ -1,3 +1,5 @@
-## v56.0 — Cahaya ruangan dipanggang, render lebih ringan
-- Ruang 3D memakai meshBasicMaterial dengan cahaya tetap (`cahaya.ts`); 3 lampu dan material PBR dibuang.
-- Kamera, teks, dan ilustrasi tidak berubah.
+## v57.0 — Render di PC dengan GPU
+- `paket.py --pc`: zip siap klik (RENDER.bat, render.sh) berisi aset brand.
+- GPU untuk menggambar dan encode akhir di Windows/macOS, kembali ke CPU bila gagal; repo tetap memakai CPU.
+- Windows: klik di jendela tidak lagi membekukan render, PC tidak tidur, jumlah tab mengikuti core dan RAM.
+- Kemajuan per potongan dengan perkiraan sisa waktu; thumbnail dipakai ulang bila proyek tidak berubah.
