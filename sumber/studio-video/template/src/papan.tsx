@@ -23,7 +23,7 @@ export const papanAktif = (x: any) => x.sinema !== false && x.gaya !== 'pena';
 
 export const TEMA_PAPAN: Tema = {
   latar: KREM, latar2: '#efe4c8', teks: TINTA, aksen: MERAH,
-  judul: '"Playfair Display", Cairo, serif', isi: 'Montserrat, Cairo, sans-serif', motif: '',
+  judul: 'Fraunces, "Noto Naskh Arabic", Cairo, serif', isi: '"Libre Franklin", "Noto Naskh Arabic", Cairo, sans-serif', motif: '',
 };
 
 // Potongan stiker: garis tepi kertas, lapisan merah bergeser, lalu bayangan jatuh

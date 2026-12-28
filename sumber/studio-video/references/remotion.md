@@ -5,9 +5,9 @@ Aturan wajib:
 - Selalu `extrapolateLeft/Right: 'clamp'`.
 - Acak pakai `random('benih')` dari remotion, bukan Math.random.
 - Gambar `<Img>`, video `<OffthreadVideo muted>`, file lewat `staticFile()`.
-- Jangan memuat font/gambar dari internet; font lewat paket @fontsource. Pakai hanya Playfair Display
-  (judul), Montserrat (isi), Cairo (Arab), Bebas Neue (tema gelap/neon). Jangan menambah huruf kaligrafi
-  atau dekoratif. Playfair memakai angka gaya lama; `index.tsx` sudah memaksa `lining-nums`.
+- Jangan memuat font/gambar dari internet; font lewat paket @fontsource. Pakai hanya Fraunces
+  (judul), Libre Franklin (isi), Noto Naskh Arabic/Cairo (Arab), Bebas Neue (tema gelap/neon). Jangan menambah huruf kaligrafi
+  atau dekoratif. Angka; `index.tsx` sudah memaksa `lining-nums`.
 - Adegan custom sudah dikurung di wilayah isi. Ambil ukurannya dari `useRuang()` (`{w, h}`), bukan `useVideoConfig()`,
   dan bungkus isi dengan `<Isi kotak={{x: 0, y: 0, w, h}}>` (dari `./tata`) agar otomatis mengecil bila tidak muat.
 

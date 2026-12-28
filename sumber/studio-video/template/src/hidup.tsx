@@ -33,7 +33,7 @@ const Pembuka: React.FC<P> = ({a, t}) => {
     <AbsoluteFill>
       <AbsoluteFill style={{translate: `${(random(`x${f}`) - 0.5) * (papan ? 6 : 16) * u * guncang}px ${(random(`y${f}`) - 0.5) * (papan ? 6 : 16) * u * guncang}px`}}>
         <Isi kotak={kotak} nama={a.id}>{alas(<Bingkai t={t}>
-          <div dir="auto" style={{fontFamily: t.judul, fontWeight: 800, fontSize: 130 * u, lineHeight: 1.14, textAlign: 'center'}}>
+          <div dir="auto" style={{fontFamily: t.judul, fontWeight: 900, fontSize: (/[\u0600-\u06FF]/.test(String(a.teks)) ? 160 : 130) * u, lineHeight: /[\u0600-\u06FF]/.test(String(a.teks)) ? 1.6 : 1.1, letterSpacing: /[\u0600-\u06FF]/.test(String(a.teks)) ? 0 : '-0.015em', textAlign: 'center'}}>
             {kata.map((k, i) => {
               const s = muncul(4 + i * 4);
               const merah = a.sorot && k.toLowerCase().includes(String(a.sorot).toLowerCase());

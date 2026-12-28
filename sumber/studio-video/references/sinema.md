@@ -13,11 +13,11 @@ sendiri oleh `src/tinta.tsx`. Jangan memakai footage, musik, atau rupa aktor dar
 3. Di ujung adegan gambar membeku (~22% durasi, maks. 1.1 detik; `tebak` 0.45 detik), ada kilat,
    cipratan tinta, lalu merembes menjadi gambar pena abu hangat yang terang. Berlaku juga untuk foto dan video pengguna.
 4. Di atas semuanya: debu, goresan film, kedip proyektor, vinyet sangat tipis. Adegan terakhir tetap terang agar ajakan terbaca.
-Thumbnail ikut memakai kertas terang yang sama dan huruf Playfair Display.
+Thumbnail ikut memakai kertas terang yang sama dan huruf Fraunces.
 
 ## Yang diatur di proyek.json
 - `kaligrafi`: label merah yang tergores di atas layar, seperti nama di end kredit. Hurufnya serif miring
-  tebal (Playfair Display), sengaja BUKAN huruf sambung agar terbaca jelas di HP.
+  tebal (Fraunces), sengaja BUKAN huruf sambung agar terbaca jelas di HP.
   1-4 kata bernada cerita: "Kasus pertama", "Para tersangka", "Barang bukti", "Deduksi", "Tamat".
   Isi di sebagian besar adegan. Jangan menaruh informasi penting di sini.
 - `beku`: lama freeze dalam detik. `0` untuk adegan yang geraknya harus terlihat sampai habis

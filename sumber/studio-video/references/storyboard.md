@@ -66,7 +66,7 @@ Sesudah `jam`, `peta`, atau `dokumen`, adegan berikutnya dibuka lewat lensa dari
 
 ## Estetika
 - Palet papan bukti (`estetika.md`): kraft, krem, tinta `#1c1712`, merah tua `#a81f17`, hijau `#1f5c4d` hanya "benar". Teks putih hanya di atas merah/hijau.
-- Huruf Playfair Display / Montserrat / Cairo; tanpa huruf sambung; info minimal 40 px.
+- Huruf Fraunces / Libre Franklin / Noto Naskh Arabic; tanpa huruf sambung; info minimal 40 px.
 - Satu fokus BESAR per layar (ilustrasi 360-480 px, judul 74-112 px). Wilayah kepala, isi, caption, dan tokoh diatur mesin (`src/tata.tsx`) per rasio dan tidak saling menimpa; isi yang kebesaran otomatis mengecil.
 - Batas huruf per adegan: 9:16 140, 4:5 dan 16:9 130, 1:1 110. Label merah TERLALU PADAT di `cek.jpg` = ringkas atau pecah adegan itu.
 - Di 1:1 tokoh disembunyikan pada peragaan dan diagram (`"paksaTokoh": true` untuk menampilkan).

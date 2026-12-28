@@ -23,6 +23,8 @@ import {Tempel} from './tempel';
 import {Baki, HalamanPapan, Lembar, adaBaki, TEMA_PAPAN, papanAktif, stiker} from './papan';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+// huruf Arab tampak lebih kecil daripada Latin pada ukuran yang sama: dibesarkan agar harakat terbaca di HP
+const arab = (s: unknown, n: number) => Math.round(/[\u0600-\u06FF]/.test(String(s)) ? n * 1.35 : n);
 const sinema = sinemaAktif(p);
 const papan = papanAktif(p);
 // promosi: tanpa debu/cahaya di atas gambar agar warna barang sama dengan aslinya
@@ -78,7 +80,7 @@ const Adegan: React.FC<{a: any; dur: number; sambung?: boolean}> = ({a, dur, sam
   const {width, height, fps} = useVideoConfig();
   const u = Math.min(width, height) / 1080;
   const keluar = sinema ? 1 : interpolate(f, [dur - 6, dur], [1, 0], clamp);
-  const judul: React.CSSProperties = {fontFamily: t.judul, fontSize: 104, lineHeight: 1.15, fontWeight: 800, ...(sinema ? {textShadow: '0 2px 0 rgba(255,255,255,.7), 0 -1px 0 rgba(26,23,20,.12)'} : {})};
+  const judul: React.CSSProperties = {fontFamily: t.judul, fontSize: 104, lineHeight: /[\u0600-\u06FF]/.test(String(a.teks)) ? 1.65 : 1.12, fontWeight: 900, letterSpacing: /[\u0600-\u06FF]/.test(String(a.teks)) ? 0 : '-0.012em', ...(sinema ? {textShadow: '0 2px 0 rgba(255,255,255,.7), 0 -1px 0 rgba(26,23,20,.12)'} : {})};
   const sub: React.CSSProperties = {fontSize: 54, lineHeight: 1.4, fontWeight: 500, marginTop: 28};
   const gw = interpolate(f, [8, 28], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
   const garis = sinema ? (
@@ -137,7 +139,7 @@ const Adegan: React.FC<{a: any; dur: number; sambung?: boolean}> = ({a, dur, sam
       <Masuk tunda={tunda} style={{display: 'flex', alignItems: 'center', gap: 28, width: '100%', marginTop: 40, padding: 40, borderRadius: (sinema ? 10 : 24), background: sinema ? (ok ? '#2f5d46' : t.aksen) : (ok ? '#1f7a4d' : '#b3261e'), color: '#fff', textAlign: 'left', boxSizing: 'border-box',
         ...(sinema ? {boxShadow: `${8 }px ${8 }px 0 rgba(26,23,20,.22)`, rotate: ok ? '0.8deg' : '-1deg', border: `${3 }px solid rgba(26,23,20,.55)`} : {})}}>
         <Ilustrasi nama={ok ? 'cek' : 'silang'} ukuran={130 } warna="#fff" tunda={tunda} />
-        <span dir="auto" style={{fontSize: 60, fontWeight: 800, lineHeight: 1.3, flex: 1}}>{isi}</span>
+        <span dir="auto" style={{fontSize: arab(isi, 60), fontWeight: 800, lineHeight: 1.45, flex: 1}}>{isi}</span>
       </Masuk>
     );
     return (
@@ -189,7 +191,7 @@ const Adegan: React.FC<{a: any; dur: number; sambung?: boolean}> = ({a, dur, sam
             <Masuk key={i} tunda={14 + i * jeda} style={{...sub, display: 'flex', alignItems: 'center', gap: 28, textAlign: 'left', padding: `${20 }px ${30 }px`, marginTop: (i ? 22 : 28),
               ...(sinema ? {borderRadius: 10, border: `${3 }px solid rgba(26,23,20,.8)`, background: '#fbfaf5', boxShadow: `${7 }px ${7 }px 0 rgba(26,23,20,.16)`, rotate: `${i % 2 ? 0.6 : -0.6}deg`}
                 : {borderRadius: 20, border: `${4 }px solid ${t.aksen}`, background: 'rgba(127,127,127,0.12)'})}}>
-              {sinema ? <span style={{flex: 'none', width: 70, height: 70, borderRadius: 99, background: t.aksen, color: '#fbfaf5', display: 'grid', placeItems: 'center', fontFamily: t.judul, fontWeight: 800, fontSize: 44, boxShadow: `inset 0 0 0 ${4 }px rgba(251,250,245,.35)`}}>{i + 1}</span> : <b style={{color: t.aksen}}>{i + 1}</b>}<span dir="auto" style={{fontWeight: 600}}>{b}</span>
+              {sinema ? <span style={{flex: 'none', width: 70, height: 70, borderRadius: 99, background: t.aksen, color: '#fbfaf5', display: 'grid', placeItems: 'center', fontFamily: t.judul, fontWeight: 800, fontSize: 44, boxShadow: `inset 0 0 0 ${4 }px rgba(251,250,245,.35)`}}>{i + 1}</span> : <b style={{color: t.aksen}}>{i + 1}</b>}<span dir="auto" style={{fontWeight: 800, fontSize: arab(b, 54)}}>{b}</span>
             </Masuk>
           ))}
         </div>
@@ -214,7 +216,7 @@ const Adegan: React.FC<{a: any; dur: number; sambung?: boolean}> = ({a, dur, sam
       {a.file ? <Masuk style={{width: '80%', height: tinggiIsi * 0.3, marginBottom: 40, overflow: 'hidden', borderRadius: 24 }}><Media a={a} dur={dur} /></Masuk> : null}
       <PanelTeks jenis={bingkai}>
       {a.jenis === 'kutipan' ? <div style={{...judul, fontSize: 200, color: t.aksen, height: 140 }}>“</div> : null}
-      <div dir="auto" style={{...judul, fontSize: String(a.teks).length > 70 ? 60 : String(a.teks).length > 42 ? (besar ? 84 : 66) : besar ? 112 : 76 }}>
+      <div dir="auto" style={{...judul, fontSize: arab(a.teks, String(a.teks).length > 70 ? 60 : String(a.teks).length > 42 ? (besar ? 84 : 66) : besar ? 112 : 76)}}>
         {a.animasi === 'ketik' || a.animasi === 'tirai' ? <TeksAnimasi a={a} /> : String(a.teks).split(' ').map((k, i) => (
           <Masuk key={i} tunda={i * 3} style={{display: 'inline-block', marginInlineEnd: '0.28em', color: a.sorot && k.toLowerCase().includes(a.sorot.toLowerCase()) ? t.aksen : undefined}}>{k}</Masuk>
         ))}

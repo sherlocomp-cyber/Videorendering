@@ -1,17 +1,20 @@
 import {registerRoot, Composition, Still} from 'remotion';
-import '@fontsource/montserrat/500.css';
-import '@fontsource/montserrat/800.css';
+import '@fontsource/libre-franklin/500.css';
+import '@fontsource/libre-franklin/800.css';
 import '@fontsource/bebas-neue/400.css';
 import '@fontsource/cairo/500.css';
 import '@fontsource/cairo/700.css';
 import '@fontsource/cairo/800.css';
-import '@fontsource/playfair-display/700.css';
-import '@fontsource/playfair-display/800.css';
-import '@fontsource/playfair-display/700-italic.css';
+import '@fontsource/noto-naskh-arabic/500.css';
+import '@fontsource/noto-naskh-arabic/700.css';
+import '@fontsource/fraunces/700.css';
+import '@fontsource/fraunces/900.css';
+import '@fontsource/fraunces/700-italic.css';
+import '@fontsource/courier-prime/700.css';
 import p from './proyek.json';
 
-// Playfair memakai angka gaya lama ("01" terbaca "o1"); paksa angka standar agar jelas dibaca
-if (typeof document !== 'undefined') document.documentElement.style.fontVariantNumeric = 'lining-nums';
+// angka sejajar, baris judul seimbang (tidak menyisakan satu kata), kerning dan ligatur aktif
+if (typeof document !== 'undefined') Object.assign(document.documentElement.style, {fontVariantNumeric: 'lining-nums', textWrap: 'balance', textRendering: 'optimizeLegibility'});
 
 import {Video} from './Video';
 import {Thumbnail} from './Thumbnail';

@@ -58,6 +58,27 @@ const bayang = (g: CanvasRenderingContext2D) => {
 };
 
 const NAMA_FOTO = ['T01-kayu', 'T02-dinding', 'T03-gabus', 'T04-kulit', 'K01-london'];
+// benda foto (public/foto/p-*.webp) dipakai sebagai bukti di papan dan barang di meja
+const BENDA = ['p-peta', 'p-sidik', 'p-rahasia', 'p-kaca', 'p-pipa', 'p-catatan', 'p-kamera'];
+const useBenda = () => {
+  const [b, setB] = useState<Record<string, THREE.Texture> | null>(null);
+  const [tunggu] = useState(() => delayRender('benda ruang'));
+  useEffect(() => {
+    const l = new THREE.TextureLoader();
+    Promise.all(BENDA.map((n) => l.loadAsync(staticFile(`foto/${n}.webp`)))).then((ts) => {
+      ts.forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; });
+      setB(Object.fromEntries(ts.map((t, k) => [BENDA[k], t])));
+      continueRender(tunggu);
+    });
+  }, []);
+  return b;
+};
+// gambar benda rebah/menempel, proporsi asli, tepi tembus pandang
+const Potongan: React.FC<{map: THREE.Texture; l: number; pos: V; r?: V}> = ({map, l, pos, r}) => {
+  const g = map.image as {width: number; height: number}, k = l / Math.max(g.width, g.height);
+  return <mesh position={pos} rotation={r}><planeGeometry args={[g.width * k, g.height * k]} /><meshBasicMaterial map={map} transparent alphaTest={0.05} /></mesh>;
+};
+
 const useFoto = () => {
   const ada = NAMA_FOTO.filter((n) => (daftar.ada as string[]).includes(n));
   const [foto, setFoto] = useState<Record<string, THREE.Texture> | null>(ada.length ? null : {});
@@ -126,7 +147,7 @@ const Kota: React.FC<{foto?: THREE.Texture; T: any}> = ({foto, T}) => {
 };
 
 // ---------- isi ruangan ----------
-const Ruangan: React.FC<{foto: Record<string, THREE.Texture>; lembar: {slot: Slot; isi: any; no: number}[]}> = ({foto, lembar}) => {
+const Ruangan: React.FC<{benda: Record<string, THREE.Texture>; foto: Record<string, THREE.Texture>; lembar: {slot: Slot; isi: any; no: number}[]}> = ({benda, foto, lembar}) => {
   const T = useMemo(() => ({
     lantai: kanvas(512, 512, serat('#7a5130', '#2f1d0c', 6), 'lantai', [3, 3]),
     kayu: kanvas(512, 512, serat('#6b4421', '#2f1d0c', 0), 'kayu'),
@@ -143,6 +164,7 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>; lembar: {slot: Slo
   const [gBelakang, gKusen] = useMemo(() => [uvDunia(new THREE.ShapeGeometry(bentukDinding(), 40)), new THREE.ExtrudeGeometry(bentukKusen(), {depth: 0.16, bevelEnabled: false, curveSegments: 40})], []);
   // foto bukti kecil di tepi atas dan bawah papan; tengahnya untuk tiga lembar kasus
   const kartu = [[-0.82, 0.8, 0], [-0.2, 0.83, 1], [0.45, 0.79, 2], [0.95, 0.82, 0], [-0.9, -0.8, 1], [0.3, -0.83, 0], [0.9, -0.78, 2]];
+  const BUKTI_PAPAN = ['p-peta', 'p-sidik', 'p-rahasia', 'p-kamera'];
   const benang = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6], [6, 3]];
   return (
     <group>
@@ -176,14 +198,15 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>; lembar: {slot: Slo
         <Kotak s={[2.3, 2.0, 0.02]} pos={[0, 0, 0.035]} map={foto['T03-gabus'] ?? T.gabus} k={1} />
         {kartu.map(([x, y, j], n) => (
           <group key={n} position={[x, y, 0.07 + n * 0.001]} rotation={[0, 0, (random(`m${n}`) - 0.5) * 0.3]}>
-            <Datar s={[0.32, 0.34]} pos={[0.02, -0.03, -0.012]} map={T.bayang} o={0.8} />
-            <Kotak s={[0.24, 0.27, 0.008]} pos={[0, 0, 0]} map={T.k[j]} />
-            <mesh position={[0, 0.11, 0.02]}><sphereGeometry args={[0.024, 16, 12]} /><meshStandardMaterial color={n % 3 ? MERAH : EMAS} roughness={0.35} metalness={0.4} /></mesh>
+            <Datar s={[0.43, 0.46]} pos={[0.02, -0.03, -0.012]} map={T.bayang} o={0.8} />
+            <Datar s={[0.34, 0.37]} pos={[0, 0, 0]} w="#f8f2e2" />
+            <Potongan map={benda[BUKTI_PAPAN[n % BUKTI_PAPAN.length]]} l={0.31} pos={[0, -0.018, 0.006]} />
+            <mesh position={[0, 0.155, 0.02]}><sphereGeometry args={[0.026, 16, 12]} /><meshStandardMaterial color={n % 3 ? MERAH : EMAS} roughness={0.35} metalness={0.4} /></mesh>
           </group>
         ))}
         {benang.map(([a, b], n) => {
           const [x1, y1] = kartu[a], [x2, y2] = kartu[b], dx = x2 - x1, dy = y2 - y1;
-          return <Kotak key={n} s={[Math.hypot(dx, dy), 0.011, 0.008]} pos={[(x1 + x2) / 2, (y1 + y2) / 2 + 0.11, 0.03]} r={[0, 0, Math.atan2(dy, dx)]} w={MERAH} />;
+          return <Kotak key={n} s={[Math.hypot(dx, dy), 0.011, 0.008]} pos={[(x1 + x2) / 2, (y1 + y2) / 2 + 0.155, 0.03]} r={[0, 0, Math.atan2(dy, dx)]} w={MERAH} />;
         })}
       </group>
       {/* meja */}
@@ -203,12 +226,11 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>; lembar: {slot: Slo
         <Tabung a={[0.15, 0.15, 0.46, 28]} pos={[0.04, 0.47, 0.03]} r={[0, 0, Math.PI / 2]} w="#e8b84a" nyala="#8a5a12" k={0.35} />
         <pointLight position={[0.05, 0.3, 0.12]} intensity={1.6} distance={3.5} color="#ffd27a" />
       </group>
-      {/* kaca pembesar */}
-      <group position={[1.18, 0.93, 0.42]} rotation={[-Math.PI / 2, 0, -0.7]}>
-        <mesh><torusGeometry args={[0.15, 0.022, 14, 40]} /><meshStandardMaterial color={EMAS} metalness={0.75} roughness={0.3} /></mesh>
-        <mesh><circleGeometry args={[0.14, 36]} /><meshStandardMaterial color="#fff4d6" transparent opacity={0.28} roughness={0.05} /></mesh>
-        <Tabung a={[0.028, 0.034, 0.3]} pos={[0, -0.31, 0]} w={WALNUT} />
-      </group>
+      {/* barang bukti rebah di meja */}
+      <Potongan map={benda['p-kaca']} l={0.5} pos={[1.17, 0.918, 0.44]} r={[-Math.PI / 2, 0, 0.3]} />
+      <Potongan map={benda['p-sidik']} l={0.34} pos={[1.17, 0.916, 0.03]} r={[-Math.PI / 2, 0, -0.2]} />
+      <Potongan map={benda['p-rahasia']} l={0.4} pos={[-1.18, 0.916, 0.02]} r={[-Math.PI / 2, 0, 0.18]} />
+      <Potongan map={benda['p-pipa']} l={0.27} pos={[-1.22, 0.919, -0.22]} r={[-Math.PI / 2, 0, 0.1]} />
       {/* buku, kertas, cangkir, jam saku, pena */}
       {[[MERAH, 0], [KARAMEL, 1], ['#4f5a2a', 2]].map(([w, n]) => (
         <group key={n as number} position={[1.2, 0.95 + (n as number) * 0.09, -0.3]} rotation={[0, (n as number) * 0.22 - 0.2, 0]}>
@@ -220,7 +242,7 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>; lembar: {slot: Slo
       <Tabung a={[0.095, 0.095, 0.01]} pos={[1.3, 1.078, -0.55]} w="#3a2110" k={0.2} />
       <Tabung a={[0.1, 0.1, 0.035]} pos={[-1.2, 0.93, 0.55]} w={EMAS} m={0.8} k={0.3} />
       <Tabung a={[0.082, 0.082, 0.004]} pos={[-1.2, 0.95, 0.55]} w={KREM} />
-      <Tabung a={[0.014, 0.014, 0.42]} pos={[-1.18, 0.925, 0.16]} r={[0, 1.2, Math.PI / 2]} w={TINTA} k={0.3} />
+      <Tabung a={[0.014, 0.014, 0.42]} pos={[-1.18, 0.925, 0.33]} r={[0, 1.45, Math.PI / 2]} w={TINTA} k={0.3} />
       {lembar.map((l) => <LembarKasus key={l.slot.id} {...l} bayang={T.bayang} />)}
       {/* kursi di belakang meja */}
       <group position={[-0.25, 0, -1.15]} rotation={[0, 0.25, 0]}>
@@ -275,9 +297,14 @@ export const Ruang3D: React.FC<{adegan: any[]; diam?: Stasiun}> = ({adegan, diam
   const f = useCurrentFrame();
   const {width: w, height: h, fps} = useVideoConfig();
   const foto = useFoto();
+  const benda = useBenda();
   const [huruf, setHuruf] = useState(false);
   const [tunggu] = useState(() => delayRender('huruf lembar'));
-  useEffect(() => { document.fonts.ready.then(() => { setHuruf(true); continueRender(tunggu); }); }, [tunggu]);
+  useEffect(() => {
+    const contoh = 'Aaبت';
+    Promise.all(['900 56px Fraunces', '500 34px "Libre Franklin"', '700 30px "Courier Prime"', '700 40px "Noto Naskh Arabic"', '56px "Bebas Neue"'].map((h) => document.fonts.load(h, contoh)))
+      .then(() => { setHuruf(true); continueRender(tunggu); });
+  }, [tunggu]);
   let i = 0;
   adegan.forEach((a, k) => { if (f >= Math.round(a.mulai * fps)) i = k; });
   // isi tiap lembar: adegan TERAKHIR yang memakainya sebelum adegan ini (yang sedang dibuka tetap bersih)
@@ -292,13 +319,13 @@ export const Ruang3D: React.FC<{adegan: any[]; diam?: Stasiun}> = ({adegan, diam
   const K = 0.75;
   return (
     <AbsoluteFill style={{background: WALNUT}}>
-      {foto ? (
+      {foto && benda ? (
         <div style={{width: Math.round(w * K), height: Math.round(h * K), transformOrigin: '0 0', transform: `scale(${w / Math.round(w * K)}, ${h / Math.round(h * K)})`}}>
         <ThreeCanvas width={Math.round(w * K)} height={Math.round(h * K)} flat camera={{fov: fov(w, h), near: 0.1, far: 60}}>
           <Kamera p={pose} />
           <hemisphereLight args={['#fff0cf', '#6b4421', 1.9]} />
           <directionalLight position={[2.5, 4.5, 2]} intensity={1.25} color="#ffe2a8" />
-          <Ruangan foto={foto} lembar={lembar} />
+          <Ruangan benda={benda} foto={foto} lembar={lembar} />
         </ThreeCanvas>
         </div>
       ) : null}

@@ -13,7 +13,7 @@ export const REMBES = 16; // frame rembesan halaman baru; halaman lama ditahan s
 
 export const TEMA_SINEMA: Tema = {
   latar: '#f0ede6', latar2: '#e3dfd5', teks: '#1d1a16', aksen: '#8e1b12',  // latar = warna opening-3s (0xf0ede6)
-  judul: '"Playfair Display", Cairo, serif', isi: 'Montserrat, Cairo, sans-serif', motif: '',
+  judul: '"Fraunces", Cairo, serif', isi: 'Libre Franklin, Cairo, sans-serif', motif: '',
 };
 
 export const sinemaAktif = (p: any) => p.sinema !== false;

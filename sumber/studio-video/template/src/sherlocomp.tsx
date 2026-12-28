@@ -61,7 +61,7 @@ export const Sherlocomp: React.FC<{tinggi: number; cermin?: boolean; diam?: bool
         </g>
         {TANDA[nama] ? (
           <g transform={`translate(95 150) scale(${cermin ? -aksi : aksi} ${aksi}) rotate(${Math.sin(f / 9) * 7})`}>
-            <text textAnchor="middle" y={50} fontFamily='"Playfair Display", serif' fontWeight={800} fontSize={210} fill={nama === 'kaget' ? '#8e1b12' : '#45413b'} stroke="#f0ede6" strokeWidth={14} paintOrder="stroke">{TANDA[nama]}</text>
+            <text textAnchor="middle" y={50} fontFamily='"Fraunces", serif' fontWeight={800} fontSize={210} fill={nama === 'kaget' ? '#8e1b12' : '#45413b'} stroke="#f0ede6" strokeWidth={14} paintOrder="stroke">{TANDA[nama]}</text>
           </g>
         ) : null}
       </svg>

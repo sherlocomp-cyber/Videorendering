@@ -43,8 +43,8 @@ dan tanpa riset topik tutorial.
 4. **Mudah dipahami dan menahan perhatian** (`references/mutu.md`).
 5. **Deskripsi siap copy**: teks polos di blok kode dalam balasan (ada tombol salin); salinannya ikut di dalam zip.
 
-6. **Huruf harus terbaca di layar HP.** Judul dan label memakai Playfair Display (serif tegas),
-   isi Montserrat, Arab Cairo. Bebas Neue hanya untuk judul sampul, cap, dan label bukti (huruf besar, pendek). Dilarang memakai huruf kaligrafi/tulisan sambung/mesin tik kusam
+6. **Huruf harus terbaca di layar HP.** Judul memakai Fraunces (serif tegas),
+   isi Libre Franklin, Arab Noto Naskh Arabic (harakat jelas; otomatis dibesarkan). Bebas Neue hanya untuk judul sampul, cap, dan label bukti (huruf besar, pendek). Dilarang memakai huruf kaligrafi/tulisan sambung/mesin tik kusam
    (Pinyon Script, Special Elite, IM Fell, dsb.): hurufnya sulit dibaca di ukuran kecil. Label
    `kaligrafi` tetap tampil bergaya (miring, merah, bergaris tulis) tetapi memakai huruf serif tebal.
    Teks apa pun yang membawa informasi minimal 40 px pada kanvas 1080 lebar.

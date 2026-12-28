@@ -15,7 +15,8 @@ hijau tua `#1f5c4d` hanya untuk "benar", kuning untuk pita. Jangan menambah warn
 - Lembar bukti, selotip, paku, dan benang sudah otomatis: jangan menambah bingkai atau hiasan sendiri.
 - Kartu di dalam lembar bersudut kecil (10 px), bayangan keras bergeser.
 - Teks selalu di atas krem, merah tua, atau hijau tua (putih hanya di atas merah/hijau), tidak langsung di atas kraft.
-- Huruf Playfair Display / Montserrat / Cairo; Bebas Neue hanya sampul, cap, label.
+- Huruf: Fraunces (judul), Libre Franklin (isi), Noto Naskh Arabic (Arab), Courier Prime (nomor berkas di kertas);
+  Bebas Neue hanya sampul, cap, label.
 
 ## Kritik 3 detik (isi di PRODUKSI.md bagian 6; sebelum paket dari storyboard, di putaran revisi dari `cek.jpg` rilis)
 Bayangkan atau lihat `cek.jpg` dalam ukuran kecil dan jawab: (1) mana fokusnya dalam 1 detik? (2) adakah ruang kosong yang
