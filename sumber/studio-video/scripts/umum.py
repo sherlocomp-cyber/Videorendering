@@ -13,14 +13,14 @@ def punya_audio(f):
     return bool(jalan(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", f]).strip())
 
 def browser():
-    """Argumen --browser-executable bila ada Chromium lokal (sandbox Claude tidak bisa mengunduh)."""
+    """Argumen peramban: WebGL lewat CPU (ruang 3D), plus --browser-executable bila ada Chromium lokal."""
     for pola in ["/opt/pw-browsers/chromium_headless_shell-*/*/headless_shell",
                  "/opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell",
                  os.path.expanduser("~/.cache/ms-playwright/chromium_headless_shell-*/*/*headless*shell")]:
         h = sorted(glob.glob(pola))
         if h:
-            return ["--browser-executable=" + h[-1]]
-    return []
+            return ["--gl=swangle", "--browser-executable=" + h[-1]]
+    return ["--gl=swangle"]
 
 def baca(proyek):
     with open(os.path.join(proyek, "src", "proyek.json"), encoding="utf-8") as f:

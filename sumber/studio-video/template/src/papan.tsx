@@ -10,6 +10,7 @@ import {Ruang, useRuang} from './tata';
 import {kamera as gerakKamera} from './kamera';
 import {pakaiSelam, titikFokus} from './selam';
 import {latarUntuk, transisiUntuk} from './pilihVisual';
+import {Ruang3D, ruangAktif} from './ruang';
 import {Lingkungan} from './lingkungan';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -160,6 +161,7 @@ const LatarKantor: React.FC<{benih: string; i: number; mulai: number}> = ({benih
 };
 
 export const PapanLatar: React.FC<{benih: string; i: number; mulai: number; a?: any}> = ({a, ...q}) => {
+  if (ruangAktif(a)) return <Ruang3D adegan={(p as any).adegan} diam="wide" />;
   const nama = latarUntuk(a, p);
   return nama === 'kantor' ? <LatarKantor {...q} /> : <Lingkungan nama={nama} {...q} />;
 };
@@ -181,11 +183,14 @@ export const HalamanPapan: React.FC<{i: number; a?: any; sebelum?: any; lanjut?:
   const [fx, fy] = titikFokus(a, w, h);
   const isi = (
     <AbsoluteFill style={{overflow: 'hidden', transformOrigin: `${fx}px ${fy}px`, scale: String(1 + 0.24 * dorong)}}>
-      <PapanLatar benih={benih} i={i} mulai={mulai} a={a} />
+      {ruangAktif(a) ? null : <PapanLatar benih={benih} i={i} mulai={mulai} a={a} />}
       <AbsoluteFill style={{transform: kamera}}>{children}</AbsoluteFill>
-      <Depan mulai={mulai} />
+      {ruangAktif(a) ? null : <Depan mulai={mulai} />}
     </AbsoluteFill>
   );
+  // di ruang foto, perpindahan adalah gerak kamera (RuangFoto), bukan sapuan halaman
+  // ruang 3D: satu kanvas di Video.tsx; halaman hanya membawa isi, yang lama memudar saat kamera berangkat
+  if (ruangAktif(a)) return <AbsoluteFill style={{opacity: lanjut ? interpolate(f, [dur - 6, dur + 2], [1, 0], clamp) : 1}}>{isi}</AbsoluteFill>;
   if (masuk >= 1) return isi;
   if (jenisMasuk === 'selam' && sebelum) { // lensa terbuka dari bukti adegan sebelumnya
     const [x, y] = titikFokus(sebelum, w, h);

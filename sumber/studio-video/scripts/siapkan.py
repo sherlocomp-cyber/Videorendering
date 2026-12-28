@@ -22,7 +22,7 @@ if "--perbarui-mesin" in sys.argv:
     shutil.copytree(os.path.join(SKILL, "scripts"), os.path.join(P, "scripts"), dirs_exist_ok=True, ignore=shutil.ignore_patterns(*PERAWATAN))
     print("mesin diperbarui")
 if not os.path.exists(os.path.join(P, "package.json")):
-    shutil.copytree(os.path.join(SKILL, "template"), P, dirs_exist_ok=True, ignore=shutil.ignore_patterns("node_modules", "foto.pak"))
+    shutil.copytree(os.path.join(SKILL, "template"), P, dirs_exist_ok=True, ignore=shutil.ignore_patterns("node_modules", "foto.pak", "ruang"))
     shutil.copytree(os.path.join(SKILL, "scripts"), os.path.join(P, "scripts"), dirs_exist_ok=True, ignore=shutil.ignore_patterns(*PERAWATAN))
 # versi mesin dan daftar nama brand ikut ke proyek (proyek tidak membawa folder brand/)
 shutil.copy(os.path.join(SKILL, "VERSI"), os.path.join(P, "VERSI"))
@@ -39,6 +39,17 @@ with open(os.path.join(SKILL, "template", "foto.pak"), "rb") as pak:
         # yang hilang selalu dipulihkan; --perbarui-mesin juga mengganti versi lama
         if "--perbarui-mesin" in sys.argv or not os.path.exists(t):
             with open(t, "wb") as o: o.write(isi)
+# ruang 3D: tekstur dan panorama ke public/ruang, benda p-* menimpa stiker lama
+RUANG = os.path.join(SKILL, "template", "ruang")
+ada = []
+for f in sorted(os.listdir(RUANG)) if os.path.isdir(RUANG) else []:
+    n, e = os.path.splitext(f)
+    if e != ".webp": continue
+    ke = "foto" if n.startswith("p-") else "ruang"
+    os.makedirs(os.path.join(pub, ke), exist_ok=True)
+    shutil.copy(os.path.join(RUANG, f), os.path.join(pub, ke, f))
+    if ke == "ruang": ada.append(n)
+with open(os.path.join(P, "src", "ruang.json"), "w", encoding="utf-8") as o: json.dump({"ada": ada}, o)
 asset = list(args[1:])
 if LENGKAP:
     brand = os.path.join(SKILL, "brand")

@@ -83,6 +83,8 @@ brief, cerita, shot, gerak, tokoh, aset, teks, warna, audio, dan QC.
 | Banyak subtitle, infografis, atau teks bergerak | `typography-motion-graphics.md` |
 
 ## Dunia detektif
+Ruang detektif 3D (meja, papan kasus, jendela London): `references/papan.md`; aset dan prompt Google Flow:
+`references/aset-ruang.md`.
 Utamakan aset dan adegan bertema penyelidikan (peragaan bergerak, papan bukti, berkas, kaca pembesar, jejak,
 telegram, sfx, musik): `references/detektif.md`. Untuk teknik Remotion lanjutan, pakai skill
 resmi Remotion (`remotion-best-practices`) bila terpasang.

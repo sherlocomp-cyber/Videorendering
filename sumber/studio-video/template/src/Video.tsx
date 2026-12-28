@@ -18,6 +18,7 @@ import {Isi, Pas, Ruang, pakaiTokoh, tata, useRuang} from './tata';
 import {Kepala} from './kepala';
 import {PanelTeks} from './panel';
 import {gerakTokoh} from './gerak';
+import {Ruang3D, ruangAktif} from './ruang';
 import {Baki, HalamanPapan, Lembar, adaBaki, TEMA_PAPAN, papanAktif, stiker} from './papan';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -298,6 +299,7 @@ export const Video = () => {
   return (
     <AbsoluteFill>
       {sinema ? null : <Latar t={t} motif={(p as any).motif ?? t.motif ?? ''} benih={p.judul} />}
+      {papan && (p.adegan as any[]).some((a) => ruangAktif(a)) ? <Ruang3D adegan={p.adegan} /> : null}
       {p.adegan.map((a: any, i: number) => {
         const from = Math.round(a.mulai * fps);
         const dur = Math.max(1, Math.round(a.selesai * fps) - from);

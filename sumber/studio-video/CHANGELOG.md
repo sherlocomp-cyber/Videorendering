@@ -1,3 +1,8 @@
+## v51.0 — Satu ruang detektif 3D, satu kamera
+- Ruangan Three.js: meja, papan kasus, jendela London, rak, kursi; kamera berjalan tanpa potongan.
+- Tekstur dan panorama Google Flow opsional lewat `tambahan/`; benda `p-*` tetap didukung.
+- Butuh `three`, `@react-three/fiber`, `@remotion/three`.
+
 ## v49.0 — Gerak tokoh, sambungan objek, animasi teks, donat, bunyi transisi, rapor mutu
 - Tokoh bernapas, condong ke isi, dan mengangguk (`gerak.tsx`).
 - Benda yang sama di dua adegan berurutan terbawa ke adegan berikutnya.

@@ -41,3 +41,17 @@ export const transisiUntuk = (ad: any[], i: number): NamaTransisi => {
   const k = (i - 1) % giliran.length;
   return giliran[k] === tadi ? giliran[(k + 1) % giliran.length] : giliran[k];
 };
+
+// Sudut ruang detektif per adegan. adegan.stasiun menimpa pilihan otomatis.
+export const STASIUN = ['wide', 'meja', 'papan', 'jendela'] as const;
+export type Stasiun = (typeof STASIUN)[number];
+export const stasiunUntuk = (ad: any[], i: number): Stasiun => {
+  const a = ad[i] ?? {};
+  if ((STASIUN as readonly string[]).includes(a.stasiun)) return a.stasiun;
+  if (i === 0) return 'wide';
+  if (i === ad.length - 1 || a.jenis === 'penutup' || a.jenis === 'ajakan') return 'jendela';
+  const pilih: Stasiun = BUKTI.includes(a.jenis) ? 'papan' : 'meja';
+  // tiga adegan beruntun di sudut yang sama terasa diam: ganti sudut
+  if (i > 2 && stasiunUntuk(ad, i - 1) === pilih && stasiunUntuk(ad, i - 2) === pilih) return pilih === 'meja' ? 'papan' : 'meja';
+  return pilih;
+};

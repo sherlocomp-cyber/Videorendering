@@ -28,3 +28,10 @@ Kolase investigasi: semua digambar kode di `src/papan.tsx`, tanpa gambar berhak 
 - `custom.tsx` digambar di dalam lembar: latarnya terang, ukur dengan `useRuang()`, jangan memakai posisi layar.
 
 Sejak v47: tanpa bingkai kertas. Latar = ruang detektif; isi adegan hanya diberi cahaya lembut.
+
+## Satu ruang detektif 3D (v51, bawaan)
+`src/ruang.tsx`: satu ruangan Three.js dan satu kamera tanpa potongan. `wide` (pembuka), `meja`, `papan` (adegan bukti),
+`jendela` London (penutup). Timpa per adegan dengan `"stasiun": "papan"`. Adegan atau proyek yang memberi `latar`, atau
+`"ruang": false`, memakai latar gambar lama. Di ruang ini `transisi` diabaikan (pindah = gerak kamera).
+Kamera butuh sekitar 1 detik untuk berpindah: beri tiap adegan minimal 2,5 detik.
+Aset tekstur opsional: `references/aset-ruang.md`.

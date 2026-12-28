@@ -45,9 +45,46 @@ def pasang_paket():
                 print("dipasang:", n)
         subprocess.run(["git", "rm", "-q", "-f", "--", zf], check=True)
 
+PELAT = ("T01-kayu", "T02-dinding", "T03-gabus", "T04-kulit", "K01-london")
+BENDA = ("ampul berkas bukti catatan jam kaca kamera laptop lentera map panel peta pipa rahasia seru sidik tanya "
+         "target tas teropong topi").split()
+TEMBUS = ("p-",)  # wajib berlatar transparan (atau magenta polos)
+
+def pasang_ruang():
+    """tambahan/T01-kayu.png dst. (hasil Google Flow) -> template/ruang/*.webp yang ringan."""
+    if not os.path.isdir(T): return
+    nama_sah = {*PELAT, *("p-" + b for b in BENDA)}
+    berkas = [f for f in sorted(os.listdir(T))
+              if os.path.splitext(f)[0] in nama_sah and os.path.splitext(f)[1].lower() in (".png", ".jpg", ".jpeg", ".webp")]
+    if not berkas: return
+    try:
+        from PIL import Image
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow"], check=True)
+        from PIL import Image
+    os.makedirs(f"{S}/template/ruang", exist_ok=True)
+    for f in berkas:
+        n = os.path.splitext(f)[0]
+        g = Image.open(f"{T}/{f}").convert("RGBA")
+        if n.startswith(TEMBUS):
+            if g.getchannel("A").getextrema()[0] == 255:  # tidak transparan: buang latar magenta
+                g.putdata([(r, v, b, 0) if r > 180 and b > 180 and v < 90 else (r, v, b, a) for r, v, b, a in g.getdata()])
+            if g.getchannel("A").getextrema()[0] == 255:
+                sys.exit(f"::error::{f}: latarnya tidak transparan dan bukan magenta polos")
+        if n.startswith("p-"):
+            g = g.crop(g.getchannel("A").point(lambda a: 255 if a > 12 else 0).getbbox())
+            g.thumbnail((720, 720), Image.LANCZOS)
+        else:
+            g.thumbnail((2048, 2048) if n.startswith("K") else (1024, 1024), Image.LANCZOS)
+            g = g.convert("RGB")
+        g.save(f"{S}/template/ruang/{n}.webp", quality=86, method=6)
+        subprocess.run(["git", "rm", "-q", "-f", "--", f"{T}/{f}"], check=True)
+        print("ruang:", f)
+
 def main():
     pasang_paket()
     tambal()
+    pasang_ruang()
     os.makedirs(f"{S}/repo/runner", exist_ok=True)
     shutil.copy(__file__, f"{S}/repo/runner/tambahan.py")
     if not os.path.isdir(T): return
