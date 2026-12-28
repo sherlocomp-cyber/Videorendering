@@ -39,6 +39,7 @@ button:hover,a.btn:hover{filter:brightness(1.15)}:focus-visible{outline:2px soli
 .card.active{border-color:var(--gold);background:#202b3a}.num{color:var(--gold);font-weight:800;font-size:12px;min-width:30px}
 .mid{flex:1;min-width:0}.card-title{font-weight:700;display:block}.card small{color:var(--muted);display:block;margin-top:3px}
 .tag{font-size:11px;font-weight:800;padding:3px 7px;border-radius:20px;white-space:nowrap}
+.tags{display:grid;gap:4px}.queue{padding:10px 12px;margin-bottom:12px;background:#151f2e;border:1px solid var(--line);border-radius:14px}.queue summary{cursor:pointer;font-weight:700;min-height:32px}.qrow{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}textarea{width:100%;background:#0c131e;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font:inherit;font-size:16px}
 .done{color:#7ce0ad;background:#143b2b}.todo{color:#ffca85;background:#49331b}
 .detail{padding:16px;position:sticky;top:12px}.caseid{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:.1em}
 .detail h2{font-size:22px;line-height:1.2;margin:7px 0}.muted,.note{color:var(--muted)}.note{font-size:12px}
@@ -61,13 +62,14 @@ button:hover,a.btn:hover{filter:brightness(1.15)}:focus-visible{outline:2px soli
 <div class="eyebrow">SHERLOCOMP • CLASSROOM INVESTIGATION UNIT</div>
 <h1>Pustaka Kasus<br><span>Case Tracker</span></h1>
 <div class="sub">TLAC 3.0, Al-Hikam, serta tutorial HP dan laptop (maks. 3 menit). Buka kasus, buat audio di NotebookLM, buat video di Claude, lalu tandai progres.</div>
-<div class="stats"><div class="stat"><b id="total">0</b><span>Total kasus</span></div><div class="stat"><b id="completed">0</b><span>Sudah dikerjakan</span></div><div class="stat"><b id="remaining">0</b><span>Belum dikerjakan</span></div></div>
+<div class="stats"><div class="stat"><b id="total">0</b><span>Total kasus</span></div><div class="stat"><b id="completed">0</b><span>Video Claude selesai</span></div><div class="stat"><b id="audioDone">0</b><span>Audio NotebookLM selesai</span></div></div>
 <div class="progress" id="prog" role="progressbar" aria-label="Progres" aria-valuemin="0" aria-valuemax="100"><div class="bar" id="bar"></div></div>
 <div class="tabs"><button id="btlac">Teach Like a Champion (70)</button><button id="bhikam">Al-Hikam (266)</button><button id="bhp">Tutorial HP (100)</button><button id="blaptop">Tutorial Laptop (100)</button><button id="bcuan">Cuan Medsos (100)</button></div>
 <div class="top"><button class="primary" id="next">Lanjut kasus berikutnya</button></div>
 </header>
 <main>
-<div class="toolbar"><input id="search" type="search" placeholder="Cari nomor, judul, teknik…" aria-label="Cari kasus"><select id="filter" aria-label="Saring status"><option value="all">Semua</option><option value="todo">Belum</option><option value="done">Selesai</option></select></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Cari nomor, judul, teknik…" aria-label="Cari kasus"><select id="filter" aria-label="Saring status"><option value="all">Semua</option><option value="noa">Audio belum</option><option value="nov">Video belum</option><option value="ready">Audio ada, video belum</option><option value="done">Keduanya selesai</option></select></div>
+<details class="queue" id="queue"><summary>Antrean gabungan untuk PC (<span id="qn">0</span> video)</summary><p class="note">Buka kasus &gt; tab Video &gt; “+ Antrean”. Pengaturan tiap video dikunci saat ditambahkan. Hasilnya satu zip berisi RENDER-SEMUA.bat. Saran: 2–4 video per chat.</p><div id="qlist"></div><textarea id="qown" rows="3" placeholder="Atau tempel prompt video buatan sendiri…" aria-label="Prompt sendiri"></textarea><div class="actions"><button id="qadd">Tambah prompt sendiri</button><button class="primary" id="qcopy">Salin prompt gabungan</button><button id="qclear">Kosongkan</button></div></details>
 <div class="layout"><section class="list" id="list"></section><section class="detail" id="detail" aria-live="polite"></section></div>
 <div class="actions"><button id="export">Cadangkan progres</button><button id="importBtn">Pulihkan progres</button><button id="reset">Reset status</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 <p class="note">Status tersimpan di perangkat ini saja. Cadangkan sebelum ganti HP atau menghapus data browser.</p>
@@ -417,11 +419,14 @@ const $=id=>document.getElementById(id);
 const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 let statuses={};try{statuses=JSON.parse(read(KEY))||{}}catch(e){}
-const initial=c=>c.case.includes('-TLAC-')&&START_DONE.includes(c.n)?'done':'todo';
-ALL.forEach(c=>{if(statuses[c.case]!=='done'&&statuses[c.case]!=='todo')statuses[c.case]=initial(c)});
+const KEY2=KEY+'_v2';
+const initial=c=>{const d=c.case.includes('-TLAC-')&&START_DONE.includes(c.n)?1:0;return{a:d,v:d}};
+const norm=x=>x==='done'?{a:1,v:1}:x==='todo'?{a:0,v:0}:x&&typeof x==='object'?{a:x.a?1:0,v:x.v?1:0}:null;
+let baru={};try{baru=JSON.parse(read(KEY2))||{}}catch(e){}
+ALL.forEach(c=>{statuses[c.case]=norm(baru[c.case])||norm(statuses[c.case])||initial(c)});
 let book=Object.hasOwn(BOOKS,read(KEY+'_book'))?read(KEY+'_book'):'tlac',cases=BOOKS[book];
 const lastKey=()=>book==='tlac'?LAST:LAST+'_'+book;
-const nextTodo=after=>cases.find(c=>c.n>after&&statuses[c.case]==='todo')||cases.find(c=>statuses[c.case]==='todo');
+const nextTodo=after=>cases.find(c=>c.n>after&&!(statuses[c.case].a&&statuses[c.case].v))||cases.find(c=>!(statuses[c.case].a&&statuses[c.case].v));
 let selected=cases.find(c=>c.case===read(lastKey()))||nextTodo(0)||cases[0];
 const wide=matchMedia('(min-width:761px)');
 
@@ -432,12 +437,21 @@ const OPTS={
   durasi:['Durasi',{audio:'Ikuti audio',d60:'±60 detik',d90:'±90 detik',d180:'±3 menit'}],
   mode:['Mode video',{hikmah:'Hikmah',edukasi:'Edukasi',investigasi:'Investigasi',tutorial:'Tutorial'}],
   tokoh:['Tokoh',{sherlocomp:'Sherlocomp',sherlocompa:'Sherlocompa (berhijab)'}],
+  render:['Render di',{gh:'GitHub (zip ke jobs/)',pc:'PC (zip + RENDER.bat)'}],
   alur:['Persetujuan',{auto:'Otomatis sampai zip',cek:'Tampilkan storyboard dulu'}]
 };
-let view='nlm',vopt={bahan:'audio',platform:'tiktok',durasi:'audio',mode:'edukasi',tokoh:'sherlocomp',alur:'auto'};
+let view='nlm',vopt={bahan:'audio',platform:'tiktok',durasi:'audio',mode:'edukasi',tokoh:'sherlocomp',render:'gh',alur:'auto'};
 try{const o=JSON.parse(read(VKEY))||{};for(const k in OPTS)if(Object.hasOwn(OPTS[k][1],o[k]))vopt[k]=o[k]}catch(e){}
 if(book==='hikam')vopt.mode='hikmah';else if(isTut()){vopt.mode='tutorial';view='video'}else if(vopt.mode==='hikmah')vopt.mode='edukasi';
-function videoPrompt(c){
+const PCINFO=`TARGET RENDER: PC SAYA (Windows), bukan GitHub
+• Buat paket dengan paket.py milik skill memakai opsi --pc (lihat references/render-pc.md): ikut aset brand dan RENDER.bat.
+• Bila skill yang terpasang belum punya --pc (di bawah v57), beri tahu saya untuk memasang studio-video terbaru dari rilis skill-terbaru di repo videorendering. Jangan diam-diam membuat zip GitHub.`;
+function videoPrompt(c,target=vopt.render){
+  const t=basePrompt(c);
+  if(target!=='pc')return t+'\n\nTARGET RENDER: GitHub. Satu zip untuk diunggah ke folder jobs/ repo videorendering.';
+  return t.replace('dirender di repo videorendering','dirender di PC saya').replace(/(\S+?)\.zip/g,'$1-pc.zip')+'\n\n'+PCINFO;
+}
+function basePrompt(c){
   if(isTut())return tutorialPrompt(c);
   const L=k=>OPTS[k][1][vopt[k]],ada=vopt.bahan==='audio',slug=(book==='hikam'?'hikam-':'tlac-')+String(c.n).padStart(3,'0');
   const durasi=vopt.durasi==='audio'?(ada?'ikuti panjang audio':'tentukan yang terbaik sesuai isi'):L('durasi');
@@ -476,6 +490,38 @@ CATATAN PENTING
 • Hasil akhir: satu zip ${slug}.zip, plus deskripsi siap salin per platform. Jangan render di chat.`;
 }
 
+const MKEY=KEY+'_menit';
+const sah=m=>m>=0.5&&m<=15;
+let menit=parseFloat(read(MKEY));if(!sah(menit))menit=3;
+function nlmPrompt(c){
+  const max=Math.round(menit*130),min=Math.round(max*.8),giliran=Math.max(4,Math.round(menit*6)),poin=menit<=1.5?1:menit<=3?2:menit<=6?3:5;
+  const m=String(menit).replace('.',',');
+  let t=c.prompt.replace(/ \((?:target 2 menit, jangan lebih dari 3|maksimal 3 menit)\)/,'').replace(/^BUAT AUDIO OVERVIEW PENDEK/,'BUAT AUDIO OVERVIEW').replace(', sekitar 350-420 kata','').replace('rekap 10 detik','rekap satu kalimat');
+  if(book==='tlac'){
+    const i=t.indexOf('METODE INVESTIGASI'),j=t.indexOf('STANDAR AKURASI');
+    t=t.slice(0,i)+`ALUR (hanya ini)\n1. Hook: pertanyaan misteri, langsung tanpa salam.\n2. ${poin} temuan terpenting dari buku.\n3. Satu contoh kelas MI/SD yang singkat.\n4. Putusan: satu tindakan praktis dan satu kalimat penutup.\n\n`+t.slice(j);
+  }
+  return `BATAS DURASI (aturan paling utama, mengalahkan semua instruksi lain)
+• Audio MAKSIMAL ${m} menit.
+• Total ucapan kedua host ${min}-${max} kata, tidak boleh lebih dari ${max} kata.
+• Paling banyak ${giliran} giliran bicara; tiap giliran 1-2 kalimat pendek.
+• Bahas paling banyak ${poin} poin utama. Poin lain dibuang, jangan diringkas.
+• Kalimat pertama langsung hook. Tanpa sambutan, perkenalan, basa-basi, pengulangan, atau kesimpulan ganda.
+• Bila waktunya tidak cukup, kurangi isi, jangan memperpanjang audio.
+
+${t}
+
+PERIKSA SEBELUM SELESAI: bila naskah melebihi ${max} kata (${m} menit), pangkas dulu contoh dan obrolan.`;
+}
+function durasiUI(){
+  const preset=[1,1.5,2,3],custom=!preset.includes(menit);
+  return `<div class="opts"><label>Durasi maksimal audio<select id="dur">${preset.map(v=>`<option value="${v}" ${menit===v?'selected':''}>${String(v).replace('.',',')} menit</option>`).join('')}<option value="c" ${custom?'selected':''}>Custom…</option></select></label><label>Menit custom (0,5–15)<input id="durc" type="number" inputmode="decimal" min="0.5" max="15" step="0.5" value="${menit}"></label></div>
+<p class="note">${menit<=2?'Di NotebookLM pilih format Brief (satu pembicara, di bawah 2 menit) bila butuh pendek pasti.':'Di NotebookLM pilih Deep Dive.'} Pilihan panjang Shorter hanya tersedia untuk bahasa Inggris, jadi batas di prompt bisa meleset. Cek durasi hasilnya.</p>`;
+}
+function setMenit(v){
+  if(!sah(v))return toast('Isi 0,5 sampai 15 menit');
+  menit=v;write(MKEY,v);renderDetail();
+}
 let toastTimer;
 function toast(msg,action,fn){
   const t=$('toast');t.textContent=msg;clearTimeout(toastTimer);
@@ -483,18 +529,21 @@ function toast(msg,action,fn){
   else toastTimer=setTimeout(()=>t.hidden=true,2500);
   t.hidden=false;
 }
-function save(){if(!write(KEY,JSON.stringify(statuses)))toast('Penyimpanan diblokir browser');renderAll()}
+function save(){if(!write(KEY2,JSON.stringify(statuses)))toast('Penyimpanan diblokir browser');renderAll()}
+const full=c=>statuses[c.case].a&&statuses[c.case].v;
 function renderStats(){
-  const d=cases.filter(c=>statuses[c.case]==='done').length,p=Math.round(d/cases.length*100);
-  $('total').textContent=cases.length;$('completed').textContent=d;$('remaining').textContent=cases.length-d;
-  $('bar').style.width=p+'%';$('prog').setAttribute('aria-valuenow',p);$('next').disabled=d===cases.length;
+  const v=cases.filter(c=>statuses[c.case].v).length,a=cases.filter(c=>statuses[c.case].a).length,p=Math.round((a+v)/(cases.length*2)*100);
+  $('total').textContent=cases.length;$('completed').textContent=v;$('audioDone').textContent=a;
+  $('bar').style.width=p+'%';$('prog').setAttribute('aria-valuenow',p);$('next').disabled=cases.every(full);
 }
+const match={all:()=>true,noa:x=>!x.a,nov:x=>!x.v,ready:x=>x.a&&!x.v,done:x=>x.a&&x.v};
+const tag=(on,l)=>`<span class="tag ${on?'done':'todo'}">${on?'✓':'○'} ${l}</span>`;
 function renderList(){
   const q=$('search').value.trim().toLowerCase(),f=$('filter').value;$('list').textContent='';
-  cases.filter(c=>(f==='all'||statuses[c.case]===f)&&`${c.case} ${c.title} ${c.chapter}`.toLowerCase().includes(q)).forEach(c=>{
+  cases.filter(c=>match[f](statuses[c.case])&&`${c.case} ${c.title} ${c.chapter}`.toLowerCase().includes(q)).forEach(c=>{
     const s=statuses[c.case],b=document.createElement('button');
     b.className='card'+(c===selected?' active':'');
-    b.innerHTML=`<span class="num">${String(c.n).padStart(3,'0')}</span><span class="mid"><span class="card-title">${c.title}</span><small>${c.chapter}</small></span><span class="tag ${s}">${s==='done'?'SELESAI':'BELUM'}</span>`;
+    b.innerHTML=`<span class="num">${String(c.n).padStart(3,'0')}</span><span class="mid"><span class="card-title">${c.title}</span><small>${c.chapter}</small></span><span class="tags">${tag(s.a,'Audio')}${tag(s.v,'Video')}</span>`;
     b.onclick=()=>open(c);$('list').appendChild(b);
   });
   if(!$('list').children.length)$('list').innerHTML='<p class="muted">Tidak ada kasus yang cocok.</p>';
@@ -502,13 +551,18 @@ function renderList(){
 function renderDetail(){
   const c=selected,s=statuses[c.case];
   $('detail').innerHTML=`<button class="back" id="back">← Daftar kasus</button><div class="caseid">${c.case}</div><h2>${c.title}</h2><div class="muted">${c.chapter}</div>
-<div class="actions"><span class="tag ${s}" style="align-self:center">${s==='done'?'SELESAI':'BELUM DIKERJAKAN'}</span></div>
+<div class="actions"><button id="ma" aria-pressed="${!!s.a}">${s.a?'☑':'☐'} Audio NotebookLM</button><button id="mv" aria-pressed="${!!s.v}">${s.v?'☑':'☐'} Video Claude</button></div>
 <div class="tabs"><button id="tnlm" aria-pressed="${view==='nlm'}">1. Audio (NotebookLM)</button><button id="tvid" aria-pressed="${view==='video'}">2. Video (Claude)</button></div>
 ${view==='video'?`<div class="opts">${Object.entries(OPTS).filter(([k])=>!isTut()||!['bahan','mode'].includes(k)&&!(book==='cuan'&&k==='platform')).map(([k,[label,o]])=>`<label>${label}<select id="v_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${vopt[k]===v?'selected':''}>${isTut()&&v==='audio'?'Otomatis (maks. 3 menit)':t}</option>`).join('')}</select></label>`).join('')}</div><p class="note">${isTut()?'Punya audio? Lampirkan bersama transkrip (SRT paling tepat). Tanpa lampiran, video dibuat tanpa suara.':vopt.bahan==='audio'?'Lampirkan audio dan transkrip (SRT paling tepat) di chat Claude bersama prompt ini.':'Cukup tempel prompt ini di chat Claude.'}</p>`:''}
-<div class="actions"><button class="primary" id="copy">Salin prompt</button><button id="share" ${navigator.share?'':'hidden'}>Bagikan</button><a class="btn" href="${view==='video'?'https://claude.ai/new':'https://notebooklm.google.com/'}" target="_blank" rel="noopener">Buka ${view==='video'?'Claude':'NotebookLM'}</a><button id="mark">${s==='done'?'Ubah jadi belum':'Tandai selesai'}</button></div>
+<div class="actions"><button class="primary" id="copy">Salin prompt</button><button id="share" ${navigator.share?'':'hidden'}>Bagikan</button><a class="btn" href="${view==='video'?'https://claude.ai/new':'https://notebooklm.google.com/'}" target="_blank" rel="noopener">Buka ${view==='video'?'Claude':'NotebookLM'}</a>${view==='video'?'<button id="addq">+ Antrean</button>':''}</div>
 <div class="prompt" id="prompt"></div>
 <div class="nav"><button id="prev" ${c.n===1?'disabled':''}>← Sebelumnya</button><button id="nxt" ${c.n===cases.length?'disabled':''}>Berikutnya →</button></div>`;
-  const text=view==='video'?videoPrompt(c):c.prompt;
+  const text=view==='video'?videoPrompt(c):nlmPrompt(c);
+  if(view!=='video'){
+    $('prompt').insertAdjacentHTML('beforebegin',durasiUI());
+    $('dur').onchange=e=>{if(e.target.value==='c'){$('durc').focus();$('durc').select()}else setMenit(+e.target.value)};
+    $('durc').onchange=e=>setMenit(parseFloat(e.target.value));
+  }
   $('prompt').textContent=text;
   $('tnlm').onclick=()=>{view='nlm';renderDetail()};
   $('tvid').onclick=()=>{view='video';renderDetail()};
@@ -516,7 +570,9 @@ ${view==='video'?`<div class="opts">${Object.entries(OPTS).filter(([k])=>!isTut(
   $('back').onclick=()=>history.back();
   $('copy').onclick=()=>copy(text);
   $('share').onclick=()=>navigator.share({title:c.case,text}).catch(()=>{});
-  $('mark').onclick=()=>{statuses[c.case]=s==='done'?'todo':'done';save()};
+  $('ma').onclick=()=>{s.a=s.a?0:1;save()};
+  $('mv').onclick=()=>{s.v=s.v?0:1;save()};
+  if($('addq'))$('addq').onclick=()=>addQ(c.case,c.title,videoPrompt(c,'pc'));
   $('prev').onclick=()=>show(cases[c.n-2]);
   $('nxt').onclick=()=>show(cases[c.n]);
 }
@@ -555,13 +611,65 @@ $('file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
     const data=JSON.parse(await f.text());
-    const hit=ALL.filter(c=>data[c.case]==='done'||data[c.case]==='todo');
+    const hit=ALL.filter(c=>norm(data[c.case]));
     if(!hit.length)throw 0;
-    hit.forEach(c=>statuses[c.case]=data[c.case]);save();toast(`Progres ${hit.length} kasus dipulihkan`);
+    hit.forEach(c=>statuses[c.case]=norm(data[c.case]));save();toast(`Progres ${hit.length} kasus dipulihkan`);
   }catch(x){toast('Berkas cadangan tidak dikenali')}
 };
 
-renderAll();
+const QKEY=KEY+'_queue';
+let queue=[];try{const q=JSON.parse(read(QKEY));if(Array.isArray(q))queue=q}catch(e){}
+function renderQ(){
+  write(QKEY,JSON.stringify(queue));$('qn').textContent=queue.length;$('qlist').textContent='';
+  queue.forEach((q,i)=>{
+    const d=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');
+    d.className='qrow';t.textContent=`${i+1}. ${q.id} — ${q.title}`;b.textContent='Hapus';
+    b.onclick=()=>{queue.splice(i,1);renderQ()};d.append(t,b);$('qlist').appendChild(d);
+  });
+}
+function addQ(id,title,prompt){
+  const i=queue.findIndex(q=>q.id===id);
+  if(i<0)queue.push({id,title,prompt});else queue[i]={id,title,prompt};
+  renderQ();toast(i<0?`Masuk antrean (${queue.length})`:'Antrean diperbarui');
+}
+const BAT=`@echo off
+cd /d "%~dp0"
+set PYTHONUTF8=1
+set PY=python
+where py >nul 2>nul && set PY=py -3
+set GAGAL=
+for /d %%D in (*-pc) do call :satu "%%D"
+echo.
+if defined GAGAL (echo Gagal:%GAGAL%) else echo SEMUA SELESAI.
+pause
+exit /b
+:satu
+echo === %~1 ===
+pushd "%~1"
+if not exist node_modules\\.siap (call npm ci --no-audit --no-fund && echo ok> node_modules\\.siap)
+%PY% scripts\\render.py . || set GAGAL=%GAGAL% %~1
+popd
+exit /b`;
+function gabungan(){
+  return `Gunakan skill studio-video. Buat ${queue.length} video terpisah, hasil akhirnya SATU zip untuk dirender di PC saya.
+
+ATURAN GABUNGAN (mengalahkan aturan zip tunggal di tiap prompt)
+• Kerjakan satu per satu sesuai urutan. Tiap video punya folder proyek, storyboard, thumbnail, dan deskripsi sendiri; jangan mencampur isi.
+• Audio/transkrip terlampir dicocokkan lewat nomor kasus di nama berkas. Bila tidak jelas, tanyakan sekali sebelum mulai.
+• Tiap video dipaket dengan paket.py --pc menjadi <nama>-pc.zip, lalu semuanya diekstrak ke satu folder, masing-masing subfolder <nama>-pc/.
+• Di akar folder itu buat RENDER-SEMUA.bat (akhir baris CRLF) berisi persis:
+${BAT}
+• Zip folder itu menjadi video-gabungan-pc.zip. Serahkan hanya zip ini. Jangan render di chat.
+• Bila kuota atau waktu hampir habis, zip video yang sudah jadi dan sebutkan sisanya.
+
+`+queue.map((q,i)=>`===== VIDEO ${i+1} dari ${queue.length}: ${q.id} =====\n${q.prompt}`).join('\n\n');
+}
+let own=0;
+$('qadd').onclick=()=>{const t=$('qown').value.trim();if(!t)return toast('Tempel prompt dulu');own=Date.now();addQ('SENDIRI-'+own,t.slice(0,40),t+'\n\n'+PCINFO);$('qown').value=''};
+$('qcopy').onclick=()=>queue.length?copy(gabungan()):toast('Antrean masih kosong');
+$('qclear').onclick=()=>{if(confirm('Kosongkan antrean?')){queue=[];renderQ()}};
+
+renderQ();renderAll();
 </script>
 </body>
 </html>
