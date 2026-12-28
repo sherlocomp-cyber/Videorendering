@@ -48,8 +48,9 @@ export type Stasiun = (typeof STASIUN)[number];
 export const stasiunUntuk = (ad: any[], i: number): Stasiun => {
   const a = ad[i] ?? {};
   if ((STASIUN as readonly string[]).includes(a.stasiun)) return a.stasiun;
-  if (i === 0) return 'wide';
-  if (i === ad.length - 1 || a.jenis === 'penutup' || a.jenis === 'ajakan') return 'jendela';
+  if (i === 0) return 'meja';
+  // penutup = laporan akhir di meja, diberi cap; jendela hanya bila diminta lewat "stasiun"
+  if (i === ad.length - 1 || a.jenis === 'penutup' || a.jenis === 'ajakan') return 'meja';
   const pilih: Stasiun = BUKTI.includes(a.jenis) ? 'papan' : 'meja';
   // tiga adegan beruntun di sudut yang sama terasa diam: ganti sudut
   if (i > 2 && stasiunUntuk(ad, i - 1) === pilih && stasiunUntuk(ad, i - 2) === pilih) return pilih === 'meja' ? 'papan' : 'meja';

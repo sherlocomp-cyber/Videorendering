@@ -27,11 +27,15 @@ Kolase investigasi: semua digambar kode di `src/papan.tsx`, tanpa gambar berhak 
 - Lembar memberi tepi: teks tiap adegan sedikit lebih pendek daripada gaya lama. Tangani `TERLALU PADAT`.
 - `custom.tsx` digambar di dalam lembar: latarnya terang, ukur dengan `useRuang()`, jangan memakai posisi layar.
 
-Sejak v47: tanpa bingkai kertas. Latar = ruang detektif; isi adegan hanya diberi cahaya lembut.
+## Satu ruang detektif 3D + lembar kasus nyata (v54, bawaan)
+- `src/ruang.tsx` (ruangan), `src/meja.ts` (kamera dan posisi lembar), `src/tempel.tsx` (teks menempel ke kertas),
+  `src/lembarKertas.ts` (tekstur kertas).
+- Dua lembar di meja, tiga lembar di papan kasus. Teks adegan menempel pada lembar (ikut perspektif kamera),
+  tidak pernah melayang. Lembar yang sudah dibahas menyimpan judulnya dan cap `DIPERIKSA`.
+- Adegan pertama menyelam dari ruangan ke meja. Adegan bukti ke papan, lainnya ke meja, penutup kembali ke meja
+  (laporan akhir). `"stasiun": "papan" | "meja" | "jendela" | "wide"` menimpa.
+- Kamera butuh sekitar 1 detik untuk berpindah: beri tiap adegan minimal 2,5 detik. `transisi` diabaikan.
+- Adegan `gambar`, serta adegan dengan `latar` atau `"ruang": false`, tidak memakai lembar 3D.
+- `custom.tsx` digambar di atas lembar: ukur dengan `useRuang()`, jangan memakai posisi layar.
+- Aset tekstur opsional: `references/aset-ruang.md`.
 
-## Satu ruang detektif 3D (v51, bawaan)
-`src/ruang.tsx`: satu ruangan Three.js dan satu kamera tanpa potongan. `wide` (pembuka), `meja`, `papan` (adegan bukti),
-`jendela` London (penutup). Timpa per adegan dengan `"stasiun": "papan"`. Adegan atau proyek yang memberi `latar`, atau
-`"ruang": false`, memakai latar gambar lama. Di ruang ini `transisi` diabaikan (pindah = gerak kamera).
-Kamera butuh sekitar 1 detik untuk berpindah: beri tiap adegan minimal 2,5 detik.
-Aset tekstur opsional: `references/aset-ruang.md`.

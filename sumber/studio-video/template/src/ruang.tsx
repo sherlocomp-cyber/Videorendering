@@ -1,36 +1,18 @@
 // Satu ruang detektif 3D (Three.js) dan satu kamera: pintu -> meja -> papan kasus -> jendela London.
-// Semua benda punya posisi tetap; hanya kamera yang bergerak. Tekstur digambar kode, boleh ditimpa gambar Google Flow
+// Semua benda punya posisi tetap; hanya kamera yang bergerak (hitungan kamera dan lembar kasus di meja.ts). Tekstur digambar kode, boleh ditimpa gambar Google Flow
 // (public/ruang/T*.webp, K01-london.webp; daftarnya di src/ruang.json yang ditulis siapkan.py).
 import React, {useEffect, useMemo, useState} from 'react';
 import * as THREE from 'three';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
-import {AbsoluteFill, continueRender, delayRender, Easing, interpolate, random, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, continueRender, delayRender, random, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import daftar from './ruang.json';
 import p from './proyek.json';
-import {stasiunUntuk, Stasiun} from './pilihVisual';
+import {Stasiun} from './pilihVisual';
+import {basis, daftarSlot, fov, kameraFrame, Pose, Slot, slotAdegan, V} from './meja';
+import {lembarKertas} from './lembarKertas';
 
 export const ruangAktif = (a: any) => !a?.latar && !(p as any).latar && (p as any).ruang !== false;
-
-type V = [number, number, number];
-// posisi kamera dan titik pandang tiap sudut
-const POSE: Record<Stasiun, {pos: V; lihat: V}> = {
-  wide: {pos: [1.1, 2.75, 5.4], lihat: [-0.45, 1.55, -1.4]},
-  meja: {pos: [0.05, 3.6, 1.7], lihat: [0, 0.9, 0.2]},
-  papan: {pos: [0.2, 2.25, -0.55], lihat: [-3.5, 2.15, -1.0]},
-  jendela: {pos: [0.75, 2.3, 0.1], lihat: [0.75, 2.3, -4]},
-};
-const jepit = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-export const PINDAH = 32;
-const campur = (a: V, b: V, t: number): V => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-
-// pose di dalam adegan i pada kemajuan q: dorong pelan ke arah titik pandang + geser kecil
-const pose = (ad: any[], i: number, q: number) => {
-  const s = stasiunUntuk(ad, i), {pos, lihat} = POSE[s];
-  const c = campur(pos, lihat, (s === 'jendela' ? 0.22 : s === 'wide' ? 0.12 : 0.07) * q);
-  const x = s === 'jendela' ? 0 : (i % 2 ? 1 : -1) * 0.1 * (1 - 2 * q);
-  return {pos: [c[0] + x, c[1], c[2]] as V, lihat};
-};
 
 // ---------- tekstur ----------
 const kanvas = (w: number, h: number, gambar: (g: CanvasRenderingContext2D, r: (k: number) => number) => void, nama: string, ulang: [number, number] = [1, 1]) => {
@@ -144,7 +126,7 @@ const Kota: React.FC<{foto?: THREE.Texture; T: any}> = ({foto, T}) => {
 };
 
 // ---------- isi ruangan ----------
-const Ruangan: React.FC<{foto: Record<string, THREE.Texture>}> = ({foto}) => {
+const Ruangan: React.FC<{foto: Record<string, THREE.Texture>; lembar: {slot: Slot; isi: any; no: number}[]}> = ({foto, lembar}) => {
   const T = useMemo(() => ({
     lantai: kanvas(512, 512, serat('#7a5130', '#2f1d0c', 6), 'lantai', [3, 3]),
     kayu: kanvas(512, 512, serat('#6b4421', '#2f1d0c', 0), 'kayu'),
@@ -159,9 +141,9 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>}> = ({foto}) => {
   // dinding samping: ubin berukuran sama dengan dinding belakang (0,9 satuan), bukan satu gambar raksasa
   const gSamping = useMemo(() => { const g = new THREE.PlaneGeometry(8, 5.2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (8 / 0.9), uv.getY(i) * (5.2 / 0.9)); return g; }, []);
   const [gBelakang, gKusen] = useMemo(() => [uvDunia(new THREE.ShapeGeometry(bentukDinding(), 40)), new THREE.ExtrudeGeometry(bentukKusen(), {depth: 0.16, bevelEnabled: false, curveSegments: 40})], []);
-  // papan kasus: posisi kartu dalam bidang papan (lebar 2.3, tinggi 2.0)
-  const kartu = [[-0.8, 0.62, 0], [0.1, 0.7, 1], [0.82, 0.55, 2], [-0.55, -0.05, 2], [0.45, 0.02, 0], [-0.82, -0.66, 1], [0.05, -0.62, 2], [0.82, -0.6, 0]];
-  const benang = [[0, 4], [4, 1], [4, 6], [3, 0], [3, 5], [4, 7], [2, 4]];
+  // foto bukti kecil di tepi atas dan bawah papan; tengahnya untuk tiga lembar kasus
+  const kartu = [[-0.82, 0.8, 0], [-0.2, 0.83, 1], [0.45, 0.79, 2], [0.95, 0.82, 0], [-0.9, -0.8, 1], [0.3, -0.83, 0], [0.9, -0.78, 2]];
+  const benang = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6], [6, 3]];
   return (
     <group>
       <Datar s={[9, 11]} pos={[0.3, 0, 1]} r={[-Math.PI / 2, 0, 0]} map={T.lantai} />
@@ -194,14 +176,14 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>}> = ({foto}) => {
         <Kotak s={[2.3, 2.0, 0.02]} pos={[0, 0, 0.035]} map={foto['T03-gabus'] ?? T.gabus} k={1} />
         {kartu.map(([x, y, j], n) => (
           <group key={n} position={[x, y, 0.07 + n * 0.001]} rotation={[0, 0, (random(`m${n}`) - 0.5) * 0.3]}>
-            <Datar s={[0.5, 0.55]} pos={[0.03, -0.04, -0.012]} map={T.bayang} o={0.8} />
-            <Kotak s={[0.4, 0.44, 0.008]} pos={[0, 0, 0]} map={T.k[j]} />
-            <mesh position={[0, 0.19, 0.03]}><sphereGeometry args={[0.032, 16, 12]} /><meshStandardMaterial color={n % 3 ? MERAH : EMAS} roughness={0.35} metalness={0.4} /></mesh>
+            <Datar s={[0.32, 0.34]} pos={[0.02, -0.03, -0.012]} map={T.bayang} o={0.8} />
+            <Kotak s={[0.24, 0.27, 0.008]} pos={[0, 0, 0]} map={T.k[j]} />
+            <mesh position={[0, 0.11, 0.02]}><sphereGeometry args={[0.024, 16, 12]} /><meshStandardMaterial color={n % 3 ? MERAH : EMAS} roughness={0.35} metalness={0.4} /></mesh>
           </group>
         ))}
         {benang.map(([a, b], n) => {
           const [x1, y1] = kartu[a], [x2, y2] = kartu[b], dx = x2 - x1, dy = y2 - y1;
-          return <Kotak key={n} s={[Math.hypot(dx, dy), 0.011, 0.008]} pos={[(x1 + x2) / 2, (y1 + y2) / 2 + 0.19, 0.11]} r={[0, 0, Math.atan2(dy, dx)]} w={MERAH} />;
+          return <Kotak key={n} s={[Math.hypot(dx, dy), 0.011, 0.008]} pos={[(x1 + x2) / 2, (y1 + y2) / 2 + 0.11, 0.03]} r={[0, 0, Math.atan2(dy, dx)]} w={MERAH} />;
         })}
       </group>
       {/* meja */}
@@ -215,33 +197,31 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>}> = ({foto}) => {
         </group>
       ))}
       {/* lampu bankir */}
-      <group position={[-0.98, 0.91, -0.3]}>
+      <group position={[-1.22, 0.91, -0.5]}>
         <Tabung a={[0.16, 0.19, 0.05]} pos={[0, 0.025, 0]} w={EMAS} m={0.75} k={0.3} />
         <Tabung a={[0.022, 0.022, 0.42]} pos={[0, 0.25, 0]} w={EMAS} m={0.75} k={0.3} />
         <Tabung a={[0.15, 0.15, 0.46, 28]} pos={[0.04, 0.47, 0.03]} r={[0, 0, Math.PI / 2]} w="#e8b84a" nyala="#8a5a12" k={0.35} />
         <pointLight position={[0.05, 0.3, 0.12]} intensity={1.6} distance={3.5} color="#ffd27a" />
       </group>
       {/* kaca pembesar */}
-      <group position={[0.86, 0.93, 0.5]} rotation={[-Math.PI / 2, 0, -0.7]}>
+      <group position={[1.18, 0.93, 0.42]} rotation={[-Math.PI / 2, 0, -0.7]}>
         <mesh><torusGeometry args={[0.15, 0.022, 14, 40]} /><meshStandardMaterial color={EMAS} metalness={0.75} roughness={0.3} /></mesh>
         <mesh><circleGeometry args={[0.14, 36]} /><meshStandardMaterial color="#fff4d6" transparent opacity={0.28} roughness={0.05} /></mesh>
         <Tabung a={[0.028, 0.034, 0.3]} pos={[0, -0.31, 0]} w={WALNUT} />
       </group>
       {/* buku, kertas, cangkir, jam saku, pena */}
       {[[MERAH, 0], [KARAMEL, 1], ['#4f5a2a', 2]].map(([w, n]) => (
-        <group key={n as number} position={[1.02, 0.95 + (n as number) * 0.09, -0.3]} rotation={[0, (n as number) * 0.22 - 0.2, 0]}>
+        <group key={n as number} position={[1.2, 0.95 + (n as number) * 0.09, -0.3]} rotation={[0, (n as number) * 0.22 - 0.2, 0]}>
           <Kotak s={[0.46, 0.085, 0.34]} pos={[0, 0, 0]} w={w as string} />
           <Kotak s={[0.44, 0.06, 0.02]} pos={[0, 0, 0.165]} w={KREM} />
         </group>
       ))}
-      {[[-0.6, 0.45, 0.35, 2], [-0.35, 0.55, -0.2, 1], [0.35, -0.3, 0.15, 0]].map(([x, z, a, j], n) => (
-        <Datar key={n} s={[0.36, 0.46]} pos={[x, 0.913 + n * 0.002, z]} r={[-Math.PI / 2, 0, a]} map={T.k[j]} />
-      ))}
-      <Tabung a={[0.11, 0.09, 0.17]} pos={[0.45, 0.99, -0.4]} w={KREM} k={0.3} />
-      <Tabung a={[0.095, 0.095, 0.01]} pos={[0.45, 1.078, -0.4]} w="#3a2110" k={0.2} />
-      <Tabung a={[0.1, 0.1, 0.035]} pos={[-0.95, 0.93, 0.55]} w={EMAS} m={0.8} k={0.3} />
-      <Tabung a={[0.082, 0.082, 0.004]} pos={[-0.95, 0.95, 0.55]} w={KREM} />
-      <Tabung a={[0.014, 0.014, 0.42]} pos={[0.3, 0.925, 0.62]} r={[0, 0.5, Math.PI / 2]} w={TINTA} k={0.3} />
+      <Tabung a={[0.11, 0.09, 0.17]} pos={[1.3, 0.99, -0.55]} w={KREM} k={0.3} />
+      <Tabung a={[0.095, 0.095, 0.01]} pos={[1.3, 1.078, -0.55]} w="#3a2110" k={0.2} />
+      <Tabung a={[0.1, 0.1, 0.035]} pos={[-1.2, 0.93, 0.55]} w={EMAS} m={0.8} k={0.3} />
+      <Tabung a={[0.082, 0.082, 0.004]} pos={[-1.2, 0.95, 0.55]} w={KREM} />
+      <Tabung a={[0.014, 0.014, 0.42]} pos={[-1.18, 0.925, 0.16]} r={[0, 1.2, Math.PI / 2]} w={TINTA} k={0.3} />
+      {lembar.map((l) => <LembarKasus key={l.slot.id} {...l} bayang={T.bayang} />)}
       {/* kursi di belakang meja */}
       <group position={[-0.25, 0, -1.15]} rotation={[0, 0.25, 0]}>
         <Kotak s={[0.85, 0.16, 0.75]} pos={[0, 0.6, 0]} w="#6e3f22" k={0.5} />
@@ -271,9 +251,22 @@ const Ruangan: React.FC<{foto: Record<string, THREE.Texture>}> = ({foto}) => {
   );
 };
 
-const Kamera: React.FC<{pos: V; lihat: V}> = ({pos, lihat}) => {
+// lembar kasus: kertas asli dengan bayangan, dipaku di papan atau tergeletak di meja
+const LembarKasus: React.FC<{slot: Slot; isi: any; no: number; bayang: THREE.Texture}> = ({slot, isi, no, bayang}) => {
+  const map = useMemo(() => lembarKertas(slot.id, slot.h / slot.w, isi, no), [slot.id, slot.w, slot.h, isi, no]);
+  const q = useMemo(() => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(...slot.kanan), new THREE.Vector3(...slot.atas), new THREE.Vector3(...slot.n))), [slot.id]);
+  return (
+    <group position={slot.c} quaternion={q}>
+      <Datar s={[slot.w * 1.22, slot.h * 1.16]} pos={[0.018, -0.022, -0.0015]} map={bayang} o={0.9} />
+      <mesh><planeGeometry args={[slot.w, slot.h]} /><meshBasicMaterial map={map} transparent alphaTest={0.5} /></mesh>
+      {slot.papan ? <mesh position={[0, slot.h / 2 - 0.022, 0.012]}><sphereGeometry args={[0.019, 18, 14]} /><meshStandardMaterial color={MERAH} roughness={0.3} metalness={0.35} /></mesh> : null}
+    </group>
+  );
+};
+
+const Kamera: React.FC<{p: Pose}> = ({p}) => {
   const camera = useThree((s) => s.camera);
-  camera.position.set(...pos); camera.lookAt(...lihat); camera.updateMatrixWorld();
+  camera.position.set(...p.pos); camera.up.set(...basis(p).y); camera.lookAt(...p.lihat); camera.updateMatrixWorld();
   return null;
 };
 
@@ -282,31 +275,30 @@ export const Ruang3D: React.FC<{adegan: any[]; diam?: Stasiun}> = ({adegan, diam
   const f = useCurrentFrame();
   const {width: w, height: h, fps} = useVideoConfig();
   const foto = useFoto();
+  const [huruf, setHuruf] = useState(false);
+  const [tunggu] = useState(() => delayRender('huruf lembar'));
+  useEffect(() => { document.fonts.ready.then(() => { setHuruf(true); continueRender(tunggu); }); }, [tunggu]);
   let i = 0;
   adegan.forEach((a, k) => { if (f >= Math.round(a.mulai * fps)) i = k; });
-  const mulai = Math.round((adegan[i]?.mulai ?? 0) * fps), dur = Math.max(1, Math.round((adegan[i]?.selesai ?? 3) * fps) - mulai);
-  const q = interpolate(f - mulai, [0, dur], [0, 1], {...jepit, easing: Easing.inOut(Easing.sin)});
-  let {pos, lihat} = diam ? POSE[diam] : pose(adegan, i, q);
-  if (!diam && i > 0) {
-    // satu kamera tanpa potongan: berangkat dari pose terakhir adegan sebelumnya
-    const m = interpolate(f - mulai, [0, Math.min(PINDAH, dur)], [0, 1], {...jepit, easing: Easing.inOut(Easing.cubic)});
-    const lalu = pose(adegan, i - 1, 1);
-    pos = campur(lalu.pos, pos, m); lihat = campur(lalu.lihat, lihat, m);
-    // meja <-> papan: mundur dan naik di tengah jalan agar lensa tidak menabrak lampu
-    const s = [stasiunUntuk(adegan, i - 1), stasiunUntuk(adegan, i)];
-    if (s.includes('meja') && s.includes('papan')) { const l = Math.sin(Math.PI * m); pos = [pos[0] + 0.7 * l, pos[1] + 0.3 * l, pos[2] + 1.5 * l]; }
-  }
+  // isi tiap lembar: adegan TERAKHIR yang memakainya sebelum adegan ini (yang sedang dibuka tetap bersih)
+  const lembar = daftarSlot(w, h).map((slot) => {
+    let no = -1;
+    for (let j = 0; j < i && !diam; j++) if (slotAdegan(adegan, j, w, h)?.id === slot.id) no = j;
+    const kini = !diam && slotAdegan(adegan, i, w, h)?.id === slot.id;
+    return {slot, isi: kini || no < 0 || !huruf ? null : adegan[no], no: kini ? -2 : no};
+  });
+  const pose = kameraFrame(adegan, f, fps, w, h, diam);
   // dirender 3/4 resolusi lalu dibesarkan: latar sedikit lembut, teks tetap tajam, render jauh lebih cepat
   const K = 0.75;
   return (
     <AbsoluteFill style={{background: WALNUT}}>
       {foto ? (
         <div style={{width: Math.round(w * K), height: Math.round(h * K), transformOrigin: '0 0', transform: `scale(${w / Math.round(w * K)}, ${h / Math.round(h * K)})`}}>
-        <ThreeCanvas width={Math.round(w * K)} height={Math.round(h * K)} flat camera={{fov: w > h ? 42 : 55, near: 0.1, far: 60}}>
-          <Kamera pos={pos} lihat={lihat} />
+        <ThreeCanvas width={Math.round(w * K)} height={Math.round(h * K)} flat camera={{fov: fov(w, h), near: 0.1, far: 60}}>
+          <Kamera p={pose} />
           <hemisphereLight args={['#fff0cf', '#6b4421', 1.9]} />
           <directionalLight position={[2.5, 4.5, 2]} intensity={1.25} color="#ffe2a8" />
-          <Ruangan foto={foto} />
+          <Ruangan foto={foto} lembar={lembar} />
         </ThreeCanvas>
         </div>
       ) : null}

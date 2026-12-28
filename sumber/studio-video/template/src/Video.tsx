@@ -19,6 +19,7 @@ import {Kepala} from './kepala';
 import {PanelTeks} from './panel';
 import {gerakTokoh} from './gerak';
 import {Ruang3D, ruangAktif} from './ruang';
+import {Tempel} from './tempel';
 import {Baki, HalamanPapan, Lembar, adaBaki, TEMA_PAPAN, papanAktif, stiker} from './papan';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -109,8 +110,8 @@ const Adegan: React.FC<{a: any; dur: number; sambung?: boolean}> = ({a, dur, sam
   // tumpuk(isi): isi adegan di wilayahnya, tokoh di wilayahnya
   const tumpuk = (anak: React.ReactNode) => (
     <AbsoluteFill style={{color: t.teks, fontFamily: t.isi}}>
+      <Tempel no={a.no} opacity={keluar}><Isi kotak={tl.isi} nama={a.id}>{papan ? <Lembar {...lembar}>{anak}</Lembar> : anak}</Isi></Tempel>
       {tokoh}
-      <div style={{position: 'absolute', inset: 0, opacity: keluar}}><Isi kotak={tl.isi} nama={a.id}>{papan ? <Lembar {...lembar}>{anak}</Lembar> : anak}</Isi></div>
     </AbsoluteFill>
   );
   const tinggiIsi = tl.isi.h / u;
@@ -162,7 +163,7 @@ const Adegan: React.FC<{a: any; dur: number; sambung?: boolean}> = ({a, dur, sam
   }
   const D = DETEKTIF[a.jenis] ?? PERAGA[a.jenis] ?? HIDUP[a.jenis] ?? PROMO[a.jenis] ?? BUKTI3D[a.jenis];
   // pembuka menata dirinya sendiri (getar dan sorot memenuhi layar)
-  if (D && a.jenis === 'pembuka') return <AbsoluteFill style={{opacity: keluar}}>{tokoh}<D a={a} t={t} dur={dur} /></AbsoluteFill>;
+  if (D && a.jenis === 'pembuka') return <AbsoluteFill style={{opacity: keluar, color: t.teks, fontFamily: t.isi}}><Tempel no={a.no} opacity={1}><D a={a} t={t} dur={dur} /></Tempel>{tokoh}</AbsoluteFill>;
   if (D) return tumpuk(<D a={a} t={t} dur={dur} />);
   if (a.jenis === 'custom') {
     const C = CUSTOM[a.nama];
@@ -170,7 +171,7 @@ const Adegan: React.FC<{a: any; dur: number; sambung?: boolean}> = ({a, dur, sam
     return ( // adegan custom dikurung di wilayah isi agar tidak menimpa tokoh, caption, atau kepala
       <AbsoluteFill>
         {tokoh}
-        {papan ? <div style={{position: 'absolute', inset: 0, opacity: keluar}}><Isi kotak={tl.isi} nama={a.id}><Lembar {...lembar}><CustomRuang C={C} a={a} /></Lembar></Isi></div>
+        {papan ? <Tempel no={a.no} opacity={keluar}><Isi kotak={tl.isi} nama={a.id}><Lembar {...lembar}><CustomRuang C={C} a={a} /></Lembar></Isi></Tempel>
         : <div style={{position: 'absolute', left: tl.isi.x, top: tl.isi.y, width: tl.isi.w, height: tl.isi.h, display: 'flex', flexDirection: 'column', justifyContent: 'center', opacity: keluar}}>
           <Ruang.Provider value={{w: tl.isi.w / u, h: tl.isi.h / u}}><C a={a} t={t} /></Ruang.Provider>
         </div>}
@@ -304,9 +305,9 @@ export const Video = () => {
         const from = Math.round(a.mulai * fps);
         const dur = Math.max(1, Math.round(a.selesai * fps) - from);
         const terakhir = i === p.adegan.length - 1;
-        if (papan) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><HalamanPapan i={i} a={a} sebelum={p.adegan[i - 1]} lanjut={p.adegan[i + 1]} mulai={from} dur={dur}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} sambung={i > 0 && !!(a.benda || a.ilustrasi) && (a.benda || a.ilustrasi) === ((p.adegan as any[])[i - 1].benda || (p.adegan as any[])[i - 1].ilustrasi)} />{adaBaki(a, width, height) ? <Baki kini={a.petunjuk} /> : null}</HalamanPapan></Sequence>;
-        if (sinema) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><Halaman a={{...a, promo}} i={i} mulai={from} dur={dur}><Denyut a={a}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} /></Denyut></Halaman></Sequence>;
-        return <Sequence key={i} from={from} durationInFrames={dur}><Transisi i={i} iris={a.jenis === 'kasus' || a.jenis === 'sorot' || a.jenis === 'berkas'}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} /></Transisi></Sequence>;
+        if (papan) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><HalamanPapan i={i} a={a} sebelum={p.adegan[i - 1]} lanjut={p.adegan[i + 1]} mulai={from} dur={dur}><Adegan a={{...a, id: `adegan ${i}`, no: i}} dur={dur} sambung={i > 0 && !!(a.benda || a.ilustrasi) && (a.benda || a.ilustrasi) === ((p.adegan as any[])[i - 1].benda || (p.adegan as any[])[i - 1].ilustrasi)} />{adaBaki(a, width, height) ? <Baki kini={a.petunjuk} /> : null}</HalamanPapan></Sequence>;
+        if (sinema) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><Halaman a={{...a, promo}} i={i} mulai={from} dur={dur}><Denyut a={a}><Adegan a={{...a, id: `adegan ${i}`, no: i}} dur={dur} /></Denyut></Halaman></Sequence>;
+        return <Sequence key={i} from={from} durationInFrames={dur}><Transisi i={i} iris={a.jenis === 'kasus' || a.jenis === 'sorot' || a.jenis === 'berkas'}><Adegan a={{...a, id: `adegan ${i}`, no: i}} dur={dur} /></Transisi></Sequence>;
       })}
       {promo || (p as any).tekstur === false || papan ? null : sinema ? <FilmTua /> : <Butiran />}
       {promo || papan || (p as any).lapisan === false ? null : <LapisanSinema t={t} />}

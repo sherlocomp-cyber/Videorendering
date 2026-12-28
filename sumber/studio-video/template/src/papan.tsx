@@ -11,6 +11,8 @@ import {kamera as gerakKamera} from './kamera';
 import {pakaiSelam, titikFokus} from './selam';
 import {latarUntuk, transisiUntuk} from './pilihVisual';
 import {Ruang3D, ruangAktif} from './ruang';
+import {DiKertas} from './tempel';
+import {slotAdegan} from './meja';
 import {Lingkungan} from './lingkungan';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -66,17 +68,20 @@ export const Lembar: React.FC<{benih: string; label?: string; cap?: string; capM
   const tepiX = 40, tepiY = 50;
   const jatuh = spring({frame: f - 2, fps, config: {damping: 16, mass: 0.7}});
   const muncul = spring({frame: f - 11, fps, config: {damping: 11, mass: 0.4}});
-  const sisa = 1 - Math.min(1, jatuh);
+  const diKertas = React.useContext(DiKertas); // lembarnya sudah ada di ruang 3D
+  const sisa = diKertas ? 0 : 1 - Math.min(1, jatuh);
   const miring = (random(benih) - 0.5) * 1.1;
   return (
     <div style={{width: r.w, perspective: 1600, padding: '34px 0 30px', boxSizing: 'border-box'}}>
-      <div style={{position: 'relative', width: r.w - 24, margin: '0 auto', transformOrigin: '50% 0%', opacity: Math.min(1, jatuh * 3),
-        transform: `translateY(${-50 * sisa}px) rotateX(${24 * sisa}deg) rotate(${miring + sisa * 3}deg) scale(${1 + 0.08 * sisa})`,
+      <div style={{position: 'relative', width: r.w - 24, margin: '0 auto', transformOrigin: '50% 0%', opacity: diKertas ? 1 : Math.min(1, jatuh * 3),
+        transform: `translateY(${-50 * sisa}px) rotateX(${24 * sisa}deg) rotate(${diKertas ? 0 : miring + sisa * 3}deg) scale(${1 + 0.08 * sisa})`,
       }}>
-        <div style={{position: 'relative', padding: `${tepiY}px ${tepiX}px`, boxSizing: 'border-box'}}>
+        <div style={{position: 'relative', padding: `${tepiY}px ${tepiX}px`, paddingBottom: tepiY + (diKertas && (label || cap) ? 60 : 0), boxSizing: 'border-box'}}>
           {/* lembar kertas berkas bertepi tegas: huruf terbaca tanpa sorotan putih */}
+          {diKertas ? null : (<>
           <div style={{position: 'absolute', inset: 0, background: KREM, borderRadius: 6, border: '2px solid #d8ba82', boxShadow: '0 18px 36px rgba(42,24,4,.45)'}} />
           <Paku style={{position: 'absolute', left: '50%', top: -20, marginLeft: -23}} />
+          </>)}
           <Ruang.Provider value={{w: r.w - 24 - tepiX * 2, h: r.h - tepiY * 2 - 64}}>
             <div style={{position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center'}}>{children}</div>
           </Ruang.Provider>
@@ -177,10 +182,11 @@ export const HalamanPapan: React.FC<{i: number; a?: any; sebelum?: any; lanjut?:
   const datang = interpolate(f, [0, 26], [1, 0], {...clamp, easing: Easing.out(Easing.cubic)});
   const arah = i % 2 ? -1 : 1;
   const gerak = gerakKamera(a, i, f, dur, Math.min(w, h) / 1080);
-  const kamera = `perspective(2200px) rotateX(${3.2 * datang}deg) rotateY(${arah * 2.6 * datang}deg) ${gerak === 'none' ? '' : gerak}`;
+  const slot = ruangAktif(a) ? slotAdegan((p as any).adegan, i, w, h) : null;
+  const kamera = slot ? 'none' : `perspective(2200px) rotateX(${3.2 * datang}deg) rotateY(${arah * 2.6 * datang}deg) ${gerak === 'none' ? '' : gerak}`;
   // adegan ini akan "diselami": lembarnya terdorong ke titik fokus selama adegan berikutnya membuka
   const jenisMasuk = transisiUntuk((p as any).adegan, i);
-  const dorong = pakaiSelam(lanjut, a) ? interpolate(f, [dur, dur + 15], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)}) : 0;
+  const dorong = !slot && pakaiSelam(lanjut, a) ? interpolate(f, [dur, dur + 15], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)}) : 0;
   const [fx, fy] = titikFokus(a, w, h);
   const isi = (
     <AbsoluteFill style={{overflow: 'hidden', transformOrigin: `${fx}px ${fy}px`, scale: String(1 + 0.24 * dorong)}}>
@@ -191,7 +197,7 @@ export const HalamanPapan: React.FC<{i: number; a?: any; sebelum?: any; lanjut?:
   );
   // di ruang foto, perpindahan adalah gerak kamera (RuangFoto), bukan sapuan halaman
   // ruang 3D: satu kanvas di Video.tsx; halaman hanya membawa isi, yang lama memudar saat kamera berangkat
-  if (ruangAktif(a)) return <AbsoluteFill style={{opacity: lanjut ? interpolate(f, [dur - 6, dur + 2], [1, 0], clamp) : 1}}>{isi}</AbsoluteFill>;
+  if (ruangAktif(a)) return <AbsoluteFill style={{opacity: lanjut ? interpolate(f, [dur - 5, dur], [1, 0], clamp) : 1}}>{isi}</AbsoluteFill>;
   if (masuk >= 1) return isi;
   if (jenisMasuk === 'selam' && sebelum) { // lensa terbuka dari bukti adegan sebelumnya
     const [x, y] = titikFokus(sebelum, w, h);
@@ -246,7 +252,8 @@ export const HalamanPapan: React.FC<{i: number; a?: any; sebelum?: any; lanjut?:
 // Baki bukti (9:16 tanpa tokoh): bukti yang sudah ditemukan dan yang masih misteri, agar penonton menunggu
 export const adaBaki = (a: any, W: number, H: number) => {
   const total = (p as any).adegan.filter((x: any) => x.petunjuk).length;
-  return papanAktif(p) && H / W > 1.5 && !!a.petunjuk && !a.karakter && !(p as any).caption?.aktif && total >= 2 && total <= 4;
+  // di ruang 3D, lembar yang sudah diperiksa di meja/papan adalah bakinya: tanpa kartu melayang
+  return papanAktif(p) && !ruangAktif(a) && H / W > 1.5 && !!a.petunjuk && !a.karakter && !(p as any).caption?.aktif && total >= 2 && total <= 4;
 };
 
 export const Baki: React.FC<{kini: number}> = ({kini}) => {
@@ -280,6 +287,7 @@ export const Lensa: React.FC<{y: number; mulai: number; lama: number; children: 
   const f = useCurrentFrame();
   const {width: W, height: H} = useVideoConfig();
   const u = Math.min(W, H) / 1080;
+  const diKertas = React.useContext(DiKertas);
   const q = interpolate(f, [mulai, mulai + lama], [0, 1], {...clamp, easing: Easing.inOut(Easing.sin)});
   const tampil = f > mulai && f < mulai + lama;
   const R = 150 * u, x = -R * 1.4 + q * (W + R * 2.8), cy = y + Math.sin(q * Math.PI) * -50 * u;
@@ -289,7 +297,7 @@ export const Lensa: React.FC<{y: number; mulai: number; lama: number; children: 
       {tampil ? (
         <>
           <AbsoluteFill style={{clipPath: `circle(${R}px at ${x}px ${cy}px)`}}>
-            <AbsoluteFill style={{background: '#d9bf8b'}} />
+            <AbsoluteFill style={{background: diKertas ? '#f8f2e2' : '#d9bf8b'}} />
             <AbsoluteFill style={{transformOrigin: `${x}px ${cy}px`, scale: '1.28'}}>{children}</AbsoluteFill>
           </AbsoluteFill>
           <svg width={W} height={H} style={{position: 'absolute', filter: `drop-shadow(${10 * u}px ${24 * u}px ${16 * u}px rgba(45,28,8,.45))`}}>

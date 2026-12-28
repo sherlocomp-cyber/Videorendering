@@ -6,6 +6,7 @@ import type {Tema} from './tema';
 import {Bingkai, usePas} from './detektif';
 import {Isi, tata} from './tata';
 import {Lembar, Lensa, papanAktif} from './papan';
+import {DiKertas} from './tempel';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const halus = {...clamp, easing: Easing.inOut(Easing.cubic)};
@@ -25,10 +26,12 @@ const Pembuka: React.FC<P> = ({a, t}) => {
   const hentak = kata.reduce((s, _, i) => s + interpolate(f - (4 + i * 4), [0, 2, 8], [0, 1, 0], clamp), 0);
   const papan = papanAktif(p);
   const alas = (isi: React.ReactNode) => (papan ? <Lembar benih="hook" label="KASUS BARU">{isi}</Lembar> : isi);
+  const diKertas = React.useContext(DiKertas); // di atas kertas 3D teks tidak digetarkan
+  const guncang = diKertas ? 0 : hentak;
   const sapu = (isi: React.ReactNode) => (papan && a.lensa !== false ? <Lensa y={kotak.y + kotak.h * 0.45} mulai={sesudah + 14} lama={46}>{isi}</Lensa> : isi);
   return sapu(
     <AbsoluteFill>
-      <AbsoluteFill style={{translate: `${(random(`x${f}`) - 0.5) * (papan ? 6 : 16) * u * hentak}px ${(random(`y${f}`) - 0.5) * (papan ? 6 : 16) * u * hentak}px`}}>
+      <AbsoluteFill style={{translate: `${(random(`x${f}`) - 0.5) * (papan ? 6 : 16) * u * guncang}px ${(random(`y${f}`) - 0.5) * (papan ? 6 : 16) * u * guncang}px`}}>
         <Isi kotak={kotak} nama={a.id}>{alas(<Bingkai t={t}>
           <div dir="auto" style={{fontFamily: t.judul, fontWeight: 800, fontSize: 130 * u, lineHeight: 1.14, textAlign: 'center'}}>
             {kata.map((k, i) => {
