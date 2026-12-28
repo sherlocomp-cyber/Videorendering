@@ -16,6 +16,8 @@ import {Denyut, HIDUP, LapisanSinema} from './hidup';
 import {FilmTua, Halaman, REMBES, TEMA_SINEMA, sinemaAktif} from './tinta';
 import {Isi, Pas, Ruang, pakaiTokoh, tata, useRuang} from './tata';
 import {Kepala} from './kepala';
+import {PanelTeks} from './panel';
+import {gerakTokoh} from './gerak';
 import {Baki, HalamanPapan, Lembar, adaBaki, TEMA_PAPAN, papanAktif, stiker} from './papan';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -42,13 +44,34 @@ const Media: React.FC<{a: any; dur: number; penuh?: boolean}> = ({a, dur, penuh}
   return isVideo ? <OffthreadVideo muted src={staticFile(a.file)} style={gaya} /> : <Img src={staticFile(a.file)} style={gaya} />;
 };
 
+// 'ketik': huruf muncul satu per satu (kata utuh untuk huruf Arab agar sambungannya tidak putus); 'tirai': disingkap
+const TeksAnimasi: React.FC<{a: any}> = ({a}) => {
+  const f = useCurrentFrame();
+  const teks = String(a.teks);
+  const warna = (k: string) => (a.sorot && k.toLowerCase().includes(a.sorot.toLowerCase()) ? t.aksen : undefined);
+  if (a.animasi === 'tirai') {
+    const q = interpolate(f, [4, 30], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
+    return <span dir="auto" style={{display: 'inline-block', clipPath: /[\u0600-\u06FF]/.test(teks) ? `inset(-20% 0 -20% ${(1 - q) * 100}%)` : `inset(-20% ${(1 - q) * 100}% -20% 0)`}}>{teks.split(' ').map((k, i) => <span key={i} style={{color: warna(k)}}>{k} </span>)}</span>;
+  }
+  const arab = /[\u0600-\u06FF]/.test(teks);
+  let n = 0;
+  return (
+    <span dir="auto">
+      {teks.split(' ').map((k, i) => {
+        const awal = n; n += arab ? 4 : k.length + 1;
+        return <React.Fragment key={i}><span style={{display: 'inline-block', color: warna(k)}}>{arab ? <span style={{opacity: f > 4 + awal ? 1 : 0}}>{k}</span> : [...k].map((h, j) => <span key={j} style={{opacity: f > 4 + awal + j ? 1 : 0}}>{h}</span>)}</span>{' '}</React.Fragment>;
+      })}
+    </span>
+  );
+};
+
 // adegan custom di dalam lembar: kotak setinggi ruang yang tersisa
 const CustomRuang: React.FC<{C: any; a: any}> = ({C, a}) => {
   const r = useRuang();
   return <div style={{width: r.w, height: r.h, display: 'flex', flexDirection: 'column', justifyContent: 'center'}}><C a={a} t={t} /></div>;
 };
 
-const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
+const Adegan: React.FC<{a: any; dur: number; sambung?: boolean}> = ({a, dur, sambung}) => {
   const f = useCurrentFrame();
   const {width, height, fps} = useVideoConfig();
   const u = Math.min(width, height) / 1080;
@@ -72,8 +95,10 @@ const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
   const tokoh = a.karakter && tl.tokoh ? (
     <div style={{position: 'absolute', inset: 0, opacity: keluar, ...(papan ? {filter: stiker(u), translate: `0px ${(1 - tempel) * 260 * u}px`, rotate: `${(1 - tempel) * (kanan ? 7 : -7)}deg`, transformOrigin: '50% 100%'} : {})}}>
       <Pas kotak={tl.tokoh} bawah hanyaLebar={!penuh}>
+        <div style={a.gerak === false ? undefined : gerakTokoh(f, dur, fps, kanan, 1)}>
         {penuh ? <div style={{paddingBottom: 40 * u}}><Karakter tokoh={a.karakter} pose={a.pose} tinggi={tl.tokoh.h * 0.9} cermin={!kanan} /></div>
           : <Potret tokoh={a.karakter} pose={a.pose} tinggi={tl.tokoh.h * (a.karakter === 'duo' ? 0.95 : 1.35)} cermin={!kanan} />}
+        </div>
       </Pas>
     </div>
   ) : null;
@@ -89,7 +114,11 @@ const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
   );
   const tinggiIsi = tl.isi.h / u;
   const ukGbr = Math.min(ada ? 340 : 440, tinggiIsi * 0.36);
-  const gbr = a.benda ? <div style={{marginBottom: 30 * u}}><Benda nama={a.benda} ukuran={ukGbr} tunda={4} /></div> : a.ilustrasi ? <div style={{marginBottom: 30 * u}}><Ilustrasi nama={a.ilustrasi} ukuran={ukGbr} warna={t.aksen} tunda={4} /></div> : null;
+  // benda yang sama dengan adegan sebelumnya tidak muncul ulang: ia terbang dari tengah layar ke tempat barunya
+  const bawa = sambung ? interpolate(f, [2, 22], [1, 0], {...clamp, easing: Easing.inOut(Easing.cubic)}) : 0;
+  const tunda = sambung ? -30 : 4;
+  const Terbawa: React.FC<{children: React.ReactNode}> = ({children}) => <div style={{marginBottom: 30 * u, translate: `0px ${bawa * 260}px`, scale: String(1 + 0.7 * bawa)}}>{children}</div>;
+  const gbr = a.benda ? <Terbawa><Benda nama={a.benda} ukuran={ukGbr} tunda={tunda} /></Terbawa> : a.ilustrasi ? <Terbawa><Ilustrasi nama={a.ilustrasi} ukuran={ukGbr} warna={t.aksen} tunda={tunda} /></Terbawa> : null;
 
   if (a.jenis === 'langkah') {
     return (
@@ -177,17 +206,20 @@ const Adegan: React.FC<{a: any; dur: number}> = ({a, dur}) => {
   }
   // judul | teks | kutipan | penutup
   const besar = a.jenis === 'judul' || a.jenis === 'penutup';
+  const bingkai = papan ? a.panel : undefined; // hanya membungkus tulisan
   return tumpuk(<>
       {gbr}
       {a.file ? <Masuk style={{width: '80%', height: tinggiIsi * 0.3, marginBottom: 40, overflow: 'hidden', borderRadius: 24 }}><Media a={a} dur={dur} /></Masuk> : null}
+      <PanelTeks jenis={bingkai}>
       {a.jenis === 'kutipan' ? <div style={{...judul, fontSize: 200, color: t.aksen, height: 140 }}>“</div> : null}
       <div dir="auto" style={{...judul, fontSize: String(a.teks).length > 70 ? 60 : String(a.teks).length > 42 ? (besar ? 84 : 66) : besar ? 112 : 76 }}>
-        {String(a.teks).split(' ').map((k, i) => (
+        {a.animasi === 'ketik' || a.animasi === 'tirai' ? <TeksAnimasi a={a} /> : String(a.teks).split(' ').map((k, i) => (
           <Masuk key={i} tunda={i * 3} style={{display: 'inline-block', marginInlineEnd: '0.28em', color: a.sorot && k.toLowerCase().includes(a.sorot.toLowerCase()) ? t.aksen : undefined}}>{k}</Masuk>
         ))}
       </div>
       {besar ? garis : null}
       {a.sub ? <Masuk tunda={16} style={sub}><span dir="auto">{a.sub}</span></Masuk> : null}
+      </PanelTeks>
     </>);
 };
 
@@ -237,7 +269,7 @@ const Caption = () => {
   const kotak = tata(width, height, pakaiTokoh(ad, width, height), ad.posisi === 'kiri').caption;
   return (
     <Pas kotak={kotak} zoom={u} lebar={kotak.w / u}>
-      <span dir="auto" style={{display: 'inline-block', background: 'rgba(0,0,0,0.8)', borderRadius: 20, padding: '10px 26px',
+      <span dir="auto" style={{display: 'inline-block', ...(papan ? {background: 'rgba(28,18,8,0.86)', borderBottom: '5px solid #c99a3b', borderRadius: 14, boxShadow: '0 10px 22px rgba(20,10,0,.35)'} : {background: 'rgba(0,0,0,0.8)', borderRadius: 20}), padding: '10px 26px',
         fontFamily: t.isi, fontWeight: 800, fontSize: 56, lineHeight: 1.3, color: '#fff'}}>
         {h.map((k, i) => <span key={i} style={{color: ms >= k.startMs && ms < k.endMs ? '#ffd23f' : '#fff'}}>{k.text}{' '}</span>)}
       </span>
@@ -270,7 +302,7 @@ export const Video = () => {
         const from = Math.round(a.mulai * fps);
         const dur = Math.max(1, Math.round(a.selesai * fps) - from);
         const terakhir = i === p.adegan.length - 1;
-        if (papan) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><HalamanPapan i={i} a={a} sebelum={p.adegan[i - 1]} lanjut={p.adegan[i + 1]} mulai={from} dur={dur}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} />{adaBaki(a, width, height) ? <Baki kini={a.petunjuk} /> : null}</HalamanPapan></Sequence>;
+        if (papan) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><HalamanPapan i={i} a={a} sebelum={p.adegan[i - 1]} lanjut={p.adegan[i + 1]} mulai={from} dur={dur}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} sambung={i > 0 && !!(a.benda || a.ilustrasi) && (a.benda || a.ilustrasi) === ((p.adegan as any[])[i - 1].benda || (p.adegan as any[])[i - 1].ilustrasi)} />{adaBaki(a, width, height) ? <Baki kini={a.petunjuk} /> : null}</HalamanPapan></Sequence>;
         if (sinema) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><Halaman a={{...a, promo}} i={i} mulai={from} dur={dur}><Denyut a={a}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} /></Denyut></Halaman></Sequence>;
         return <Sequence key={i} from={from} durationInFrames={dur}><Transisi i={i} iris={a.jenis === 'kasus' || a.jenis === 'sorot' || a.jenis === 'berkas'}><Adegan a={{...a, id: `adegan ${i}`}} dur={dur} /></Transisi></Sequence>;
       })}

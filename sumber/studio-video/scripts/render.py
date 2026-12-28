@@ -8,6 +8,7 @@ Bawaan: tanpa batas waktu (dijalankan di repo videorendering / komputer sendiri)
 import argparse, glob, json, math, os, shutil, subprocess, time
 from umum import baca, jalan, browser, durasi, punya_audio
 import suara as jalur
+import sutradara
 import kunci
 ap = argparse.ArgumentParser()
 ap.add_argument("proyek"); ap.add_argument("--batas", type=int, default=0); ap.add_argument("--bagian")
@@ -80,7 +81,8 @@ papan = d.get("sinema", True) is not False and d.get("gaya") != "pena"
 bunyi = [(x["sfx"], x["mulai"] + float(x.get("sfxTunda", 0)), 1.0) for x in d["adegan"] if x.get("sfx")]
 if papan and d.get("efek"):  # gesekan kertas tiap pindah halaman, hentakan saat cap turun
     for i, x in enumerate(d["adegan"]):
-        if i and not x.get("sfx"): bunyi.append(("kertas", x["mulai"], 0.6))
+        if i and not x.get("sfx"):  # bunyi mengikuti jenis transisi
+            bunyi.append({"fokus": ("kaca", x["mulai"], 0.45), "selam": ("kaca", x["mulai"], 0.6), "cahaya": ("terungkap", x["mulai"], 0.45)}.get(sutradara.transisi(d["adegan"], i), ("kertas", x["mulai"], 0.6)))
         if x.get("cap") or x.get("jenis") == "penutup": bunyi.append(("stempel", x["mulai"] + min((x["selesai"] - x["mulai"]) * 0.45, 1.2) + 8 / fps, 0.8))
     bunyi = [b for b in bunyi if os.path.exists(f"{P}/public/sfx-{b[0]}.mp3")]
 for j, (nama, detik, keras) in enumerate(bunyi):

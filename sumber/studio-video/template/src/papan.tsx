@@ -9,6 +9,8 @@ import {BUTIR} from './tekstur';
 import {Ruang, useRuang} from './tata';
 import {kamera as gerakKamera} from './kamera';
 import {pakaiSelam, titikFokus} from './selam';
+import {latarUntuk, transisiUntuk} from './pilihVisual';
+import {Lingkungan} from './lingkungan';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const TINTA = '#1c1712', MERAH = '#a81f17', KREM = '#f7f0df';
@@ -103,7 +105,7 @@ const Sidik: React.FC<{x: number; y: number; u: number; r: number}> = ({x, y, u,
   </g>
 );
 
-export const PapanLatar: React.FC<{benih: string; i: number; mulai: number}> = ({benih, i, mulai}) => {
+const LatarKantor: React.FC<{benih: string; i: number; mulai: number}> = ({benih, i, mulai}) => {
   const f = useCurrentFrame();
   const {width: w, height: h} = useVideoConfig();
   const u = Math.min(w, h) / 1080;
@@ -111,8 +113,9 @@ export const PapanLatar: React.FC<{benih: string; i: number; mulai: number}> = (
   const balik = i % 2 === 1;
   const X = (x: number) => (balik ? w - x : x);
   const geser = Math.sin(g / 95) * 9 * u;
-  const jw = Math.min(w * 0.82, 900 * u), jx = (w - jw) / 2, jy = h * 0.06, jh = h * 0.56;
-  const jendela = `M${jx} ${jy + jh}V${jy + jw * 0.3}Q${w / 2} ${jy - jw * 0.14} ${jx + jw} ${jy + jw * 0.3}V${jy + jh}Z`;
+  const jw = Math.min(w * 0.62, 700 * u), jx = balik ? -jw * 0.16 : w - jw * 0.84, jy = h * 0.05, jh = h * 0.5;
+  const jt = jx + jw / 2;
+  const jendela = `M${jx} ${jy + jh}V${jy + jw * 0.3}Q${jt} ${jy - jw * 0.14} ${jx + jw} ${jy + jw * 0.3}V${jy + jh}Z`;
   return (
     <AbsoluteFill style={{background: 'linear-gradient(180deg, #b9925a 0%, #d8ba82 45%, #a77c45 74%, #5b3a1c 100%)'}}>
       <AbsoluteFill style={{backgroundImage: BUTIR, opacity: 0.2}} />
@@ -124,13 +127,13 @@ export const PapanLatar: React.FC<{benih: string; i: number; mulai: number}> = (
           <clipPath id={`jd${benih}`}><path d={jendela} /></clipPath>
           <path d={jendela} fill="#efdcae" />
           <g clipPath={`url(#jd${benih})`}>
-            <circle cx={X(w * 0.68)} cy={jy + jh * 0.24} r={70 * u} fill="#fff3cf" />
+            <circle cx={jt} cy={jy + jh * 0.24} r={70 * u} fill="#fff3cf" />
             <Kota w={w} h={jy + jh} u={u} />
-            {[0.55, 0.7, 0.86].map((t, k) => <ellipse key={k} cx={w / 2 + Math.sin(g / (80 + k * 25) + k * 2) * 120 * u} cy={jy + jh * t} rx={jw * 0.7} ry={46 * u} fill="#fbf0d2" opacity={0.45} />)}
+            {[0.55, 0.7, 0.86].map((t, k) => <ellipse key={k} cx={jt + Math.sin(g / (80 + k * 25) + k * 2) * 120 * u} cy={jy + jh * t} rx={jw * 0.7} ry={46 * u} fill="#fbf0d2" opacity={0.45} />)}
           </g>
           <g fill="none" stroke="#5b3a1c" opacity={0.75}>
-            <path d={jendela} strokeWidth={26 * u} />
-            <path d={`M${w / 2} ${jy}V${jy + jh}M${jx} ${jy + jh * 0.56}H${jx + jw}`} strokeWidth={9 * u} opacity={0.45} />
+            <path d={jendela} strokeWidth={10 * u} />
+            <path d={`M${jt} ${jy}V${jy + jh}M${jx} ${jy + jh * 0.56}H${jx + jw}`} strokeWidth={9 * u} opacity={0.45} />
           </g>
           {/* meja kayu */}
           <path d={`M0 ${h * 0.78}H${w}`} stroke="#c99a3b" strokeWidth={8 * u} opacity={0.7} />
@@ -156,6 +159,11 @@ export const PapanLatar: React.FC<{benih: string; i: number; mulai: number}> = (
   );
 };
 
+export const PapanLatar: React.FC<{benih: string; i: number; mulai: number; a?: any}> = ({a, ...q}) => {
+  const nama = latarUntuk(a, p);
+  return nama === 'kantor' ? <LatarKantor {...q} /> : <Lingkungan nama={nama} {...q} />;
+};
+
 // Perpindahan halaman: bergantian tepi sobek menyapu dan lembar berkas dibalik (3D)
 export const HalamanPapan: React.FC<{i: number; a?: any; sebelum?: any; lanjut?: any; mulai: number; dur: number; children: React.ReactNode}> = ({i, a = {}, sebelum, lanjut, mulai, dur, children}) => {
   const f = useCurrentFrame();
@@ -168,17 +176,18 @@ export const HalamanPapan: React.FC<{i: number; a?: any; sebelum?: any; lanjut?:
   const gerak = gerakKamera(a, i, f, dur, Math.min(w, h) / 1080);
   const kamera = `perspective(2200px) rotateX(${3.2 * datang}deg) rotateY(${arah * 2.6 * datang}deg) ${gerak === 'none' ? '' : gerak}`;
   // adegan ini akan "diselami": lembarnya terdorong ke titik fokus selama adegan berikutnya membuka
+  const jenisMasuk = transisiUntuk((p as any).adegan, i);
   const dorong = pakaiSelam(lanjut, a) ? interpolate(f, [dur, dur + 15], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)}) : 0;
   const [fx, fy] = titikFokus(a, w, h);
   const isi = (
     <AbsoluteFill style={{overflow: 'hidden', transformOrigin: `${fx}px ${fy}px`, scale: String(1 + 0.24 * dorong)}}>
-      <PapanLatar benih={benih} i={i} mulai={mulai} />
+      <PapanLatar benih={benih} i={i} mulai={mulai} a={a} />
       <AbsoluteFill style={{transform: kamera}}>{children}</AbsoluteFill>
       <Depan mulai={mulai} />
     </AbsoluteFill>
   );
   if (masuk >= 1) return isi;
-  if (pakaiSelam(a, sebelum)) { // lensa terbuka dari bukti adegan sebelumnya
+  if (jenisMasuk === 'selam' && sebelum) { // lensa terbuka dari bukti adegan sebelumnya
     const [x, y] = titikFokus(sebelum, w, h);
     const penuh = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 40;
     const R = penuh * masuk, tebal = 26 * (Math.min(w, h) / 1080);
@@ -192,7 +201,22 @@ export const HalamanPapan: React.FC<{i: number; a?: any; sebelum?: any; lanjut?:
       </AbsoluteFill>
     );
   }
-  if (i % 2) { // sapuan kertas sobek dari kanan
+  const pudar = Math.min(1, masuk * 1.6);
+  // dorong/tarik tidak pernah mengecilkan halaman: tepi yang terlihat akan tampak seperti bingkai
+  if (jenisMasuk === 'dorong') return <AbsoluteFill style={{opacity: pudar, scale: String(1.22 - 0.22 * masuk), filter: `blur(${(1 - masuk) * 8}px)`}}>{isi}</AbsoluteFill>;
+  if (jenisMasuk === 'tarik') return <AbsoluteFill style={{translate: `0px ${(masuk - 1) * h}px`, boxShadow: '0 30px 50px rgba(45,28,8,.45)'}}>{isi}</AbsoluteFill>;
+  if (jenisMasuk === 'geser') return <AbsoluteFill style={{translate: `${(1 - masuk) * w}px 0px`, boxShadow: '-30px 0 50px rgba(45,28,8,.45)'}}>{isi}</AbsoluteFill>;
+  if (jenisMasuk === 'fokus') return <AbsoluteFill style={{opacity: masuk, filter: `blur(${(1 - masuk) * 22}px)`}}>{isi}</AbsoluteFill>;
+  if (jenisMasuk === 'cahaya') { // sapuan cahaya lembut, bukan kilatan
+    const x = masuk * 160 - 30;
+    return (
+      <AbsoluteFill>
+        <AbsoluteFill style={{maskImage: `linear-gradient(105deg, #000 ${x - 14}%, transparent ${x + 6}%)`}}>{isi}</AbsoluteFill>
+        <AbsoluteFill style={{background: `linear-gradient(105deg, transparent ${x - 14}%, rgba(255,226,160,.55) ${x - 3}%, transparent ${x + 8}%)`, opacity: 1 - masuk * masuk}} />
+      </AbsoluteFill>
+    );
+  }
+  if (jenisMasuk === 'sapu') { // sapuan kertas sobek dari kanan
     const n = 16, x = (1 - masuk) * (w + 160) - 80;
     const tepi = Array.from({length: n + 1}, (_, k) => [x + (random(`${benih}e${k}`) - 0.5) * 90, (k / n) * h]);
     const garis = tepi.map(([a, b]) => `${a.toFixed(0)} ${b.toFixed(0)}`).join('L');

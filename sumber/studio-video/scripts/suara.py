@@ -2,6 +2,7 @@
 diganti; "hening" mematikan. Nilai awal dari proyek.json ("musik", "suasana")."""
 import os
 from umum import jalan
+import sutradara
 
 OTOMATIS = {"tebak": "tegang", "sorot": "tegang", "deduksi": "klimaks", "berkas": "klimaks", "penutup": "klimaks"}
 
@@ -15,6 +16,7 @@ def potongan(d, kunci):
         kini = a.get(kunci, kini)
         nama = None if kini in (None, "", "hening") else kini
         if kunci == "musik" and nama == "otomatis": nama = musik_adegan(i, a)
+        if kunci == "suasana" and nama == "otomatis": nama = {"malam": "hujan", "kantor": "perapian"}.get(sutradara.latar(a, d))
         if hasil and hasil[-1][0] == nama: hasil[-1][2] = a["selesai"]
         else: hasil.append([nama, a["mulai"], a["selesai"]])
     return [h for h in hasil if h[0]]

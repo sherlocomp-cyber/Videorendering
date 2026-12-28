@@ -72,7 +72,33 @@ lapor("K4", cek_b(lambda x: x["adegan"][3]["janggal"][0].update(baris=9)) != 0, 
 lapor("K5", cek_b(lambda x: x["adegan"][3].update(selesai=x["adegan"][3]["mulai"] + 4)) != 0, "dokumen: durasi terlalu pendek ditolak")
 lapor("K6", cek_b(lambda x: x["adegan"][2].update(fokus=[2, 0])) != 0, "fokus di luar layar ditolak")
 lapor("K7", cek_b(lambda x: x["adegan"][2].update(transisi="putar")) != 0, "transisi tak dikenal ditolak")
+lapor("L1", cek_b(lambda x: x["adegan"][2].update(latar="bulan")) != 0, "latar tak dikenal ditolak")
+lapor("L2", cek_b(lambda x: x["adegan"][2].update(panel="neon")) != 0, "panel tak dikenal ditolak")
+lapor("L3", cek_b(lambda x: (x["adegan"][1].update(latar="digital", transisi="fokus"), x["adegan"][4].update(panel="arsip"))) == 0, "latar, transisi, panel baru diterima")
+if shutil.which("node"):
+    js = """import {latarUntuk as L, transisiUntuk as T} from './pilihVisual.ts';
+const ad = Array.from({length: 12}, () => ({jenis: 'teks'}));
+const t = ad.map((_, i) => T(ad, i));
+console.log(JSON.stringify([L({jenis: 'grafik'}), L({jenis: 'peta'}), L({jenis: 'teks'}), L({jenis: 'teks', latar: 'malam'}), t.every((x, i) => i < 2 || x !== t[i - 1]), T([{jenis: 'jam'}, {jenis: 'teks'}], 1), T([{}, {transisi: 'biasa'}], 1)]))"""
+    shutil.copy(f"{S}/template/src/pilihVisual.ts", f"{T}/pilihVisual.ts"); open(f"{T}/u.mts", "w").write(js)
+    r = subprocess.run(["node", "--experimental-strip-types", f"{T}/u.mts"], capture_output=True, text=True)
+    if "bad option" not in r.stderr:  # node lama tanpa strip-types dilewati
+        lapor("L4", r.stdout.strip() == '["digital","bukti","kantor","malam",true,"selam","sapu"]', f"sutradara otomatis {r.stdout.strip() or r.stderr[-200:]}")
 sys.path.insert(0, f"{S}/scripts"); sys.dont_write_bytecode = True
+import sutradara, nilai
+contoh = [json.loads(baca(f))  for f in sorted(glob.glob(f"{S}/contoh/*.json"))]
+acak = [{"jenis": j, **({"ilustrasi": "ssd"} if j == "judul" else {})} for j in "pembuka teks grafik jam teks banding judul judul kutipan teks teks teks penutup".split()]
+if shutil.which("node"):
+    shutil.copy(f"{S}/template/src/pilihVisual.ts", f"{T}/pilihVisual.ts")
+    proyeks = contoh + [{"adegan": acak, "mode": "tutorial"}]
+    open(f"{T}/q.json", "w").write(json.dumps(proyeks))
+    open(f"{T}/q.mts", "w").write("""import {readFileSync} from 'fs'; import {latarUntuk as L, transisiUntuk as R} from './pilihVisual.ts';
+console.log(JSON.stringify(JSON.parse(readFileSync(new URL('./q.json', import.meta.url), 'utf8')).map((p) => p.adegan.map((a, i) => [L(a, p), R(p.adegan, i)]))))""")
+    r = subprocess.run(["node", "--experimental-strip-types", f"{T}/q.mts"], capture_output=True, text=True)
+    if "bad option" not in r.stderr:
+        py = [[[sutradara.latar(a, p), sutradara.transisi(p["adegan"], i)] for i, a in enumerate(p["adegan"])] for p in proyeks]
+        lapor("L5", r.returncode == 0 and json.loads(r.stdout) == py, "pemilih Python sama dengan pemilih video")
+lapor("N1", all(0 <= v <= 1 for p in contoh for v in nilai.nilai(p).values()), "nilai mutu 0-10")
 from pilih import saran
 h = saran(["Saksi itu keliru?", "Saksi bilang jam 21.00.", "Kamera merekam pukul 22.15.", "Baca notanya baik-baik.", "Tulis di komentar."])
 lapor("V1", h == ["pembuka", None, "jam", "dokumen", "penutup"], f"pilih visual dari narasi: {h}")

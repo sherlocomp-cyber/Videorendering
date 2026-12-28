@@ -1,3 +1,6 @@
-## v47.0 — Latar ruang detektif
-- Bingkai kertas sobek, selotip, paku lembar, dan sobekan koran/peta dibuang; isi adegan langsung di atas latar.
-- Latar baru: jendela London berkabut, meja kayu, sidik jari, jejak kaki, kaca pembesar (`template/src/papan.tsx`).
+## v49.0 — Gerak tokoh, sambungan objek, animasi teks, donat, bunyi transisi, rapor mutu
+- Tokoh bernapas, condong ke isi, dan mengangguk (`gerak.tsx`).
+- Benda yang sama di dua adegan berurutan terbawa ke adegan berikutnya.
+- `animasi`: `ketik`, `tirai`. Grafik `bentuk: "donat"`.
+- Bunyi mengikuti transisi; `suasana: "otomatis"`. Rapor `scripts/nilai.py`.
+- Latar baru tanpa blur agar render lebih cepat. Uji L5, N1.

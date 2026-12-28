@@ -81,7 +81,7 @@ export const Thumbnail = () => {
           })}
         </div>
       </Pas>
-      <AbsoluteFill style={{border: `${Math.min(W, H) * 0.014}px solid ${t.aksen}`}} />
+      {papanAktif(p) ? null : <AbsoluteFill style={{border: `${Math.min(W, H) * 0.014}px solid ${t.aksen}`}} />}
     </AbsoluteFill>
   );
 };

@@ -8,6 +8,10 @@ from umum import baca, jalan, browser, durasi, cari_aset
 args = [x for x in sys.argv[1:] if not x.startswith("--")]
 STATIS, PAKAI = "--statis" in sys.argv, "--pakai-bundel" in sys.argv
 P = os.path.abspath(args[0]); d = baca(P); ad = d["adegan"]; salah = []
+LATAR = ("kantor", "bukti", "digital", "nyata", "malam")
+TRANSISI = ("selam", "biasa", "sapu", "balik", "dorong", "tarik", "geser", "fokus", "cahaya")
+PANEL = ("arsip", "koran", "rahasia", "plakat")
+if d.get("latar") not in (None, *LATAR): sys.exit(f"latar proyek tak dikenal, pilih: {', '.join(LATAR)}")
 for i, a in enumerate(ad):
     if a["selesai"] <= a["mulai"]: salah.append(f"adegan {i}: selesai <= mulai")
     if i and abs(a["mulai"] - ad[i-1]["selesai"]) > 0.05: salah.append(f"adegan {i}: celah/tumpang tindih di {a['mulai']}s")
@@ -69,7 +73,12 @@ for i, a in enumerate(ad):
         if not (1 <= len(J) <= 3 and len(nomor) == len(J) and all(isinstance(n, int) and 1 <= n <= len(B) for n in nomor) and len(set(nomor)) == len(nomor)):
             salah.append(f"adegan {i}: dokumen butuh janggal[] 1-3 {{baris: nomor 1..{len(B)} tanpa kembar, catatan}}")
         elif a["selesai"] - a["mulai"] < 3 + 2 * len(J): salah.append(f"adegan {i}: dokumen dengan {len(J)} temuan butuh minimal {3 + 2 * len(J)} detik")
-    if a.get("transisi") and a["transisi"] not in ("selam", "biasa"): salah.append(f"adegan {i}: transisi hanya \"selam\" atau \"biasa\"")
+    if a.get("transisi") and a["transisi"] not in TRANSISI: salah.append(f"adegan {i}: transisi tak dikenal, pilih: {', '.join(TRANSISI)}")
+    if a.get("latar") not in (None, False, *LATAR): salah.append(f"adegan {i}: latar tak dikenal, pilih: {', '.join(LATAR)}")
+    if a.get("animasi") not in (None, "ketik", "tirai"): salah.append(f"adegan {i}: animasi hanya ketik atau tirai")
+    if a.get("bentuk") not in (None, "donat"): salah.append(f"adegan {i}: bentuk grafik hanya donat")
+    if a.get("bentuk") == "donat" and not 2 <= len(a.get("data") or []) <= 5: salah.append(f"adegan {i}: donat butuh data 2-5")
+    if a.get("panel") and a["panel"] not in PANEL: salah.append(f"adegan {i}: panel tak dikenal, pilih: {', '.join(PANEL)}")
     F = a.get("fokus")
     if F is not None and not (isinstance(F, list) and len(F) == 2 and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in F)): salah.append(f"adegan {i}: fokus harus [x, y] bernilai 0-1")
 from promo import periksa as periksa_promo, teks_adegan
@@ -138,6 +147,10 @@ if nomor != list(range(1, len(nomor) + 1)): print(f"SARAN: retensi: nomor petunj
 GERAK = {"pembuka","timbangan","grafik","lini","tangga","papan","berkas","sorot","jejak","tersangka","tebak","deduksi","ponsel","laptop","tombol","jaringan","sandi","pindai","sinyal","custom","gambar","angka","jam","peta","dokumen","produk","gejala","kriteria","cocok","jujur","ajakan"}
 porsi = sum(a["selesai"] - a["mulai"] for a in ad if a.get("jenis") in GERAK) / total
 if porsi < 0.6: print(f"SARAN: retensi: visual penjelas bergerak baru {porsi:.0%} dari durasi, target minimal 60%")
+# variasi visual
+for i in range(2, len(ad)):
+    for k in ("transisi", "panel"):
+        if ad[i].get(k) and ad[i].get(k) == ad[i-1].get(k) == ad[i-2].get(k): print(f"SARAN: adegan {i} {k} '{ad[i][k]}' tiga kali berturut-turut, variasikan")
 # kacamata penonton
 for i, a in enumerate(ad):
     for x in a.get("poin", []): panjang(i, "poin", x.get("teks", ""), 30); panjang(i, "sebab", x.get("sebab", ""), 46)
@@ -154,6 +167,9 @@ batas_huruf = {"9:16": 140, "4:5": 130, "16:9": 130, "1:1": 110}.get(d["format"]
 for i, a in enumerate(ad):
     n = sum(len(str(a.get(k, ""))) for k in ("teks", "sub", "salah", "benar", "kesimpulan", "rahasia")) + sum(len(str(x)) for x in a.get("butir", []))
     if n > batas_huruf: print(f"SARAN: adegan {i} {n} huruf, terlalu padat untuk {d['format']} (maks. {batas_huruf}); ringkas atau pecah")
+from nilai import nilai
+for k, v in nilai(d).items():
+    if v < 0.8: print(f"NILAI {v * 10:.1f}/10 {k}")
 if STATIS: print("OK (statis). Pratinjau visual (cek.jpg) dibuat otomatis di repo videorendering."); sys.exit()
 tmp = f"{P}/.cek"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 if PAKAI:

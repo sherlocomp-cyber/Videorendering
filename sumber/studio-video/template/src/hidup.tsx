@@ -84,7 +84,7 @@ const Grafik: React.FC<P> = ({a, t, dur}) => {
   const maks = Math.max(...data.map((d) => d.nilai));
   return (
     <Bingkai t={t} judul={a.teks}>
-      <div style={{width: '100%'}}>
+      {a.bentuk === 'donat' ? <Donat data={data} f={f} u={u} dur={dur} akhiran={a.akhiran} /> : <div style={{width: '100%'}}>
         {data.map((d, i) => {
           const q = interpolate(f, [10 + (i * dur * 0.5) / data.length, 10 + dur * 0.2 + (i * dur * 0.5) / data.length], [0, 1], halus);
           return (
@@ -94,8 +94,34 @@ const Grafik: React.FC<P> = ({a, t, dur}) => {
             </div>
           );
         })}
-      </div>
+      </div>}
     </Bingkai>
+  );
+};
+
+const Donat: React.FC<{data: {label: string; nilai: number}[]; f: number; u: number; dur: number; akhiran?: string}> = ({data, f, u, dur, akhiran}) => {
+  const total = data.reduce((s, d) => s + d.nilai, 0) || 1;
+  const warna = [MERAH, HIJAU, '#c99a3b', '#7a5a33', TINTA];
+  const q = interpolate(f, [8, Math.max(20, dur * 0.55)], [0, 1], halus);
+  let lewat = 0;
+  return (
+    <div style={{width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 30 * u}}>
+      <svg width={440 * u} height={440 * u} viewBox="-110 -110 220 220">
+        {data.map((d, i) => {
+          const bagian = (d.nilai / total) * 100, awal = lewat; lewat += bagian;
+          const tampak = Math.max(0, Math.min(bagian, q * 100 - awal));
+          return <circle key={i} r={78} fill="none" stroke={warna[i % 5]} strokeWidth={46} pathLength={100} strokeDasharray={`${tampak} ${100 - tampak}`} strokeDashoffset={-awal} transform="rotate(-90)" />;
+        })}
+      </svg>
+      <div>
+        {data.map((d, i) => (
+          <div key={i} style={{display: 'flex', alignItems: 'center', gap: 18 * u, fontSize: 44 * u, fontWeight: 800, marginTop: 12 * u}}>
+            <span style={{width: 34 * u, height: 34 * u, borderRadius: 8 * u, background: warna[i % 5]}} />
+            <span dir="auto">{d.label}</span><span>{Math.round((d.nilai / total) * 100)}%{akhiran ?? ''}</span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 };
 

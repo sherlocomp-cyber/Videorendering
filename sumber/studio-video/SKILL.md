@@ -32,7 +32,7 @@ dan tanpa riset topik tutorial.
 2. **Gaya "papan bukti 3D" di sepanjang video** (bawaan, `references/papan.md`): meja bukti berkertas kraft dengan
    sobekan koran dan peta, pita penanda, paku kuningan, benang merah; isi tiap adegan di lembar kertas sobek yang
    jatuh ke papan dalam 3D; tokoh dan benda menjadi stiker bergaris tepi; pindah adegan dengan sapuan sobek atau
-   balik halaman. Tetap terang. Isi `kaligrafi` di adegan-adegannya, variasikan jenis adegan, pose, ilustrasi.
+   balik halaman. Lingkungan dan transisi mengikuti isi adegan (`references/visual.md`); **tanpa bingkai video**, bingkai hanya untuk teks. Tetap terang. Isi `kaligrafi` di adegan-adegannya, variasikan jenis adegan, pose, ilustrasi.
    `"gaya": "pena"` = gaya tinta lama (`sinema.md`), hanya bila diminta; `"sinema": false` = tema berwarna lama.
 3. **Menjelaskan lewat gambar.** Tiap adegan isi punya ilustrasi atau animasi yang menunjukkan
    gagasannya (`references/storyboard.md`), dibungkus nuansa detektif.
@@ -71,6 +71,7 @@ brief, cerita, shot, gerak, tokoh, aset, teks, warna, audio, dan QC.
 | Video > 90 detik, perlu shot list, atau konsep visual belum jelas | `ai-visual-director.md`, `profesional.md` |
 | Alur panjang/berseri, atau pengguna minta retensi diperbaiki | `storytelling-retention.md`, `retensi.md` |
 | Genre di luar edukasi/detektif (dokumenter, berita) | `visual-adaptif.md` |
+| Pilih latar, transisi, atau bingkai teks secara manual | `visual.md` |
 | Gerak custom di `custom.tsx` | `intelligent-motion.md` |
 | Revisi karena ritme/potongan | `intelligent-editing-rhythm.md` |
 | Revisi karena komposisi atau kamera | `cinematography-camera-language.md` |
