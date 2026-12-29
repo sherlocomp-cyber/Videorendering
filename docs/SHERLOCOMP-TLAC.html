@@ -46,6 +46,8 @@ button:hover,a.btn:hover{filter:brightness(1.15)}:focus-visible{outline:2px soli
 .prompt{white-space:pre-wrap;background:#0a111b;border:1px solid var(--line);border-radius:12px;padding:14px;max-height:45vh;overflow:auto;font-size:13px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.nav{display:flex;gap:8px;justify-content:space-between;margin-top:10px}
 .back{display:none}
+.meta{color:var(--muted);font-size:12px;margin:0 0 6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.tabs [aria-pressed=true]{border-color:var(--gold);background:#3a2d1c}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts label{font-size:12px;color:var(--muted);display:grid;gap:4px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:#edf2fa;color:#0b121c;padding:10px 14px;border-radius:12px;font-weight:700;z-index:30;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 30px #0008}
@@ -53,6 +55,7 @@ button:hover,a.btn:hover{filter:brightness(1.15)}:focus-visible{outline:2px soli
  .layout{display:block}.list{max-height:none;overflow:visible}
  .detail{display:none}
  body.open .detail{display:block;position:fixed;inset:0;z-index:20;overflow:auto;border:0;border-radius:0;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+ .detail .send{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin:8px 0;z-index:2}.send .primary{flex:1}
  body.open{overflow:hidden}.back{display:inline-flex}.prompt{max-height:none}.sub{font-size:14px}
 }
 </style>
@@ -70,6 +73,7 @@ button:hover,a.btn:hover{filter:brightness(1.15)}:focus-visible{outline:2px soli
 <main>
 <div class="toolbar"><input id="search" type="search" placeholder="Cari nomor, judul, teknik…" aria-label="Cari kasus"><select id="filter" aria-label="Saring status"><option value="all">Semua</option><option value="noa">Audio belum</option><option value="nov">Video belum</option><option value="ready">Audio ada, video belum</option><option value="done">Keduanya selesai</option></select></div>
 <details class="queue" id="queue"><summary>Antrean gabungan untuk PC (<span id="qn">0</span> video)</summary><p class="note">Buka kasus &gt; tab Video &gt; “+ Antrean”. Pengaturan tiap video dikunci saat ditambahkan. Hasilnya satu zip berisi RENDER-SEMUA.bat. Saran: 2–4 video per chat.</p><div id="qlist"></div><textarea id="qown" rows="3" placeholder="Atau tempel prompt video buatan sendiri…" aria-label="Prompt sendiri"></textarea><div class="actions"><button id="qadd">Tambah prompt sendiri</button><button class="primary" id="qcopy">Salin prompt gabungan</button><button id="qclear">Kosongkan</button></div></details>
+<p class="meta" id="count" aria-live="polite"></p>
 <div class="layout"><section class="list" id="list"></section><section class="detail" id="detail" aria-live="polite"></section></div>
 <div class="actions"><button id="export">Cadangkan progres</button><button id="importBtn">Pulihkan progres</button><button id="reset">Reset status</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 <p class="note">Status tersimpan di perangkat ini saja. Cadangkan sebelum ganti HP atau menghapus data browser.</p>
@@ -446,8 +450,18 @@ if(book==='hikam')vopt.mode='hikmah';else if(isTut()){vopt.mode='tutorial';view=
 const PCINFO=`TARGET RENDER: PC SAYA (Windows), bukan GitHub
 • Buat paket dengan paket.py milik skill memakai opsi --pc (lihat references/render-pc.md): ikut aset brand dan RENDER.bat.
 • Bila skill yang terpasang belum punya --pc (di bawah v57), beri tahu saya untuk memasang studio-video terbaru dari rilis skill-terbaru di repo videorendering. Jangan diam-diam membuat zip GitHub.`;
+function mutuPrompt(){
+  const yt=!isTut()?['yt','shorts','multi'].includes(vopt.platform):book!=='cuan'&&['yt','shorts','multi'].includes(vopt.platform);
+  return `MUTU SEBELUM ZIP
+• Judul dan teks thumbnail dibuat sepasang: janji sama, kata berbeda. Thumbnail maks. 4 kata.
+• Buat 3 hook, pakai yang paling spesifik; janjinya harus dijawab di video.
+• Tiap adegan satu gagasan dengan gambar atau animasi yang menjelaskannya, bukan teks saja.
+• Bila ada audio: betulkan salah eja transkrip (nama, istilah, Arab) sebelum jadi caption; waktu adegan mengikuti SRT.
+• Periksa tiap klaim di layar terhadap sumber di atas. Yang tidak didukung diperbaiki atau dibuang, lalu catat di PRODUKSI.md.
+• Hemat kuota: ubah seperlunya, jangan render atau npm install di chat, balas singkat.${yt?'\n• Untuk YouTube ikuti references/youtube.md di skill (v58 ke atas); bila berkasnya tidak ada, beri tahu saya.':''}`;
+}
 function videoPrompt(c,target=vopt.render){
-  const t=basePrompt(c);
+  const t=basePrompt(c)+'\n\n'+mutuPrompt();
   if(target!=='pc')return t+'\n\nTARGET RENDER: GitHub. Satu zip untuk diunggah ke folder jobs/ repo videorendering.';
   return t.replace('dirender di repo videorendering','dirender di PC saya').replace(/(\S+?)\.zip/g,'$1-pc.zip')+'\n\n'+PCINFO;
 }
@@ -493,6 +507,13 @@ CATATAN PENTING
 const MKEY=KEY+'_menit';
 const sah=m=>m>=0.5&&m<=15;
 let menit=parseFloat(read(MKEY));if(!sah(menit))menit=3;
+const NLM_UMUM=`AGAR MUDAH DIJADIKAN VIDEO
+• Sebut jumlah temuan atau langkah setelah hook, lalu tandai tiap bagian dengan "Pertama", "Kedua", dan seterusnya.
+• Satu kalimat satu gagasan, supaya tiap kalimat bisa jadi satu gambar. Beri contoh yang bisa digambarkan: siapa, di mana, melakukan apa.
+• Jeda sebentar saat pindah bagian. Jangan saling memotong atau bicara bersamaan.
+• Jangan merujuk sesuatu yang tidak terlihat ("lihat ini", "di atas") dan jangan menyebut episode atau podcast.
+• Istilah asing atau Arab: ucapkan pelan, lalu artikan sekali.
+• Kalimat pertama harus dijawab tuntas sebelum selesai. Akhiri dengan satu tindakan, lalu berhenti.`;
 function nlmPrompt(c){
   const max=Math.round(menit*130),min=Math.round(max*.8),giliran=Math.max(4,Math.round(menit*6)),poin=menit<=1.5?1:menit<=3?2:menit<=6?3:5;
   const m=String(menit).replace('.',',');
@@ -510,6 +531,8 @@ function nlmPrompt(c){
 • Bila waktunya tidak cukup, kurangi isi, jangan memperpanjang audio.
 
 ${t}
+
+${NLM_UMUM}${book==='hikam'?'\n• Sampaikan sebagai penjelasan menurut kitab, bukan fatwa. Jangan menambah hukum atau janji pahala.':''}
 
 PERIKSA SEBELUM SELESAI: bila naskah melebihi ${max} kata (${m} menit), pangkas dulu contoh dan obrolan.`;
 }
@@ -546,16 +569,18 @@ function renderList(){
     b.innerHTML=`<span class="num">${String(c.n).padStart(3,'0')}</span><span class="mid"><span class="card-title">${c.title}</span><small>${c.chapter}</small></span><span class="tags">${tag(s.a,'Audio')}${tag(s.v,'Video')}</span>`;
     b.onclick=()=>open(c);$('list').appendChild(b);
   });
+  $('count').textContent=`Menampilkan ${$('list').children.length} dari ${cases.length} kasus. Tekan / untuk mencari.`;
   if(!$('list').children.length)$('list').innerHTML='<p class="muted">Tidak ada kasus yang cocok.</p>';
 }
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('search').focus()}});
 function renderDetail(){
   const c=selected,s=statuses[c.case];
   $('detail').innerHTML=`<button class="back" id="back">← Daftar kasus</button><div class="caseid">${c.case}</div><h2>${c.title}</h2><div class="muted">${c.chapter}</div>
 <div class="actions"><button id="ma" aria-pressed="${!!s.a}">${s.a?'☑':'☐'} Audio NotebookLM</button><button id="mv" aria-pressed="${!!s.v}">${s.v?'☑':'☐'} Video Claude</button></div>
 <div class="tabs"><button id="tnlm" aria-pressed="${view==='nlm'}">1. Audio (NotebookLM)</button><button id="tvid" aria-pressed="${view==='video'}">2. Video (Claude)</button></div>
 ${view==='video'?`<div class="opts">${Object.entries(OPTS).filter(([k])=>!isTut()||!['bahan','mode'].includes(k)&&!(book==='cuan'&&k==='platform')).map(([k,[label,o]])=>`<label>${label}<select id="v_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${vopt[k]===v?'selected':''}>${isTut()&&v==='audio'?'Otomatis (maks. 3 menit)':t}</option>`).join('')}</select></label>`).join('')}</div><p class="note">${isTut()?'Punya audio? Lampirkan bersama transkrip (SRT paling tepat). Tanpa lampiran, video dibuat tanpa suara.':vopt.bahan==='audio'?'Lampirkan audio dan transkrip (SRT paling tepat) di chat Claude bersama prompt ini.':'Cukup tempel prompt ini di chat Claude.'}</p>`:''}
-<div class="actions"><button class="primary" id="copy">Salin prompt</button><button id="share" ${navigator.share?'':'hidden'}>Bagikan</button><a class="btn" href="${view==='video'?'https://claude.ai/new':'https://notebooklm.google.com/'}" target="_blank" rel="noopener">Buka ${view==='video'?'Claude':'NotebookLM'}</a>${view==='video'?'<button id="addq">+ Antrean</button>':''}</div>
-<div class="prompt" id="prompt"></div>
+<div class="actions send"><button class="primary" id="copy">Salin prompt</button><button id="share" ${navigator.share?'':'hidden'}>Bagikan</button><a class="btn" href="${view==='video'?'https://claude.ai/new':'https://notebooklm.google.com/'}" target="_blank" rel="noopener" id="go">Salin &amp; buka ${view==='video'?'Claude':'NotebookLM'}</a>${view==='video'?'<button id="addq">+ Antrean</button>':''}</div>
+<p class="meta" id="len"></p><div class="prompt" id="prompt"></div>
 <div class="nav"><button id="prev" ${c.n===1?'disabled':''}>← Sebelumnya</button><button id="nxt" ${c.n===cases.length?'disabled':''}>Berikutnya →</button></div>`;
   const text=view==='video'?videoPrompt(c):nlmPrompt(c);
   if(view!=='video'){
@@ -564,6 +589,8 @@ ${view==='video'?`<div class="opts">${Object.entries(OPTS).filter(([k])=>!isTut(
     $('durc').onchange=e=>setMenit(parseFloat(e.target.value));
   }
   $('prompt').textContent=text;
+  $('len').textContent=`${text.split(/\s+/).length} kata, ${text.length.toLocaleString('id-ID')} karakter`;
+  $('go').onclick=()=>{copy(text)};
   $('tnlm').onclick=()=>{view='nlm';renderDetail()};
   $('tvid').onclick=()=>{view='video';renderDetail()};
   if(view==='video')for(const k in OPTS)if($('v_'+k))$('v_'+k).onchange=e=>{vopt[k]=e.target.value;write(VKEY,JSON.stringify(vopt));renderDetail();$('v_'+k).focus()};
