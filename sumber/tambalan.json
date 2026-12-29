@@ -1,0 +1,4 @@
+[
+{"berkas":"SKILL.md","cari":"| Ada audio dan/atau transkrip | Produksi (langkah 1-7) |\n","ganti":"| Ada audio dan/atau transkrip | Produksi (langkah 1-7) |\n| Target YouTube (video panjang atau Shorts), judul/thumbnail, atau retensi YouTube | Tambahkan `references/youtube.md` |\n"},
+{"berkas":"SUMBER.md","cari":"- github.com/remotion-dev/skills (teknik Remotion resmi)\n","ganti":"- github.com/remotion-dev/skills (teknik Remotion resmi)\n- Gagasan `references/youtube.md` dirangkum ulang dari (semua MIT): utillayer/youtube-agent-skill,\n  Jakeschincariol/youtube-agent-skill, AgriciDaniel/claude-youtube, sergebulaev/youtube-skills, ravsau/youtuber-skills\n"}
+]
