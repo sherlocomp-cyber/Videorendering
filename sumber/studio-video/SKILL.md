@@ -19,6 +19,7 @@ di chat. Balas dalam bahasa pengguna, singkat. Putuskan sendiri yang terbaik unt
 | Promosi/jualan barang (affiliate, TikTok Shop, Shopee Video, FB Pro), dengan atau tanpa audio | **Baca `references/promosi.md` lebih dulu** (mode Kasus Kebutuhan), lalu langkah 1-7 |
 | Video baru apa pun | Pilih satu dari lima mode di `references/mode.md` (investigasi, tutorial, edukasi, hikmah, promosi), pasang dengan `scripts/mode.py` |
 | Ada audio dan/atau transkrip | Produksi (langkah 1-7) |
+| Target YouTube (video panjang atau Shorts), judul/thumbnail, atau retensi YouTube | Tambahkan `references/youtube.md` |
 | Tidak ada keduanya | `references/riset-topik.md` dulu (cari tutorial HP/laptop paling dicari per medsos), baru `references/tanpa-audio.md`: brainstorming, lalu video lengkap tanpa suara |
 
 **Tutorial HP/laptop:** buka `references/tutorial-perangkat.md` (hanya baris topiknya): aset gambar, peragaan `ponsel`, `laptop`,
