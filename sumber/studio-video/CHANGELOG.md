@@ -1,3 +1,7 @@
+## v60.0 — Cek versi sebelum mulai
+- `scripts/cek_versi.py`: versi skill di akun dibandingkan dengan repo di awal setiap pekerjaan.
+- Bila ketinggalan, pekerjaan berhenti dan tautan unduh skill terbaru diberikan.
+
 ## v59.0 — Hasil render PC terkumpul per judul
 - Paket PC menyalin hasil ke `Videos/Hasil Studio Video/<judul>/`.
 - `gabung_pc.py`: beberapa video dalam satu zip dengan `RENDER-SEMUA.bat`.

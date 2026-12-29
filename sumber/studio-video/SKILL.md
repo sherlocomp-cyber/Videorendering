@@ -11,6 +11,18 @@ menjadi **satu paket zip**. Video, thumbnail, dan pemeriksaan mutu dirender otom
 menghabiskan kuota dan dibatasi 5 menit per perintah. Keluaran skill ke pengguna: `<nama>.zip` (satu berkas) + teks
 di chat. Balas dalam bahasa pengguna, singkat. Putuskan sendiri yang terbaik untuk hal kecil.
 
+## Langkah 0: cek versi (wajib, sebelum apa pun)
+Jalankan sekali di awal tiap percakapan, sebelum membaca bahan, brainstorming, atau membuat berkas:
+
+    python <skill>/scripts/cek_versi.py
+
+- `SESUAI`: lanjut tanpa membahasnya.
+- `KETINGGALAN`: **berhenti**, jangan kerjakan videonya. Beri versi akun, versi repo, dan tautan unduh dari keluaran
+  skrip, lalu minta pengguna memasangnya (claude.ai/plugins > Add > Upload plugin; bila `.skill` ditolak, pakai
+  `studio-video.zip` di rilis yang sama) dan memulai chat baru. Bila sesudah dipasang masih ketinggalan, minta pengguna
+  memeriksa workflow "Bangun skill" di tab Actions (merah = rilis lama yang masih terunduh).
+- `TIDAK BISA DIPERIKSA`: katakan versi belum bisa dipastikan, beri tautan unduh, lalu lanjut.
+
 ## Pilih mode
 | Kondisi | Mode |
 |---|---|
