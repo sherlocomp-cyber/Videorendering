@@ -26,8 +26,8 @@ if not exist node_modules\.siap (
 echo [2/2] Merender video. Jangan tutup jendela ini.
 %PY% scripts\render.py . %* || goto gagal
 echo.
-echo SELESAI. Video: out\video-final.mp4
-start "" "%~dp0out"
+echo SELESAI. Hasil: Videos\Hasil Studio Video
+if exist "%USERPROFILE%\Videos\Hasil Studio Video" (start "" "%USERPROFILE%\Videos\Hasil Studio Video") else start "" "%~dp0out"
 pause
 exit /b 0
 :kurang
@@ -98,6 +98,7 @@ if PC:
         if os.path.exists(f"{P}/out/deskripsi.txt"): z.write(f"{P}/out/deskripsi.txt", dalam + "deskripsi.txt")
         z.writestr(dalam + "RENDER.bat", BAT.replace("\n", "\r\n"))
         z.writestr(dalam + "render.sh", SH)
+        z.writestr(dalam + "PAKET-PC", dalam[:-4])
     print(f"paket PC: {Z} ({os.path.getsize(Z) / 1e6:.1f} MB) | ekstrak, lalu klik dua kali {dalam}RENDER.bat")
     raise SystemExit
 with zipfile.ZipFile(Z, "w", zipfile.ZIP_DEFLATED) as z:

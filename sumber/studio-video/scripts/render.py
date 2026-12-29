@@ -186,3 +186,5 @@ if d.get("narasi") or latar or d.get("efek") or any(x.get("sfx") for x in d["ade
         jalan(["ffmpeg", "-v", "error", "-y", "-i", hasil, "-c:v", "copy", "-af", af, "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", f"{out}/keras.mp4"])
         os.replace(f"{out}/keras.mp4", hasil)
 print(f"SELESAI: {hasil} | {durasi(hasil):.1f}s | {os.path.getsize(hasil)/1e6:.1f} MB")
+if os.path.exists(f"{P}/PAKET-PC"):
+    from kumpul import kumpul; kumpul(P, hasil, d)

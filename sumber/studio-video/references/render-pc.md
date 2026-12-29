@@ -10,7 +10,13 @@ Jalankan `paket.py` milik skill (bukan salinan di proyek): aset brand dan mesin 
    `winget install Gyan.FFmpeg`. Tutup jendelanya.
 2. Ekstrak zip (jangan menjalankan dari dalam zip; hindari folder OneDrive).
 3. Klik dua kali `RENDER.bat`. Butuh internet saat pertama kali.
-4. Hasil di `out\video-final.mp4` dan `out\thumbnail-*.jpg`.
+4. Hasil semua video terkumpul di `Videos\Hasil Studio Video\<judul video>\` (mp4 bernama judul, thumbnail,
+   deskripsi). Salinan asli tetap di `out\`.
+
+## Beberapa video sekaligus
+Buat paket PC tiap video, lalu satukan dan serahkan hanya zip gabungannya:
+    python <skill>/scripts/gabung_pc.py /mnt/user-data/outputs/video-gabungan-pc.zip <a>-pc.zip <b>-pc.zip
+Pengguna cukup klik `RENDER-SEMUA.bat`. Pakai ini juga bila prompt meminta menulis RENDER-SEMUA.bat sendiri.
 macOS/Linux: `sh render.sh` (Linux memakai CPU; tambah `--gpu ya` untuk mencoba GPU).
 
 ## Pilihan
