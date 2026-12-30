@@ -1,3 +1,7 @@
+## v63.0 — Audio ruang detektif
+- Gerimis dan detak jam mengiringi ruang 3D (dibuat saat render; matikan dengan `"suasana": "hening"`).
+- Suara narator lebih rata dan jelas; musik memberi ruang dan merunduk lebih halus.
+
 ## v62.0 — Kertas dan ilustrasi lebih hidup
 - Kertas: remasan dan garis kusut, butiran, cahaya softbox, sudut terlipat.
 - Ilustrasi: sapuan cat air, garis tinta seperti ditarik tangan, bayangan tipis. Ikut mati dengan `"atmosfer": false`.

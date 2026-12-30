@@ -25,7 +25,7 @@ if d.get("intro") and not cari_aset(P, d["intro"]["file"]): salah.append(f"intro
 from suara import berkas, potongan
 for kunci in ("musik", "suasana"):
     for nama, mulai, _ in potongan(d, kunci):
-        if not cari_aset(P, berkas(kunci, nama)): salah.append(f"{kunci} tidak dikenal di {mulai}s: {nama}")
+        if nama != "ruang" and not cari_aset(P, berkas(kunci, nama)): salah.append(f"{kunci} tidak dikenal di {mulai}s: {nama}")
 for i, a in enumerate(ad):
     if a.get("sfx") and not cari_aset(P, f"sfx-{a['sfx']}.mp3"): salah.append(f"adegan {i}: sfx tidak dikenal: {a['sfx']}")
     if a.get("jenis") in ("papan", "jejak", "tersangka", "tebak", "deduksi") and not a.get("butir"): salah.append(f"adegan {i}: {a['jenis']} butuh butir[]")

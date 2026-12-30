@@ -50,6 +50,8 @@ arsiran, jahitan, paku, kilau, dan bintang kilau berkala. Utamakan ini daripada 
 adegan kunci. Benda baru: tambah ke `BENDA` di `aset.tsx` (kotak 0-200, pakai `E`/`C`/`B`, `Kilau`, `Paku`). Jangan pakai `benda` dan `ilustrasi` sekaligus.
 
 ## Musik dan suasana mengikuti cerita
+Di ruang detektif 3D, bila `"suasana"` tidak diisi, terdengar gerimis dan detak jam (dibuat saat render). Matikan dengan
+`"suasana": "hening"`.
 `"musik"` / `"suasana"` di tingkat proyek adalah nilai awal. Ditulis pada sebuah adegan, berlaku
 sampai diganti; `"hening"` mematikan. Suasana: `malam` `hujan` `perapian`
 (volume: `volumeMusik`, `volumeSuasana`). Peta emosi: `references/produksi.md`.

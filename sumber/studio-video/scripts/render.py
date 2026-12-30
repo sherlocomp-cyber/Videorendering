@@ -98,13 +98,14 @@ isi = f"{out}/isi.mp4"; T = total / fps
 cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{seg}/daftar.txt"]
 suara, label, k = [], [], 1
 if d.get("narasi"):
-    cmd += ["-i", f"{P}/public/{d['narasi']}"]; suara.append(f"[{k}:a]aresample=48000,loudnorm=I=-15:TP=-1.5,aresample=48000[n]"); label.append("[n]"); k += 1
+    cmd += ["-i", f"{P}/public/{d['narasi']}"]; suara.append(f"[{k}:a]aresample=48000,highpass=f=75,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160,loudnorm=I=-15:TP=-1.5,aresample=48000[n]"); label.append("[n]"); k += 1
 latar = jalur.buat(P, d, T)
 if latar:
     cmd += ["-i", latar]
-    suara.append(f"[{k}:a]afade=t=out:st={max(T-2,0)}:d=2[m]"); label.append("[m]"); k += 1
+    jernih = ",equalizer=f=2500:t=o:w=1.6:g=-4" if d.get("narasi") else ""  # beri ruang bagi suara narator
+    suara.append(f"[{k}:a]afade=t=out:st={max(T-2,0)}:d=2{jernih}[m]"); label.append("[m]"); k += 1
 if d.get("narasi") and latar:  # musik otomatis merunduk saat narator bicara
-    suara.append("[n]asplit[n][kunci];[m][kunci]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md]")
+    suara.append("[n]asplit[n][kunci];[m][kunci]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=650[md]")
     label[label.index("[m]")] = "[md]"
 papan = d.get("sinema", True) is not False and d.get("gaya") != "pena"
 bunyi = [(x["sfx"], x["mulai"] + float(x.get("sfxTunda", 0)), 1.0) for x in d["adegan"] if x.get("sfx")]
