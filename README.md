@@ -1,5 +1,8 @@
 # Videorendering
 
+## Unduh skill terbaru
+**[Unduh studio-video.skill](https://github.com/sherlocomp-cyber/Videorendering/releases/download/skill-terbaru/studio-video.skill)** (cadangan: [.zip](https://github.com/sherlocomp-cyber/Videorendering/releases/download/skill-terbaru/studio-video.zip))
+
 Tempat merender video buatan skill **studio-video** (SHERLOCOMP, Remotion). Semuanya bisa dari HP: cukup unggah berkas.
 
 ## Dua kotak unggah
