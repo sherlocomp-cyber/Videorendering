@@ -2,6 +2,7 @@
 // menyimpan judulnya dalam tinta dan cap, sehingga papan bercerita sejauh mana kasus berjalan.
 import * as THREE from 'three';
 import {random} from 'remotion';
+import p from './proyek.json';
 
 export const lembarKertas = (benih: string, asp: number, isi: any, no: number) => {
   const W = 768, H = Math.round(W * asp), tajam = 1.5;
@@ -25,6 +26,27 @@ export const lembarKertas = (benih: string, asp: number, isi: any, no: number) =
     g.beginPath(); g.arc(r(`d${k}`) * W, r(`e${k}`) * H, 2 + r(`f${k}`) * 7, 0, 7); g.fill();
   }
   g.globalAlpha = 1;
+  if ((p as any).atmosfer !== false) {
+    // bump: gumpalan remasan halus (sisi terang dan sisi teduh berdampingan) dan garis kusut
+    for (let k = 0; k < 46; k++) {
+      const x = r(`g${k}`) * W, y = r(`h${k}`) * H, j = 40 + r(`i${k}`) * 110;
+      for (const [geser, warna] of [[-0.3, '255,255,255,.34'], [0.3, '120,88,40,.085']] as const) {
+        const m = g.createRadialGradient(x + j * geser, y + j * geser, 0, x + j * geser, y + j * geser, j);
+        m.addColorStop(0, `rgba(${warna})`); m.addColorStop(1, `rgba(${warna.slice(0, warna.lastIndexOf(','))},0)`);
+        g.fillStyle = m; g.fillRect(x - j * 1.4, y - j * 1.4, j * 2.8, j * 2.8);
+      }
+    }
+    for (let k = 0; k < 9; k++) {
+      const x = k % 2 ? r(`j${k}`) * W * 0.22 : W - r(`j${k}`) * W * 0.22, y = r(`k${k}`) * H, dx = (r(`l${k}`) - 0.5) * 190, dy = (r(`m${k}`) - 0.5) * 120;
+      for (const [o, warna] of [[0, 'rgba(120,88,40,.20)'], [2, 'rgba(255,255,255,.75)']] as const) { g.strokeStyle = warna; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + o, y + o); g.quadraticCurveTo(x + dx / 2 + o, y + dy / 3 + o, x + dx + o, y + dy + o); g.stroke(); }
+    }
+    for (let k = 0; k < 5200; k++) { g.globalAlpha = 0.16; g.fillStyle = k % 2 ? '#8a6a3a' : '#ffffff'; g.fillRect(r(`n${k}`) * W, r(`o${k}`) * H, 1.4, 1.4); } // butiran
+    g.globalAlpha = 1;
+    // softbox: cahaya lembut dari kiri atas, teduh ke kanan bawah
+    const lampu = g.createLinearGradient(0, 0, W, H);
+    lampu.addColorStop(0, 'rgba(255,255,255,.45)'); lampu.addColorStop(0.45, 'rgba(255,255,255,0)'); lampu.addColorStop(1, 'rgba(120,80,30,.2)');
+    g.fillStyle = lampu; g.fillRect(0, 0, W, H);
+  }
   const tepi = g.createRadialGradient(W / 2, H / 2, W * 0.35, W / 2, H / 2, Math.hypot(W, H) / 2);
   tepi.addColorStop(0, 'rgba(150,110,50,0)'); tepi.addColorStop(1, 'rgba(150,110,50,.22)');
   g.fillStyle = tepi; g.fillRect(0, 0, W, H);
@@ -74,6 +96,15 @@ export const lembarKertas = (benih: string, asp: number, isi: any, no: number) =
   if (benih.startsWith('meja')) { // penjepit kertas kuningan
     g.strokeStyle = '#9a7428'; g.lineWidth = 6; g.lineCap = 'round';
     g.beginPath(); g.moveTo(W - 92, 4); g.lineTo(W - 92, 92); g.arc(W - 76, 92, 16, Math.PI, 0, true); g.lineTo(W - 60, 30); g.arc(W - 70, 30, 10, 0, Math.PI, true); g.lineTo(W - 80, 78); g.stroke();
+  }
+  if ((p as any).atmosfer !== false) { // sudut kanan bawah terlipat
+    const s = 58;
+    g.clearRect(W - s, H - s, s, s);
+    g.beginPath(); g.moveTo(W, H - s); g.lineTo(W - s, H); g.lineTo(W - s, H - s); g.closePath();
+    g.shadowColor = 'rgba(60,36,8,.4)'; g.shadowBlur = 16; g.shadowOffsetX = -3; g.shadowOffsetY = -3;
+    const lipatan = g.createLinearGradient(W - s, H - s, W - s / 2, H - s / 2);
+    lipatan.addColorStop(0, '#fffaf0'); lipatan.addColorStop(1, '#d9c49a');
+    g.fillStyle = lipatan; g.fill(); g.shadowColor = 'transparent';
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;

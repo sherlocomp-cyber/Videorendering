@@ -72,14 +72,15 @@ export const Lembar: React.FC<{benih: string; label?: string; cap?: string; capM
   const sisa = diKertas ? 0 : 1 - Math.min(1, jatuh);
   const miring = (random(benih) - 0.5) * 1.1;
   return (
-    <div style={{width: r.w, perspective: 1600, padding: '34px 0 30px', boxSizing: 'border-box'}}>
+    <div data-lembar="" style={{width: r.w, perspective: 1600, padding: '34px 0 30px', boxSizing: 'border-box'}}>
+      {(p as any).atmosfer !== false ? <style>{'[data-lembar] svg{filter:drop-shadow(3px 5px 2px rgba(42,24,4,.26))}'}</style> : null}
       <div style={{position: 'relative', width: r.w - 24, margin: '0 auto', transformOrigin: '50% 0%', opacity: diKertas ? 1 : Math.min(1, jatuh * 3),
         transform: `translateY(${-50 * sisa}px) rotateX(${24 * sisa}deg) rotate(${diKertas ? 0 : miring + sisa * 3}deg) scale(${1 + 0.08 * sisa})`,
       }}>
         <div style={{position: 'relative', padding: `${tepiY}px ${tepiX}px`, paddingBottom: tepiY + (diKertas && (label || cap) ? 60 : 0), boxSizing: 'border-box'}}>
           {/* lembar kertas berkas bertepi tegas: huruf terbaca tanpa sorotan putih */}
           {diKertas ? null : (<>
-          <div style={{position: 'absolute', inset: 0, background: KREM, borderRadius: 6, border: '2px solid #d8ba82', boxShadow: '0 18px 36px rgba(42,24,4,.45)'}} />
+          <div style={{position: 'absolute', inset: 0, background: (p as any).atmosfer !== false ? `linear-gradient(135deg, rgba(255,255,255,.5), rgba(255,255,255,0) 45%, rgba(120,80,30,.18)), ${BUTIR}, ${KREM}` : KREM, borderRadius: 6, border: '2px solid #d8ba82', boxShadow: '0 18px 36px rgba(42,24,4,.45)'}} />
           <Paku style={{position: 'absolute', left: '50%', top: -20, marginLeft: -23}} />
           </>)}
           <Ruang.Provider value={{w: r.w - 24 - tepiX * 2, h: r.h - tepiY * 2 - 64}}>

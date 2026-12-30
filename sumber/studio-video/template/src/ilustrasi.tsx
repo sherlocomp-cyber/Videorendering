@@ -2,6 +2,7 @@
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
 import {GAMBAR_PERANGKAT} from './perangkat';
+import p from './proyek.json';
 
 export const GAMBAR: Record<string, string> = {
   // dunia detektif
@@ -48,13 +49,31 @@ export const Ilustrasi: React.FC<{nama: string; ukuran: number; warna: string; t
   const f = useCurrentFrame();
   const d = GAMBAR[nama] ?? GAMBAR.tanya;
   const g = interpolate(f - tunda, [0, 28], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  // tinta di kertas: sapuan cat air di belakang, garis sedikit bergelombang seperti ditarik tangan, bayangan tipis
+  const id = React.useId().replace(/:/g, '');
+  const seni = (p as any).atmosfer !== false;
+  const cat = seni && !/^#f{3}(f{3})?$/i.test(warna); // tanda putih di kartu berwarna tidak diberi sapuan
   return (
-    <svg viewBox="-4 -4 108 108" width={ukuran} height={ukuran} style={{overflow: 'visible', translate: `0px ${Math.sin(f / 16) * ukuran * 0.025}px`, rotate: `${Math.sin(f / 30) * 3}deg`}}>
+    <svg viewBox="-4 -4 108 108" width={ukuran} height={ukuran} style={{overflow: 'visible', translate: `0px ${Math.sin(f / 16) * ukuran * 0.025}px`, rotate: `${Math.sin(f / 30) * 3}deg`, filter: seni ? `drop-shadow(${ukuran * 0.014}px ${ukuran * 0.02}px ${ukuran * 0.012}px rgba(42,24,4,.32))` : undefined}}>
+      {seni ? (
+        <defs>
+          <filter id={`t${id}`} x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves={2} seed={4} /><feDisplacementMap in="SourceGraphic" scale={2.4} xChannelSelector="R" yChannelSelector="G" /></filter>
+          <filter id={`c${id}`} x="-40%" y="-40%" width="180%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves={3} seed={11} /><feDisplacementMap in="SourceGraphic" scale={17} xChannelSelector="R" yChannelSelector="G" /></filter>
+        </defs>
+      ) : null}
+      {cat ? (
+        <g filter={`url(#c${id})`} opacity={1 - g}>
+          <ellipse cx="46" cy="53" rx="44" ry="39" fill="#e0a53a" opacity={0.2} />
+          <ellipse cx="58" cy="44" rx="30" ry="27" fill={warna} opacity={0.14} />
+        </g>
+      ) : null}
       <circle cx="50" cy="50" r="52" fill={warna} opacity={0.12 * (1 - g)} />
       <circle cx="50" cy="50" r="58" fill="none" stroke={warna} strokeWidth={1.4} strokeDasharray="1.5 6" strokeLinecap="round" opacity={0.6 * (1 - g)} transform={`rotate(${f * 0.5} 50 50)`} />
       {d.split(/(?=M)/).map((p, i) => <path key={`i${i}`} d={p} fill={warna} opacity={/[Zz]\s*$/.test(p) ? 0.2 * (1 - g) : 0} transform="translate(3 3)" />)}
       {d.split(/(?=M)/).map((p, i) => <path key={`e${i}`} d={p} fill="none" stroke="#fff" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={g} opacity={g >= 1 ? 0 : 0.35} transform="translate(-1.6 -1.6)" />)}
-      {d.split(/(?=M)/).map((p, i) => <path key={i} d={p} fill="none" stroke={warna} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={g} opacity={g >= 1 ? 0 : 1} />)}
+      <g filter={seni ? `url(#t${id})` : undefined}>
+        {d.split(/(?=M)/).map((p, i) => <path key={i} d={p} fill="none" stroke={warna} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={g} opacity={g >= 1 ? 0 : 1} />)}
+      </g>
       <path d="M88 8 l2.4 6.6 l6.6 2.4 l-6.6 2.4 l-2.4 6.6 l-2.4 -6.6 l-6.6 -2.4 l6.6 -2.4Z" fill={warna} opacity={0.85 * (1 - g) * (0.5 + 0.5 * Math.sin(f / 9))} />
     </svg>
   );
