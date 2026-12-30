@@ -38,4 +38,6 @@ Kolase investigasi: semua digambar kode di `src/papan.tsx`, tanpa gambar berhak 
 - Adegan `gambar`, serta adegan dengan `latar` atau `"ruang": false`, tidak memakai lembar 3D.
 - `custom.tsx` digambar di atas lembar: ukur dengan `useRuang()`, jangan memakai posisi layar.
 - Aset tekstur opsional: `references/aset-ruang.md`.
+- Suasana (`src/efek.tsx`): gerimis di kaca, berkas cahaya dan debu, lampu dinding, pantulan lampu meja, uap kopi,
+  gradasi warna. Matikan dengan `"atmosfer": false` di proyek.json.
 

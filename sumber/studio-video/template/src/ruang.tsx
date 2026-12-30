@@ -12,6 +12,7 @@ import {Stasiun} from './pilihVisual';
 import {basis, daftarSlot, fov, kameraFrame, Pose, Slot, slotAdegan, V} from './meja';
 import {lembarKertas} from './lembarKertas';
 import {panggang} from './cahaya';
+import {Atmosfer} from './efek';
 
 export const ruangAktif = (a: any) => !a?.latar && !(p as any).latar && (p as any).ruang !== false;
 
@@ -29,6 +30,9 @@ const serat = (dasar: string, garis: string, papan: number) => (g: CanvasRenderi
     g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 60, y + 6, x + 120, y - 6, x + 190, y + 2); g.stroke(); }
   g.globalAlpha = 0.55; g.fillStyle = '#2f1d0c';
   for (let k = 0; k < papan; k++) g.fillRect(0, (k * 512) / papan, 512, 3);
+  // variasi noise prosedural: noda pernis lebar dan pori kayu halus
+  for (let k = 0; k < 40; k++) { const x = r(k + 1500) * 512, y = r(k + 1600) * 512, j = 30 + r(k + 1700) * 80; const m = g.createRadialGradient(x, y, 0, x, y, j); const w = k % 2 ? '255,214,150' : '35,18,4'; m.addColorStop(0, `rgba(${w},.16)`); m.addColorStop(1, `rgba(${w},0)`); g.globalAlpha = 1; g.fillStyle = m; g.fillRect(x - j, y - j, j * 2, j * 2); }
+  g.fillStyle = '#2f1d0c'; for (let k = 0; k < 1400; k++) { g.globalAlpha = 0.25; g.fillRect(r(k + 2000) * 512, r(k + 3600) * 512, 1 + r(k + 5200) * 5, 1); }
 };
 const bintik = (dasar: string, a: string, b: string) => (g: CanvasRenderingContext2D, r: (k: number) => number) => {
   g.fillStyle = dasar; g.fillRect(0, 0, 512, 512);
@@ -242,12 +246,13 @@ const Ruangan: React.FC<{benda: Record<string, THREE.Texture>; foto: Record<stri
           <Kotak s={[0.44, 0.06, 0.02]} pos={[0, 0, 0.165]} w={KREM} />
         </group>
       ))}
-      <Tabung a={[0.11, 0.09, 0.17]} pos={[1.3, 0.99, -0.55]} w={KREM} k={0.3} />
-      <Tabung a={[0.095, 0.095, 0.01]} pos={[1.3, 1.078, -0.55]} w="#3a2110" k={0.2} />
+      <Tabung a={[0.11, 0.09, 0.17]} pos={[0.74, 0.99, -0.55]} w={KREM} k={0.3} />
+      <Tabung a={[0.095, 0.095, 0.01]} pos={[0.74, 1.078, -0.55]} w="#3a2110" k={0.2} />
       <Tabung a={[0.1, 0.1, 0.035]} pos={[-1.2, 0.93, 0.55]} w={EMAS} m={0.8} k={0.3} />
       <Tabung a={[0.082, 0.082, 0.004]} pos={[-1.2, 0.95, 0.55]} w={KREM} />
       <Tabung a={[0.014, 0.014, 0.42]} pos={[-1.18, 0.925, 0.33]} r={[0, 1.45, Math.PI / 2]} w={TINTA} k={0.3} />
       {lembar.map((l) => <LembarKasus key={l.slot.id} {...l} bayang={T.bayang} />)}
+      {(p as any).atmosfer !== false ? <Atmosfer jendela={{x: JX, l: JL, b: JB, t: JT}} /> : null}
       {/* kursi di belakang meja */}
       <group position={[-0.25, 0, -1.15]} rotation={[0, 0.25, 0]}>
         <Kotak s={[0.85, 0.16, 0.75]} pos={[0, 0.6, 0]} w="#6e3f22" k={0.5} />
@@ -331,6 +336,8 @@ export const Ruang3D: React.FC<{adegan: any[]; diam?: Stasiun}> = ({adegan, diam
         </ThreeCanvas>
         </div>
       ) : null}
+      {/* color grade: tengah hangat, tepi bawah dan atas sejuk */}
+      {(p as any).atmosfer !== false ? <AbsoluteFill style={{mixBlendMode: 'soft-light', background: 'radial-gradient(ellipse 80% 62% at 55% 45%, rgba(255,196,96,.55) 0%, rgba(255,196,96,0) 55%, rgba(16,52,66,.75) 100%)'}} /> : null}
       <AbsoluteFill style={{boxShadow: `inset 0 0 ${w * 0.22}px rgba(42,24,4,.55)`}} />
     </AbsoluteFill>
   );

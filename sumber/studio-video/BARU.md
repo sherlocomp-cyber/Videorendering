@@ -1,3 +1,3 @@
-## v60.0 — Cek versi sebelum mulai
-- `scripts/cek_versi.py`: versi skill di akun dibandingkan dengan repo di awal setiap pekerjaan.
-- Bila ketinggalan, pekerjaan berhenti dan tautan unduh skill terbaru diberikan.
+## v61.0 — Suasana ruang detektif
+- Gerimis di kaca jendela, berkas cahaya sore dengan debu halus, dua lampu dinding, pantulan lampu meja, uap kopi.
+- Serat kayu lebih bervariasi dan gradasi warna hangat-sejuk. Matikan efek dengan `"atmosfer": false`.
