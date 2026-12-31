@@ -10,8 +10,8 @@ Jalankan `paket.py` milik skill (bukan salinan di proyek): aset brand dan mesin 
    `winget install Gyan.FFmpeg`. Tutup jendelanya.
 2. Ekstrak zip (jangan menjalankan dari dalam zip; hindari folder OneDrive).
 3. Klik dua kali `RENDER.bat`. Butuh internet saat pertama kali.
-4. Hasil semua video terkumpul di `Videos\Hasil Studio Video\<judul video>\` (mp4 bernama judul, thumbnail,
-   deskripsi). Salinan asli tetap di `out\`.
+4. Semua video terkumpul dalam SATU folder `Videos\Hasil Studio Video\` sebagai `<judul video>.mp4`, tanpa folder per
+   video. Thumbnail dan deskripsi ada di subfolder `Pendukung`. Salinan asli tetap di `out\`.
 
 ## Beberapa video sekaligus
 Buat paket PC tiap video, lalu satukan dan serahkan hanya zip gabungannya:
