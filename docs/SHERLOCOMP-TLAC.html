@@ -365,6 +365,7 @@ MUTU
 • Contoh angka diberi label simulasi. Jangan menjanjikan penghasilan.
 Hasil: satu zip ${slug}.zip, thumbnail, caption dan tagar. Jangan render di chat.`;
 }
+var rilis={};
 const BOOKS={tlac:TLAC,hikam:HIKAM,hp:HPT,laptop:LAPT,cuan:CUAN},ALL=[...TLAC,...HIKAM,...HPT,...LAPT,...CUAN];
 const isTut=()=>book==='hp'||book==='laptop'||book==='cuan';
 function tutorialPrompt(c){
@@ -451,14 +452,8 @@ const PCINFO=`TARGET RENDER: PC SAYA (Windows), bukan GitHub
 • Buat paket dengan paket.py milik skill memakai opsi --pc (lihat references/render-pc.md): ikut aset brand dan RENDER.bat.
 • Bila skill yang terpasang belum punya --pc (di bawah v57), beri tahu saya untuk memasang studio-video terbaru dari rilis skill-terbaru di repo videorendering. Jangan diam-diam membuat zip GitHub.`;
 function mutuPrompt(){
-  const yt=!isTut()?['yt','shorts','multi'].includes(vopt.platform):book!=='cuan'&&['yt','shorts','multi'].includes(vopt.platform);
-  return `MUTU SEBELUM ZIP
-• Judul dan teks thumbnail dibuat sepasang: janji sama, kata berbeda. Thumbnail maks. 4 kata.
-• Buat 3 hook, pakai yang paling spesifik; janjinya harus dijawab di video.
-• Tiap adegan satu gagasan dengan gambar atau animasi yang menjelaskannya, bukan teks saja.
-• Bila ada audio: betulkan salah eja transkrip (nama, istilah, Arab) sebelum jadi caption; waktu adegan mengikuti SRT.
-• Periksa tiap klaim di layar terhadap sumber di atas. Yang tidak didukung diperbaiki atau dibuang, lalu catat di PRODUKSI.md.
-• Hemat kuota: ubah seperlunya, jangan render atau npm install di chat, balas singkat.${yt?'\n• Untuk YouTube ikuti references/youtube.md di skill (v58 ke atas); bila berkasnya tidak ada, beri tahu saya.':''}`;
+  return `JALUR CEPAT: pengaturan di atas sudah lengkap. Lewati riset topik, brainstorming, dan pertanyaan platform/durasi.
+Periksa klaim di layar terhadap sumber; yang tidak didukung dibuang. Balas singkat, jangan render di chat.`;
 }
 function videoPrompt(c,target=vopt.render){
   const t=basePrompt(c)+'\n\n'+mutuPrompt();
@@ -477,7 +472,7 @@ Judul: ${c.title}
 Bagian buku: ${c.chapter}${book==='tlac'?' (Teach Like a Champion 3.0)':''}
 
 PENGATURAN
-• Bahan: ${ada?'audio dan transkrip terlampir. Ikuti isi audio; panduan naskah di bawah hanya konteks.':'tanpa audio. Topik sudah ditentukan, jadi lewati riset topik; buat video lengkap beserta naskah suara.'}
+• Bahan: ${ada?'audio terlampir (transkrip opsional; bila tidak ada, transkripsikan sendiri). Ikuti isi audio; panduan naskah di bawah hanya konteks.':'tanpa audio. Topik sudah ditentukan, jadi lewati riset topik; buat video lengkap beserta naskah suara.'}
 • Mode: ${vopt.mode}
 • Platform: ${L('platform')}
 • Durasi: ${durasi}${ada&&vopt.durasi!=='audio'?' (bila audio lebih panjang, tanyakan dulu bagian yang dipakai)':''}
@@ -492,16 +487,10 @@ Arah penyelidikan: ${c.a}`:`Pasal ${c.n} Al-Hikam, "${c.title}". Sampaikan denga
 • Jangan menulis ayat, hadits, atau teks Arab dari ingatan; tampilkan hanya yang ada di transkrip.
 • Sebut bahwa penjelasan mengikuti terjemahan D.A. Pakih Sati.`}
 
-SUMBER & HEMAT KUOTA
-• Buku tidak diunggah. Jangan memintanya.
-• Sumber isi: ${ada?'transkrip terlampir (audionya dibuat di NotebookLM).':book==='tlac'?'konteks di atas dan pengetahuan umum tentang tekniknya.':'teks pasal yang saya tempel. Bila belum ada, minta dulu; jangan menebak isinya.'}
+SUMBER
+• Buku tidak diunggah, jangan diminta. Sumber isi: ${ada?'audio/transkrip terlampir.':book==='tlac'?'konteks di atas dan pengetahuan umum tentang tekniknya.':'teks pasal yang saya tempel; bila belum ada, minta dulu.'}
 • Tanpa kutipan langsung, nomor halaman, atau angka yang tidak ada di sumber.
-• Cari di web hanya bila ada klaim penting yang meragukan; kalau tetap tidak pasti, beri label opini/asumsi atau buang.
-• Balas singkat, langsung kerjakan.
-
-CATATAN PENTING
-• Hook kuat di awal, jelaskan lewat gambar, teks terbaca di HP, sertakan thumbnail.
-• Hasil akhir: satu zip ${slug}.zip, plus deskripsi siap salin per platform. Jangan render di chat.`;
+• Hasil: satu zip ${slug}.zip plus deskripsi siap salin.`;
 }
 
 const MKEY=KEY+'_menit';
@@ -578,8 +567,10 @@ function renderDetail(){
   $('detail').innerHTML=`<button class="back" id="back">← Daftar kasus</button><div class="caseid">${c.case}</div><h2>${c.title}</h2><div class="muted">${c.chapter}</div>
 <div class="actions"><button id="ma" aria-pressed="${!!s.a}">${s.a?'☑':'☐'} Audio NotebookLM</button><button id="mv" aria-pressed="${!!s.v}">${s.v?'☑':'☐'} Video Claude</button></div>
 <div class="tabs"><button id="tnlm" aria-pressed="${view==='nlm'}">1. Audio (NotebookLM)</button><button id="tvid" aria-pressed="${view==='video'}">2. Video (Claude)</button></div>
-${view==='video'?`<div class="opts">${Object.entries(OPTS).filter(([k])=>!isTut()||!['bahan','mode'].includes(k)&&!(book==='cuan'&&k==='platform')).map(([k,[label,o]])=>`<label>${label}<select id="v_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${vopt[k]===v?'selected':''}>${isTut()&&v==='audio'?'Otomatis (maks. 3 menit)':t}</option>`).join('')}</select></label>`).join('')}</div><p class="note">${isTut()?'Punya audio? Lampirkan bersama transkrip (SRT paling tepat). Tanpa lampiran, video dibuat tanpa suara.':vopt.bahan==='audio'?'Lampirkan audio dan transkrip (SRT paling tepat) di chat Claude bersama prompt ini.':'Cukup tempel prompt ini di chat Claude.'}</p>`:''}
+${view==='video'?`<div class="opts">${Object.entries(OPTS).filter(([k])=>!isTut()||!['bahan','mode'].includes(k)&&!(book==='cuan'&&k==='platform')).map(([k,[label,o]])=>`<label>${label}<select id="v_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${vopt[k]===v?'selected':''}>${isTut()&&v==='audio'?'Otomatis (maks. 3 menit)':t}</option>`).join('')}</select></label>`).join('')}</div><p class="note">${isTut()?'Punya audio? Lampirkan bersama transkrip (SRT paling tepat). Tanpa lampiran, video dibuat tanpa suara.':vopt.bahan==='audio'?'Tanpa prompt pun bisa (skill v65): lampirkan audio bernama nomor kasus, lalu tulis mis. “youtube short, render pc”.':'Cukup tempel prompt ini di chat Claude.'}</p>`:''}
 <div class="actions send"><button class="primary" id="copy">Salin prompt</button><button id="share" ${navigator.share?'':'hidden'}>Bagikan</button><a class="btn" href="${view==='video'?'https://claude.ai/new':'https://notebooklm.google.com/'}" target="_blank" rel="noopener" id="go">Salin &amp; buka ${view==='video'?'Claude':'NotebookLM'}</a>${view==='video'?'<button id="addq">+ Antrean</button>':''}</div>
+<div class="actions"><a class="btn" href="${REPO}/upload/main/jobs" target="_blank" rel="noopener">3. Unggah zip</a><a class="btn" href="${rilis[slugOf(c)]||REPO+'/releases'}" target="_blank" rel="noopener">${rilis[slugOf(c)]?'4. Unduh video ✓':'4. Lihat hasil'}</a><button id="sync">Cek status render</button></div>
+<p class="note">Beri nama audio: <b>${slugOf(c)}</b>, supaya tidak tertukar.</p>
 <p class="meta" id="len"></p><div class="prompt" id="prompt"></div>
 <div class="nav"><button id="prev" ${c.n===1?'disabled':''}>← Sebelumnya</button><button id="nxt" ${c.n===cases.length?'disabled':''}>Berikutnya →</button></div>`;
   const text=view==='video'?videoPrompt(c):nlmPrompt(c);
@@ -595,9 +586,10 @@ ${view==='video'?`<div class="opts">${Object.entries(OPTS).filter(([k])=>!isTut(
   $('tvid').onclick=()=>{view='video';renderDetail()};
   if(view==='video')for(const k in OPTS)if($('v_'+k))$('v_'+k).onchange=e=>{vopt[k]=e.target.value;write(VKEY,JSON.stringify(vopt));renderDetail();$('v_'+k).focus()};
   $('back').onclick=()=>history.back();
+  $('sync').onclick=()=>syncRilis(true);
   $('copy').onclick=()=>copy(text);
   $('share').onclick=()=>navigator.share({title:c.case,text}).catch(()=>{});
-  $('ma').onclick=()=>{s.a=s.a?0:1;save()};
+  $('ma').onclick=()=>{s.a=s.a?0:1;if(!isTut())view=s.a?'video':'nlm';save()};
   $('mv').onclick=()=>{s.v=s.v?0:1;save()};
   if($('addq'))$('addq').onclick=()=>addQ(c.case,c.title,videoPrompt(c,'pc'));
   $('prev').onclick=()=>show(cases[c.n-2]);
@@ -611,7 +603,7 @@ function setBook(b){
   $('search').value='';renderAll();
 }
 function renderAll(){for(const k in BOOKS)$('b'+k).setAttribute('aria-pressed',book===k);renderStats();renderList();renderDetail()}
-function show(c){selected=c;write(lastKey(),c.case);renderList();renderDetail();$('detail').scrollTop=0}
+function show(c){selected=c;if(!isTut())view=statuses[c.case].a?'video':'nlm';write(lastKey(),c.case);renderList();renderDetail();$('detail').scrollTop=0}
 // Di HP detail tampil penuh; tombol Back Android menutupnya, bukan keluar aplikasi.
 function open(c){show(c);if(!wide.matches&&!document.body.classList.contains('open')){history.pushState({d:1},'');document.body.classList.add('open');$('detail').scrollTop=0}}
 addEventListener('popstate',()=>document.body.classList.toggle('open',!!(history.state&&history.state.d)&&!wide.matches));
@@ -696,7 +688,24 @@ $('qadd').onclick=()=>{const t=$('qown').value.trim();if(!t)return toast('Tempel
 $('qcopy').onclick=()=>queue.length?copy(gabungan()):toast('Antrean masih kosong');
 $('qclear').onclick=()=>{if(confirm('Kosongkan antrean?')){queue=[];renderQ()}};
 
-renderQ();renderAll();
+const REPO='https://github.com/sherlocomp-cyber/Videorendering';
+function slugOf(c){const b=Object.keys(BOOKS).find(k=>BOOKS[k].includes(c));return b+'-'+String(c.n).padStart(3,'0')}
+async function syncRilis(manual){
+  try{
+    const r=await fetch('https://api.github.com/repos/sherlocomp-cyber/Videorendering/releases?per_page=100');
+    if(!r.ok)throw 0;
+    const by={};ALL.forEach(c=>by[slugOf(c)]=c);let n=0;
+    for(const x of await r.json()){
+      const m=/^render-(.+?)(-pc)?-\d+$/.exec(x.tag_name),c=m&&by[m[1]];
+      if(!c||rilis[m[1]])continue;
+      rilis[m[1]]=x.html_url;const s=statuses[c.case];
+      if(!s.v){s.a=1;s.v=1;n++}
+    }
+    write(KEY2,JSON.stringify(statuses));renderAll();
+    if(manual||n)toast(n?`${n} video baru selesai dirender`:'Belum ada hasil baru');
+  }catch(e){if(manual)toast('Tidak bisa membaca rilis GitHub, coba lagi nanti')}
+}
+renderQ();renderAll();syncRilis();
 </script>
 </body>
 </html>
