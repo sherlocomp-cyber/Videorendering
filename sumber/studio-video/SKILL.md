@@ -23,6 +23,40 @@ Jalankan sekali di awal tiap percakapan, sebelum membaca bahan, brainstorming, a
   memeriksa workflow "Bangun skill" di tab Actions (merah = rilis lama yang masih terunduh).
 - `TIDAK BISA DIPERIKSA`: katakan versi belum bisa dipastikan, beri tautan unduh, lalu lanjut.
 
+## Tanpa prompt: audio + beberapa kata (juga prompt berisi "JALUR CEPAT")
+Lampiran audio (transkrip opsional) disertai pesan singkat seperti "youtube short, render pc" = perintah lengkap.
+Langsung kerjakan: tanpa brainstorming, riset topik, atau pertanyaan platform/durasi/musik.
+
+| Kata pengguna | Arti |
+|---|---|
+| youtube short(s), short | 9:16 untuk YouTube Shorts (baca `references/youtube.md`) |
+| youtube (tanpa "short") | 16:9 (baca `references/youtube.md`) |
+| tiktok, reels / fb, facebook pro | 9:16 TikTok / Facebook Pro |
+| semua platform | TikTok + YouTube + Facebook Pro |
+| render pc, pc, laptop | paket `--pc` (`references/render-pc.md`) |
+| cek dulu, storyboard dulu | tampilkan storyboard, tunggu persetujuan sekali |
+| hikmah, edukasi, investigasi, tutorial, promosi | mode video |
+| berhijab, perempuan | tokoh `sherlocompa` |
+
+Bawaan bila tidak disebut: TikTok 9:16, render GitHub, ikuti panjang audio, tokoh `sherlocomp`, alur otomatis.
+Kata lain dari pengguna mengalahkan tabel ini. Tulis pilihan yang dipakai dalam satu baris di balasan.
+
+**Mengenali isi:** nama berkas `tlac-014` / `hikam-006` dicari di `references/daftar-kasus.md` (cari barisnya saja, jangan baca
+seluruh berkas) untuk judul dan pertanyaan. Tanpa nomor, pakai isi transkrip; nama paket dari judulnya. Mode bawaan:
+tlac = edukasi, hikam = hikmah (lembut; ayat, hadits, dan teks Arab hanya yang ada di transkrip; penjelasan mengikuti
+terjemahan D.A. Pakih Sati), lainnya pilih dari isi. Promosi tetap mengikuti `references/promosi.md`.
+Tanpa transkrip: jalankan `transkrip.py` sendiri, jangan meminta SRT.
+
+**Beberapa video:** tiap audio = satu video. Pasangkan transkrip lewat nama berkas yang sama; hanya bila pasangannya tidak jelas,
+tanyakan sekali. Kerjakan satu per satu, folder proyek terpisah, jangan mencampur isi. Kata seperti "youtube short" berlaku
+untuk semua kecuali disebut lain per berkas.
+- Render PC: buat tiap `<nama>-pc.zip`, satukan dengan `scripts/gabung_pc.py`, serahkan hanya zip gabungan.
+- Render GitHub: serahkan satu `<nama>.zip` per video (pengecualian dari aturan satu zip); semua diunggah sekaligus ke `jobs/`.
+- Kuota hampir habis: serahkan yang sudah jadi dan sebutkan sisanya.
+
+**Hemat:** baca hanya `references/daftar-periksa.md`, `storyboard.md`, `proyek.md`; rujukan lain bila ada error atau disebut di atas.
+Balasan akhir: zip, deskripsi, maksimal 3 kalimat. Standar mutu dan kejujuran di bawah tetap berlaku.
+
 ## Pilih mode
 | Kondisi | Mode |
 |---|---|

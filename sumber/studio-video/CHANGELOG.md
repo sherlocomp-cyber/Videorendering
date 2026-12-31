@@ -1,3 +1,7 @@
+## v65.0 — Cukup audio
+- Audio + beberapa kata ("youtube short, render pc") langsung dikerjakan, termasuk banyak video sekaligus.
+- Judul kasus TLAC/Al-Hikam dikenali dari nama berkas.
+
 ## v63.0 — Audio ruang detektif
 - Gerimis dan detak jam mengiringi ruang 3D (dibuat saat render; matikan dengan `"suasana": "hening"`).
 - Suara narator lebih rata dan jelas; musik memberi ruang dan merunduk lebih halus.
