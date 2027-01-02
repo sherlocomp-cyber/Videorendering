@@ -61,3 +61,7 @@ def gerbang(teks):
             ok = ok and bool(re.sub(r"(Sudah ada|Digambar \(SVG\)|Dari pengguna|Prompt gambar):|[|\s\-]", "", isi))
         if not ok: kurang.append(n)
     return kurang
+
+def baris_concat(f):
+    """Satu baris daftar concat ffmpeg; tanda petik di jalur (mis. nama pengguna) di-escape."""
+    return "file '" + f.replace("'", "'\\''") + "'\n"

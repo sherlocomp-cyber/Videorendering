@@ -308,7 +308,7 @@ export const Video = () => {
         const dur = Math.max(1, Math.round(a.selesai * fps) - from);
         const terakhir = i === p.adegan.length - 1;
         if (papan) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><HalamanPapan i={i} a={a} sebelum={p.adegan[i - 1]} lanjut={p.adegan[i + 1]} mulai={from} dur={dur}><Adegan a={{...a, id: `adegan ${i}`, no: i}} dur={dur} sambung={i > 0 && !!(a.benda || a.ilustrasi) && (a.benda || a.ilustrasi) === ((p.adegan as any[])[i - 1].benda || (p.adegan as any[])[i - 1].ilustrasi)} />{adaBaki(a, width, height) ? <Baki kini={a.petunjuk} /> : null}</HalamanPapan></Sequence>;
-        if (sinema) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><Halaman a={{...a, promo}} i={i} mulai={from} dur={dur}><Denyut a={a}><Adegan a={{...a, id: `adegan ${i}`, no: i}} dur={dur} /></Denyut></Halaman></Sequence>;
+        if (sinema) return <Sequence key={i} from={from} durationInFrames={dur + (terakhir ? 0 : REMBES)}><Halaman a={{...a, promo}} i={i} mulai={from} dur={dur} terakhir={terakhir}><Denyut a={a}><Adegan a={{...a, id: `adegan ${i}`, no: i}} dur={dur} /></Denyut></Halaman></Sequence>;
         return <Sequence key={i} from={from} durationInFrames={dur}><Transisi i={i} iris={a.jenis === 'kasus' || a.jenis === 'sorot' || a.jenis === 'berkas'}><Adegan a={{...a, id: `adegan ${i}`, no: i}} dur={dur} /></Transisi></Sequence>;
       })}
       {promo || (p as any).tekstur === false || papan ? null : sinema ? <FilmTua /> : <Butiran />}

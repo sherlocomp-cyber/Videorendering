@@ -7,7 +7,7 @@ Bawaan: tanpa batas waktu (dijalankan di repo videorendering / komputer sendiri)
 --gpu            auto (bawaan): GPU di Windows/macOS, CPU di Linux/repo. Gagal = otomatis kembali ke CPU.
 --bundel-saja    bangun bundel + thumbnail lalu berhenti (untuk pratinjau)."""
 import argparse, glob, json, math, os, shutil, subprocess, time
-from umum import baca, jalan, browser, durasi, punya_audio
+from umum import baca, jalan, browser, durasi, punya_audio, baris_concat
 import suara as jalur
 import sutradara
 import kunci
@@ -93,7 +93,7 @@ ada = sorted(glob.glob(f"{seg}/[0-9][0-9][0-9].mp4"))
 if len(ada) < jml: print(f"{len(ada)}/{jml} potongan tersedia; gabung dilakukan setelah lengkap"); raise SystemExit
 
 # gabung potongan, pasang suara, sambung opening
-open(f"{seg}/daftar.txt", "w").write("".join(f"file '{f}'\n" for f in ada))
+open(f"{seg}/daftar.txt", "w").write("".join(map(baris_concat, ada)))
 isi = f"{out}/isi.mp4"; T = total / fps
 cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{seg}/daftar.txt"]
 suara, label, k = [], [], 1

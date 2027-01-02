@@ -85,6 +85,23 @@ console.log(JSON.stringify([L({jenis: 'grafik'}), L({jenis: 'peta'}), L({jenis: 
     if "bad option" not in r.stderr:  # node lama tanpa strip-types dilewati
         lapor("L4", r.stdout.strip() == '["digital","bukti","kantor","malam",true,"selam","sapu"]', f"sutradara otomatis {r.stdout.strip() or r.stderr[-200:]}")
 sys.path.insert(0, f"{S}/scripts"); sys.dont_write_bytecode = True
+if shutil.which("node"):  # pemilih sudut ruang tidak boleh berlipat ganda pada video panjang
+    shutil.copy(f"{S}/template/src/pilihVisual.ts", f"{T}/pilihVisual.ts")
+    open(f"{T}/r.mts", "w").write("""import {stasiunUntuk as S} from './pilihVisual.ts';
+const ad = Array.from({length: 300}, () => ({jenis: 'teks'}));
+console.log(ad.map((_, i) => S(ad, i)).slice(0, 7).join())""")
+    try:
+        r = subprocess.run(["node", "--experimental-strip-types", f"{T}/r.mts"], capture_output=True, text=True, timeout=20)
+        if "bad option" not in r.stderr:
+            lapor("R1", r.stdout.strip() == "meja,meja,meja,papan,meja,meja,papan", "300 adegan: sudut ruang dihitung cepat")
+    except subprocess.TimeoutExpired:
+        lapor("R1", False, "300 adegan: sudut ruang dihitung cepat (lewat 20 detik)")
+import umum
+apos = f"{T}/Bu'Ani"; os.makedirs(apos, exist_ok=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=s=64x64:d=0.2", f"{apos}/001.mp4"], check=True)
+open(f"{apos}/daftar.txt", "w", encoding="utf-8").write(umum.baris_concat(f"{apos}/001.mp4") if hasattr(umum, "baris_concat") else f"file '{apos}/001.mp4'\n")
+r = subprocess.run(["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", f"{apos}/daftar.txt", "-f", "null", "-"], capture_output=True)
+lapor("R2", r.returncode == 0, "folder bertanda petik tetap bisa digabung")
 import sutradara, nilai
 contoh = [json.loads(baca(f))  for f in sorted(glob.glob(f"{S}/contoh/*.json"))]
 acak = [{"jenis": j, **({"ilustrasi": "ssd"} if j == "judul" else {})} for j in "pembuka teks grafik jam teks banding judul judul kutipan teks teks teks penutup".split()]

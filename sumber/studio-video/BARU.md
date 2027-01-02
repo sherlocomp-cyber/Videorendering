@@ -1,2 +1,4 @@
-## v66.0 — Hasil render PC dalam satu folder
-- Semua video masuk `Videos/Hasil Studio Video/<judul>.mp4`, tanpa folder per video; thumbnail dan deskripsi di `Pendukung/`.
+## v66.1 — Render video panjang tidak lagi melambat
+- Pemilih sudut ruang 3D tidak lagi menghitung ulang berlipat ganda; letak lembar disimpan.
+- Penggabungan potongan tetap jalan bila jalur folder berisi tanda petik.
+- Perbaikan tipe pada gaya lama (`Halaman`).

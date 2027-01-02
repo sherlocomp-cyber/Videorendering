@@ -45,7 +45,14 @@ export const transisiUntuk = (ad: any[], i: number): NamaTransisi => {
 // Sudut ruang detektif per adegan. adegan.stasiun menimpa pilihan otomatis.
 export const STASIUN = ['wide', 'meja', 'papan', 'jendela'] as const;
 export type Stasiun = (typeof STASIUN)[number];
+// hasil disimpan per daftar adegan: tanpa ini rekursinya berlipat ganda dan render makin lambat
+const ingat = new WeakMap<any[], Stasiun[]>();
 export const stasiunUntuk = (ad: any[], i: number): Stasiun => {
+  let c = ingat.get(ad);
+  if (!c) { c = []; ingat.set(ad, c); }
+  return c[i] ?? (c[i] = hitungStasiun(ad, i));
+};
+const hitungStasiun = (ad: any[], i: number): Stasiun => {
   const a = ad[i] ?? {};
   if ((STASIUN as readonly string[]).includes(a.stasiun)) return a.stasiun;
   if (i === 0) return 'meja';

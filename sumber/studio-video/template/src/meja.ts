@@ -40,7 +40,16 @@ export const daftarSlot = (W: number, H: number): Slot[] => {
 export const berkertas = (a: any) => !!a && !['gambar'].includes(a.jenis);
 
 // lembar yang dipakai adegan i; adegan berurutan selalu pindah ke lembar berikutnya
+// disimpan: ruang 3D menanyakan semua adegan sebelumnya di setiap frame
+const ingatSlot = new WeakMap<any[], Map<string, Slot | null>>();
 export const slotAdegan = (ad: any[], i: number, W: number, H: number): Slot | null => {
+  let m = ingatSlot.get(ad);
+  if (!m) { m = new Map(); ingatSlot.set(ad, m); }
+  const kunci = `${i} ${W} ${H}`;
+  if (!m.has(kunci)) m.set(kunci, hitungSlot(ad, i, W, H));
+  return m.get(kunci)!;
+};
+const hitungSlot = (ad: any[], i: number, W: number, H: number): Slot | null => {
   const s = stasiunUntuk(ad, i);
   if (!berkertas(ad[i]) || (s !== 'meja' && s !== 'papan')) return null;
   let k = 0;
